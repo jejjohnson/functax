@@ -40,6 +40,4 @@ def test_jit_and_vmap_agree_with_a_loop() -> None:
 def test_gradient_matches_finite_differences() -> None:
     x = jnp.asarray(_series((16,)))
     scales = np.array([2.0, 4.0])
-    assert_grad_matches_fd(
-        lambda v: jnp.abs(cwt(v, 1.0, scales)) ** 2, x
-    )
+    assert_grad_matches_fd(lambda v: jnp.abs(cwt(v, 1.0, scales)) ** 2, x)

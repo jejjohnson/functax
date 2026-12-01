@@ -103,5 +103,5 @@ def test_validation() -> None:
         icwt(np.ones((3, 8), dtype=complex), 1.0, [1.0, 2.0, 3.0])
     with pytest.raises(ValidationError, match="'coefficients'"):
         icwt(np.ones((3, 8), dtype=complex), 1.0, [1.0, 2.0])
-    with pytest.raises(ValidationError, match="'j_max'|largest"):
+    with pytest.raises(ValidationError, match="largest scale"):
         wavelet_scales(1.0, 4, s0=8.0)

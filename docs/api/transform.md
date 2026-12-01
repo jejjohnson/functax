@@ -28,4 +28,14 @@ with $c_0 = c_N = 2$ and $c_k = 1$ otherwise, evaluated as a length-$2N$ real FF
 
 The classes are spectraldiffx's, moved at `d68f8f6` with their method names (`to_spectral`, `from_spectral`, and `__call__(u, inverse=False)`) and their normalisation, and they equal spectraldiffx there to $10^{-13}$ on both node kinds. spectraldiffx's transforms wrapped a `ChebyshevGrid1D` or `ChebyshevGrid2D`; here they take the grid's degree and node kind (`"lobatto"` for its `"gauss-lobatto"`, or `"gauss"`), and the grids, derivatives, filters and solvers stay in spectraldiffx. The values follow the nodes in spectraldiffx's order, from the upper end of the interval down, while `clenshaw_curtis` orders the same Lobatto nodes ascending, so its rule pairs with the values reversed.
 
+## The continuous wavelet transform
+
+`cwt` is the continuous wavelet transform of Torrence and Compo (1998) along one axis of a real series, on NumPy or JAX (it is part of the NumPy-only base install, like `functax.filter`). With $\hat{x}_k$ the discrete Fourier coefficients of the series at the angular frequencies $\omega_k$ and $\hat{\psi}$ the unit-energy Fourier transform of the mother,
+
+$$
+W(s, t) = \sum_k \hat{x}_k \left(\frac{2\pi s}{\Delta t}\right)^{1/2} \hat{\psi}^*(s \omega_k) e^{i \omega_k t},
+$$
+
+so white noise of variance $\sigma^2$ has a mean power $|W|^2$ of $\sigma^2$ at every scale. The series is zero-padded to twice its length unless `periodic=True`, and nothing is detrended. The coefficients come back with the other axes first and then (scale, sample). `icwt` sums the real parts back over geometric scales, $x(t) = (\delta j \Delta t^{1/2} / C) \sum_j \mathrm{Re} W(s_j, t) / s_j^{1/2}$ (their eq. 11), and keeps a band of periods when given the coefficients of those scales only. `Mother` is the Morlet ($\omega_0 = 6$), Paul (order 4) or derivative-of-Gaussian (order 2) mother with its Fourier period, the e-folding reach of an edge and the reconstruction constant $C$; `wavelet_scales` gives the grid $s_j = s_0 2^{j \delta j}$ with $s_0 = 2 \Delta t$ by default; and `cone_of_influence` gives the largest scale $s_{\max}(t) = \Delta t \min(t, N - 1 - t) / \text{reach}$ that the ends of the series do not reach, so `scales[:, None] <= cone` marks the coefficients to trust. The transform equals diagnostix's `wavelet_transform` (with `detrend=None`) and `inverse_wavelet_transform` to $10^{-12}$, pinned at diagnostix `de59e3a`.
+
 ::: functax.transform

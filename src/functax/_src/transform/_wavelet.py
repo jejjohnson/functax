@@ -73,7 +73,10 @@ class Mother:
         whole = self.name == "morlet" or value.is_integer()
         if not (math.isfinite(value) and value > 0.0 and whole):
             kind = "number" if self.name == "morlet" else "whole number"
-            msg = f"'param' of {self.name!r} must be a positive {kind}, got {self.param!r}"
+            msg = (
+                f"'param' of {self.name!r} must be a positive {kind}, "
+                f"got {self.param!r}"
+            )
             raise ValidationError(msg)
         object.__setattr__(self, "param", value)
 
@@ -407,7 +410,9 @@ def icwt(
         The scales of one band give that band back:
 
         >>> from functax.transform import Mother
-        >>> band = (scales * Mother().period >= 4) & (scales * Mother().period <= 16)
+        >>> band = (scales * Mother().period >= 4) & (
+        ...     scales * Mother().period <= 16
+        ... )
         >>> fast = icwt(w[band], 0.5, scales[band])
         >>> bool(np.abs(fast - np.cos(2 * np.pi * t / 8)).max() < 0.02)
         True
@@ -486,4 +491,3 @@ def cone_of_influence(
     # Δt min(t, N − 1 − t), the distance to the nearer end
     distance = step * np.minimum(position, n - 1 - position)
     return distance / kind.reach
-

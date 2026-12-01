@@ -50,6 +50,10 @@ def test_cwt_and_icwt_equal_diagnostix(name: str, param: float, periodic: bool) 
 def test_cone_of_influence_equals_diagnostix(
     name: str, param: float, periodic: bool
 ) -> None:
-    cone = cone_of_influence(SERIES.shape[-1], DT, Mother(name, param), periodic=periodic)
+    cone = cone_of_influence(
+        SERIES.shape[-1], DT, Mother(name, param), periodic=periodic
+    )
     inside = SCALES[:, None] <= cone
-    np.testing.assert_array_equal(inside, DIAGNOSTIX[f"cone_{_key(name, param, periodic)}"])
+    np.testing.assert_array_equal(
+        inside, DIAGNOSTIX[f"cone_{_key(name, param, periodic)}"]
+    )

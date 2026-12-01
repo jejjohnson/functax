@@ -7,7 +7,7 @@ Open this when you move a field between its values on a grid and its spectral co
 
 ## Names
 
-All of them live in `functax.transform`. A transform is built once for a grid and holds its matrices.
+All of them live in `functax.transform`. The Chebyshev, spherical and non-uniform transforms need JAX and are built once for a grid; the continuous wavelet transform is a function on NumPy or JAX.
 
 | Name | What it is |
 |---|---|
@@ -17,6 +17,11 @@ All of them live in `functax.transform`. A transform is built once for a grid an
 | `SphericalWaveletTransform.init(sht, *, n_scales=None)` | A field split into scale bands by needlet filters on the harmonic coefficients: `forward(field)` gives `(scale, channel, lat, lon)`, and `inverse(bands)` sums them back. |
 | `nonuniform_rfft(u, xi, weights, n_modes)` | Scattered samples, with quadrature weights, to a truncated rfft spectrum. |
 | `nonuniform_irfft(coeffs, xi, n_modes)` | The spectrum evaluated at scattered points. |
+| `cwt(x, dt, scales, mother=None, *, axis=-1, periodic=False)` | The Torrence and Compo continuous wavelet transform of a real series, complex `(..., scale, sample)`, on NumPy or JAX. |
+| `icwt(coefficients, dt, scales, mother=None, *, axis=-1)` | The series back by the sum over geometric scales; a subset of scales gives a band. |
+| `Mother(name="morlet", param=None)` | Morlet, Paul or DoG, with its Fourier `period`, edge `reach` and `reconstruction_constant`. |
+| `wavelet_scales(dt, n, *, s0=None, dj=0.25, j_max=None)` | The geometric scales s₀ 2^{j δj}. |
+| `cone_of_influence(n, dt, mother=None, *, periodic=False)` | The largest trusted scale at each sample; `scales[:, None] <= cone` is the mask. |
 
 ## Use it
 
@@ -58,10 +63,23 @@ xi = jr.uniform(jr.key(0), (500, 2))
 signal = jnp.sin(2 * jnp.pi * xi[:, 0])[None]  # (1, 500)
 blocks = nonuniform_rfft(signal, xi, jnp.full((500,), 1 / 500), (4, 4))
 assert len(blocks) == 2 and blocks[0].shape == (1, 4, 4)
+
+# the continuous wavelet transform of a NumPy series, and back
+import numpy as np
+
+from functax.transform import cone_of_influence, cwt, icwt, wavelet_scales
+
+t = np.arange(256)
+series = np.cos(2 * np.pi * t / 16)
+scales = wavelet_scales(1.0, 256, s0=0.5, dj=0.125)
+w = cwt(series, 1.0, scales, periodic=True)  # (scale, 256), complex
+assert np.abs(icwt(w, 1.0, scales) - series).max() < 0.05
+trusted = scales[:, None] <= cone_of_influence(256, 1.0)  # without periodic ends
 ```
 
 ## Rules
 
+- `cwt` never detrends: take the mean (or the trend) away first, or it is a step at both ends. Scales are host numbers, in the unit of `dt`; the period of a scale is `scales * mother.period`.
 - Build a transform once and reuse it. The spherical transforms hold dense synthesis and analysis matrices, so building one inside a loop is the expensive part.
 - Build the spherical transforms with `init`, not with the dataclass fields.
 - The values must sit on the transform's own grid: `functax.geometry.chebyshev_nodes(n, kind=...)` with the same `kind`, and the Gauss–Legendre grid of `functax.geometry.gauss_legendre_grid` for the spherical transform.
