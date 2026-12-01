@@ -92,6 +92,7 @@ Before writing a helper, a validator, a sampler, a basis or a rule, find out whe
 | Empirical orthogonal functions (PCA) of a data matrix, graph or mesh Laplacian eigenpairs | `eof_basis`, `graph_laplacian_eigpairs`, `cotangent_laplacian_eigpairs` (`functax.basis.eigen`) |
 | `jax.grad`, `jax.jacfwd` or a Hessian trace written around a field of one point, a surface gradient or Laplace–Beltrami operator on the sphere | `gradient`, `jacobian_field`, `divergence`, `curl2d`, `laplacian`, `surface_grad`, `surface_grad_enu`, `laplace_beltrami` (`functax.diffops`) |
 | A Torrence and Compo continuous wavelet transform (Morlet, Paul, DoG), its inverse, its scales or cone of influence | `cwt`, `icwt`, `Mother`, `wavelet_scales`, `cone_of_influence` (`functax.transform`), NumPy or JAX |
+| A directional 2-D Morlet wavelet transform, a local wavelet cross-spectrum, a 2-D cone of influence with land or NaN gaps | `cwt_2d`, `wavelet_cross_spectrum_2d`, `cone_of_influence_2d`, `scale_to_wavenumber`, `wavenumber_to_scale` (`functax.transform`), NumPy or JAX |
 | A spherical-harmonic analysis or synthesis on a lat/lon grid, Fourier coefficients of scattered samples, a Fourier series at scattered points | `SphericalHarmonicTransform`, `nonuniform_rfft`, `nonuniform_irfft` (`functax.transform`) |
 | Chebyshev–Gauss–Lobatto or Gauss nodes, a DCT-I or DCT-II Chebyshev transform between nodal values and Chebyshev coefficients (1-D or tensor-product 2-D), spectraldiffx's `ChebyshevGrid` nodes and `ChebyshevTransform1D/2D` | `chebyshev_nodes` (`functax.geometry`), `ChebyshevTransform1D`, `ChebyshevTransform2D` (`functax.transform`), with spectraldiffx's order (descending) and normalisation |
 | Random Fourier features at given frequencies, `cos`/`sin` features of a time or coordinate, Gaussian time windows | `rff_forward`, `rff_cosine_forward`, `fourier_features`, `seasonal_features`, `gaussian_window_features` (`functax.basis.features`) |
@@ -124,7 +125,7 @@ Everything composes because it keeps these contracts; the tests in "What enforce
 
 ### 2. The two installs
 
-- A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax.filter`, `functax.transform`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`, `functax._src.filter`, `functax._src.transform._wavelet`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
+- A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax.filter`, `functax.transform`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`, `functax._src.filter`, `functax._src.transform._wavelet`, `functax._src.transform._wavelet_2d`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
 - Every other module calls `require_jax(__name__)` before its first JAX import.
 - A module that joins the base adds itself to `BASE_MODULES` in `tests/integration/test_install.py` and to the imports in the `base-install` job of `ci.yml`.
 

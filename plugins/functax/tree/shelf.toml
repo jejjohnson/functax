@@ -351,12 +351,15 @@ title = "Transforms"
 role = "setup"
 unit = "transform"
 skill = "bases-quadrature-and-transforms"
-covers = "Chebyshev, spherical-harmonic and spherical-wavelet transforms, non-uniform Fourier transforms, and the continuous wavelet transform on NumPy or JAX"
+covers = "Chebyshev, spherical-harmonic and spherical-wavelet transforms, non-uniform Fourier transforms, and the 1-D and directional 2-D continuous wavelet transforms on NumPy or JAX"
 names = [
     "functax.transform.ChebyshevTransform1D", "functax.transform.ChebyshevTransform2D",
     "functax.transform.Mother", "functax.transform.SphericalHarmonicTransform",
     "functax.transform.SphericalWaveletTransform",
-    "functax.transform.cone_of_influence", "functax.transform.cwt",
-    "functax.transform.icwt", "functax.transform.nonuniform_irfft",
-    "functax.transform.nonuniform_rfft", "functax.transform.wavelet_scales",
+    "functax.transform.cone_of_influence", "functax.transform.cone_of_influence_2d",
+    "functax.transform.cwt", "functax.transform.cwt_2d", "functax.transform.icwt",
+    "functax.transform.nonuniform_irfft", "functax.transform.nonuniform_rfft",
+    "functax.transform.scale_to_wavenumber",
+    "functax.transform.wavelet_cross_spectrum_2d", "functax.transform.wavelet_scales",
+    "functax.transform.wavenumber_to_scale",
 ]
