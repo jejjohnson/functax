@@ -332,13 +332,15 @@ title = "Filters on grids"
 role = "primitive"
 unit = "filter"
 skill = "bases-quadrature-and-transforms"
-covers = "Gaussian and box smoothing, 1-D correlation, wide kernels through the FFT and local mean and variance on NumPy or JAX, with SciPy's boundary modes and masked gaps"
+covers = "Gaussian and box smoothing, 1-D correlation, wide kernels through the FFT, local mean and variance, and sliding-window median, percentiles and reductions on NumPy or JAX, with SciPy's boundary modes and masked gaps"
 names = [
     "functax.filter.BOUNDARIES", "functax.filter.box_filter",
     "functax.filter.box_kernel", "functax.filter.correlate1d",
     "functax.filter.fft_filter",
     "functax.filter.gaussian_filter", "functax.filter.gaussian_kernel",
-    "functax.filter.local_moments",
+    "functax.filter.local_moments", "functax.filter.median_filter",
+    "functax.filter.percentile_filter", "functax.filter.sliding_windows",
+    "functax.filter.window_map",
 ]
 
 [[entries]]

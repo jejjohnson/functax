@@ -32,4 +32,8 @@ with the invalid values of $\vect{x}$ set to 0 before the product. Where the den
 
 `fft_filter` computes the same correlation with a full kernel, one axis per filtered axis, as a product in Fourier space: $\vect{y} = \text{crop}(\mathcal{F}^{-1}[\mathcal{F}[\text{pad}(\vect{x})] \cdot \overline{\mathcal{F}[\vect{k}]}])$. Each padded axis is transformed at a fast length $M \ge N + 2r$, so the circular product never wraps, and a `"wrap"` axis is transformed at its own length. Prefer the separable filters for a narrow kernel; `fft_filter` costs $O(N \log N)$ whatever the kernel size, which pays off for a kernel tens of cells wide or one that is not separable (a disc, an annulus).
 
+## Sliding-window statistics
+
+`sliding_windows` stacks every window centred on every cell along a new last axis, built from the $w$ shifted slices of the padded field, and `window_map` reduces that stack with any function of the last axis. `median_filter` and `percentile_filter` are the two common reductions, with NumPy's linear interpolation between order statistics; masked cells and NaN are skipped, and a window with no valid value gives NaN. The stack holds $N w$ values: a $7 \times 7$ window on a $4000 \times 4000$ float32 image is about 3.1 GB, so pass `chunk=` to build it a block of the first filtered axis at a time (a loop in NumPy, `lax.map` in JAX).
+
 ::: functax.filter

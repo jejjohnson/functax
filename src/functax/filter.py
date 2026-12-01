@@ -1,4 +1,4 @@
-"""Filters on grids: separable smoothing and full kernels through the FFT.
+"""Filters on grids: smoothing, FFT kernels and sliding-window statistics.
 
 Every filter takes the same edge and gap rules: a boundary mode with SciPy's
 names (``"reflect"``, ``"mirror"``, ``"nearest"``, ``"wrap"``, ``"constant"``),
@@ -21,6 +21,12 @@ from functax._src.filter._separable import (
     gaussian_kernel,
     local_moments,
 )
+from functax._src.filter._window import (
+    median_filter,
+    percentile_filter,
+    sliding_windows,
+    window_map,
+)
 
 
 __all__ = [
@@ -32,4 +38,8 @@ __all__ = [
     "gaussian_filter",
     "gaussian_kernel",
     "local_moments",
+    "median_filter",
+    "percentile_filter",
+    "sliding_windows",
+    "window_map",
 ]
