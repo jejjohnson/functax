@@ -15,6 +15,7 @@ All of them live in `functax.filter`, which needs NumPy alone and imports JAX on
 | `box_filter(x, size, *, axes=None, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | The moving average over an odd box window, as `scipy.ndimage.uniform_filter`. |
 | `correlate1d(x, weights, *, axis=-1, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | y(p) = ∑ⱼ wⱼ x(p + j) along one axis, for any odd-length weights. |
 | `local_moments(x, size, *, axes=None, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | The windowed mean μ and variance σ² over a box, for despeckling and local standardisation. |
+| `fft_filter(x, kernel, *, axes=None, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | The same correlation with a full kernel through the FFT, O(N log N) for any kernel size: a disc, an annulus, or a kernel tens of cells wide. |
 | `gaussian_kernel(sigma, *, truncate=4.0)` | The normalised Gaussian weights with SciPy's radius rule. |
 | `box_kernel(size)` | The `size` equal weights 1/size. |
 | `BOUNDARIES` | The boundary names: `"reflect"`, `"mirror"`, `"nearest"`, `"wrap"`, `"constant"`, as in `scipy.ndimage`. |

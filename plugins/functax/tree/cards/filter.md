@@ -1,5 +1,5 @@
 - **Provides.** Smoothing and windowed statistics on a grid, on NumPy or JAX (traceable under `jit`, `vmap` and `grad`).
-- **Verbs.** `functax.filter.gaussian_filter(x, sigma)` for separable Gaussian smoothing with σ in cells; `functax.filter.box_filter(x, size)` for the moving average over an odd box; `functax.filter.correlate1d(x, weights, axis=...)` for any odd-length kernel on one axis; `functax.filter.local_moments(x, size)` for the windowed mean and variance.
+- **Verbs.** `functax.filter.gaussian_filter(x, sigma)` for separable Gaussian smoothing with σ in cells; `functax.filter.box_filter(x, size)` for the moving average over an odd box; `functax.filter.correlate1d(x, weights, axis=...)` for any odd-length kernel on one axis; `functax.filter.local_moments(x, size)` for the windowed mean and variance; `functax.filter.fft_filter(x, kernel)` for a wide or non-separable kernel.
 - **Adverbs.** `boundary=` one of `functax.filter.BOUNDARIES` (SciPy's names), or one per axis; `mask=` true where `x` is valid, which makes the filter y = k ⋆ (m ⊙ x) / (k ⋆ m) and fills the gaps; `axes=` the filtered axes.
 - **Keep.** NumPy in gives NumPy out without importing JAX; the dtype of `x` is kept.
 - **Never.** Call `scipy.ndimage` inside a JAX model, or pad a coastline with zeros before smoothing.

@@ -1,4 +1,4 @@
-"""Filters on grids: separable smoothing, on NumPy or JAX.
+"""Filters on grids: separable smoothing and full kernels through the FFT.
 
 Every filter takes the same edge and gap rules: a boundary mode with SciPy's
 names (``"reflect"``, ``"mirror"``, ``"nearest"``, ``"wrap"``, ``"constant"``),
@@ -12,6 +12,7 @@ array arrives, which then traces under ``jit``, ``vmap`` and ``grad``.
 from __future__ import annotations
 
 from functax._src.filter._boundary import BOUNDARIES
+from functax._src.filter._fft import fft_filter
 from functax._src.filter._separable import (
     box_filter,
     box_kernel,
@@ -27,6 +28,7 @@ __all__ = [
     "box_filter",
     "box_kernel",
     "correlate1d",
+    "fft_filter",
     "gaussian_filter",
     "gaussian_kernel",
     "local_moments",
