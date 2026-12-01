@@ -28,4 +28,8 @@ with the invalid values of $\vect{x}$ set to 0 before the product. Where the den
 
 `correlate1d` sums $y(p) = \sum_{j=-r}^{r} w_j x(p + j)$ along one axis. `gaussian_filter` and `box_filter` apply one such pass per filtered axis, which is exact for a separable kernel; the Gaussian weights follow SciPy's radius rule $r = \lfloor \text{truncate} \cdot \sigma + 0.5 \rfloor$, so they agree with `scipy.ndimage.gaussian_filter` tap for tap. Each pass pads by the radius and sums the shifted slices, $O(N r)$ per axis with no FFT. `local_moments` returns the windowed mean $\mu$ and variance $\sigma^2 = \max(\overline{x^2} - \mu^2, 0)$ over a box, the local statistics of Lee despeckling and local standardisation.
 
+## Wide kernels through the FFT
+
+`fft_filter` computes the same correlation with a full kernel, one axis per filtered axis, as a product in Fourier space: $\vect{y} = \text{crop}(\mathcal{F}^{-1}[\mathcal{F}[\text{pad}(\vect{x})] \cdot \overline{\mathcal{F}[\vect{k}]}])$. Each padded axis is transformed at a fast length $M \ge N + 2r$, so the circular product never wraps, and a `"wrap"` axis is transformed at its own length. Prefer the separable filters for a narrow kernel; `fft_filter` costs $O(N \log N)$ whatever the kernel size, which pays off for a kernel tens of cells wide or one that is not separable (a disc, an annulus).
+
 ::: functax.filter
