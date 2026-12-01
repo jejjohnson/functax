@@ -1,4 +1,4 @@
-"""Filters on grids: smoothing, FFT kernels and sliding-window statistics.
+"""Filters on grids: smoothing, FFT kernels, window statistics, edge-preserving.
 
 Every filter takes the same edge and gap rules: a boundary mode with SciPy's
 names (``"reflect"``, ``"mirror"``, ``"nearest"``, ``"wrap"``, ``"constant"``),
@@ -11,6 +11,7 @@ array arrives, which then traces under ``jit``, ``vmap`` and ``grad``.
 
 from __future__ import annotations
 
+from functax._src.filter._bilateral import bilateral_filter
 from functax._src.filter._boundary import BOUNDARIES
 from functax._src.filter._fft import fft_filter
 from functax._src.filter._separable import (
@@ -31,6 +32,7 @@ from functax._src.filter._window import (
 
 __all__ = [
     "BOUNDARIES",
+    "bilateral_filter",
     "box_filter",
     "box_kernel",
     "correlate1d",

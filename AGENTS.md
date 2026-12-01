@@ -26,7 +26,7 @@ It is one package, `src/functax/`. Logic lives in `functax._src.<area>`, and eac
 | `interp` | `Stencil`, `Scheme`, `Plan` and every interpolation scheme | Waves 2 and 3 |
 | `project` | least-squares, Galerkin and variational fits, and gap fill | Wave 3 (#42) |
 | `quad` | quadrature rules on intervals and the sphere | Waves 1 and 4 (#20, #44, #45) |
-| `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base | #184 (#185 to #188) |
+| `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base | #184 (#185 to #189) |
 
 ### Boundaries
 
@@ -105,7 +105,7 @@ Before writing a helper, a validator, a sampler, a basis or a rule, find out whe
 | A hand-rolled 3D-Var / DIVA-style smoothing solve, (HᵀR⁻¹H + λLᵀL)x = HᵀR⁻¹y, with H, R⁻¹ and L as operators | `Variational` (`functax.project`), a `Fit` that sits in a `Plan` |
 | A Jacobi or SOR loop that fills NaN holes, a Laplace or biharmonic inpaint | `fill_gaps` (`functax.project`) |
 | `scipy.signal.resample`, an FFT zero-padding to upsample a periodic signal, geonnax `band_limited_resize` on one axis | `Fourier` and its `Plan` (`functax.interp`), with an adjoint |
-| `scipy.ndimage.gaussian_filter`, `uniform_filter`, `correlate1d` or `correlate` on a grid, `fftconvolve` with a disc, `median_filter`, `percentile_filter` or `generic_filter`, a hand-built stack of shifted windows, a hand-written moving average, zero padding before smoothing, a local mean and variance for despeckling | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments`, `fft_filter` for a wide or non-separable kernel, `median_filter`, `percentile_filter`, `window_map` for windowed statistics (`functax.filter`): NumPy or JAX, SciPy's boundary names, `mask=` for gaps |
+| `scipy.ndimage.gaussian_filter`, `uniform_filter`, `correlate1d` or `correlate` on a grid, `fftconvolve` with a disc, `median_filter`, `percentile_filter` or `generic_filter`, a hand-built stack of shifted windows, `cv2.bilateralFilter` or an edge-preserving smoother, a hand-written moving average, zero padding before smoothing, a local mean and variance for despeckling | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments`, `fft_filter` for a wide or non-separable kernel, `median_filter`, `percentile_filter`, `window_map` for windowed statistics, `bilateral_filter` for edges (`functax.filter`): NumPy or JAX, SciPy's boundary names, `mask=` for gaps |
 | Padding by a boundary mode, normalised convolution over a mask or NaN, per-axis boundary or width arguments in a new filter | `pad_axis`, `normalised`, `per_axis`, `check_boundary` (`functax._src.filter._boundary`) |
 | `numpy.polynomial.chebyshev.chebval` or a hand-written Clenshaw sum in JAX, reading samples on Chebyshev nodes at arbitrary points, a Chebyshev read-out matrix T_pk = T_k(x_p) | `clenshaw`, `Chebyshev(n_coefficients=K)` with `ChebyshevFit` and `ChebyshevInterpolant` (`functax.interp`), with an adjoint |
 
