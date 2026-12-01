@@ -43,10 +43,7 @@ def _radial_band(
     squared = np.zeros((1,) * ndim)
     for axis, step in zip(axes, spacing, strict=True):
         n = shape[axis]
-        if axis == axes[-1]:
-            k = np.fft.rfftfreq(n, step)
-        else:
-            k = np.fft.fftfreq(n, step)
+        k = np.fft.rfftfreq(n, step) if axis == axes[-1] else np.fft.fftfreq(n, step)
         # not einx: one axis of a table of any rank
         index = [1] * ndim
         index[axis] = k.shape[0]
@@ -56,9 +53,7 @@ def _radial_band(
     return (size >= k_lo) & (size < k_hi)
 
 
-def _valid_mean_fill(
-    xp: ModuleType, x: Any, valid: Any, axes: tuple[int, ...]
-) -> Any:
+def _valid_mean_fill(xp: ModuleType, x: Any, valid: Any, axes: tuple[int, ...]) -> Any:
     """``x`` with each invalid cell set to the mean of the valid cells of its slice."""
     weight = valid.astype(x.dtype)
     filled = xp.where(valid, x, xp.zeros_like(x))
@@ -81,10 +76,11 @@ def band_pass(
 ) -> Any:
     """Keep the Fourier modes of ``x`` whose radial wavenumber lies in a band.
 
-        y = 𝓕⁻¹[𝟙(k_lo ≤ |k| < k_hi) · 𝓕[x]],   |k| = (∑ᵢ kᵢ²)^½
+        y = 𝓕⁻¹[χ(k_lo ≤ |k| < k_hi) · 𝓕[x]],   |k| = (∑ᵢ kᵢ²)^½
 
-    over the filtered axes, with kᵢ the wavenumbers of axis i in cycles per
-    unit of its spacing (``numpy.fft.fftfreq(n, spacing)``). The transform
+    over the filtered axes, with χ the indicator of the band and kᵢ the
+    wavenumbers of axis i in cycles per unit of its spacing
+    (``numpy.fft.fftfreq(n, spacing)``). The transform
     takes the field to repeat along each filtered axis. A band from 0 to
     ``inf`` keeps every mode and returns ``x``, and the bands of a partition
     of [0, ∞) add up to ``x``.
@@ -173,7 +169,7 @@ def band_pass(
         valid = ~xp.isnan(x)
     field = x if valid is None else _valid_mean_fill(xp, x, valid, sorted_axes)
     sizes = tuple(x.shape[axis] for axis in sorted_axes)
-    # 𝓕⁻¹[𝟙(k_lo ≤ |k| < k_hi) · 𝓕[x]]
+    # 𝓕⁻¹[χ(k_lo ≤ |k| < k_hi) · 𝓕[x]]
     spectrum = xp.fft.rfftn(field, axes=sorted_axes)
     kept = xp.where(xp.asarray(keep), spectrum, xp.zeros_like(spectrum))
     out = xp.fft.irfftn(kept, s=sizes, axes=sorted_axes).astype(x.dtype)

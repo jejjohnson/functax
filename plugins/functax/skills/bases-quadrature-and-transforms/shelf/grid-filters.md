@@ -21,6 +21,11 @@ All of them live in `functax.filter`, which needs NumPy alone and imports JAX on
 | `window_map(reduce, x, window, ...)` | Any reduction over the last axis of the window stack; masked cells arrive as NaN. |
 | `sliding_windows(x, window, ...)` | Every window centred on every cell, along a new last axis of length w. |
 | `bilateral_filter(x, *, sigma_space, sigma_range, truncate=2.0, guide=None, ...)` | Edge-preserving smoothing: Gaussian weights times exp(−‖Δg‖² / 2σ_r²) on the guide g (x itself, or other bands on the same grid). |
+| `band_pass(x, spacing, k_lo, k_hi, *, axes=None, mask=None)` | Keep the Fourier modes with k_lo ≤ \|k\| < k_hi over the chosen axes together, gaps filled with the mean and NaN after. |
+| `fir_taps(cutoff, n_taps=None, *, window="lanczos", btype="low", attenuation_db=60.0)` | Lanczos or Kaiser windowed-sinc taps, cutoff as a fraction of Nyquist, as xrops `fir_filter`. |
+| `butterworth_sos(cutoff, order, *, btype="low")` | Butterworth second-order sections from SciPy (the `functax[scipy]` extra). |
+| `fir_filtfilt(x, taps, *, axis=-1)` | Zero-phase FIR along one axis, as `scipy.signal.filtfilt(taps, [1], x)`. |
+| `sos_filtfilt(x, sos, *, axis=-1)` | Zero-phase second-order sections along one axis, as `scipy.signal.sosfiltfilt`; `lax.scan` under JAX. |
 | `gaussian_kernel(sigma, *, truncate=4.0)` | The normalised Gaussian weights with SciPy's radius rule. |
 | `box_kernel(size)` | The `size` equal weights 1/size. |
 | `BOUNDARIES` | The boundary names: `"reflect"`, `"mirror"`, `"nearest"`, `"wrap"`, `"constant"`, as in `scipy.ndimage`. |
@@ -51,4 +56,5 @@ assert mean.shape == (32, 32) and (variance >= 0.0).all()
 - A mask (or a NaN in the field) turns a filter into a normalised convolution, y = k ⋆ (m ⊙ x) / (k ⋆ m), which also fills the invalid cells; below `min_weight` the output is NaN.
 - `boundary` takes one name or one per filtered axis: `"wrap"` for longitude, never `"constant"` with 0 at a coast.
 - The window stack holds N · w values (7 × 7 on a 4000² float32 image is about 3.1 GB): pass `chunk=` to build it a block of rows at a time.
+- The band-pass takes wavenumbers in cycles per unit of `spacing`; the filter designs take cutoffs as fractions of the Nyquist rate 1/(2Δ).
 - `sigma` and `size` are Python numbers (they fix the kernel length); the field may be traced.

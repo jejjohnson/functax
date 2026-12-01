@@ -82,7 +82,9 @@ def _default_taps(cutoff: tuple[float, ...], window: str, attenuation_db: float)
     return max(taps + (1 - taps % 2), 3)
 
 
-def _lowpass(cutoff: float, n_taps: int, window: str, attenuation_db: float) -> np.ndarray:
+def _lowpass(
+    cutoff: float, n_taps: int, window: str, attenuation_db: float
+) -> np.ndarray:
     """Windowed-sinc low-pass taps of unit sum, hₙ ∝ f sinc(f n) w(n)."""
     half = (n_taps - 1) // 2
     offsets = np.arange(-half, half + 1, dtype=np.float64)
@@ -140,7 +142,11 @@ def fir_taps(
 
         A high-pass passes nothing at 0:
 
-        >>> bool(np.isclose(fir_taps(0.2, 31, window="kaiser", btype="high").sum(), 0.0))
+        >>> bool(
+        ...     np.isclose(
+        ...         fir_taps(0.2, 31, window="kaiser", btype="high").sum(), 0.0
+        ...     )
+        ... )
         True
     """
     bounds = _checked_cutoff(cutoff, btype)
@@ -152,7 +158,12 @@ def fir_taps(
         raise ValidationError(msg)
     if n_taps is None:
         n_taps = _default_taps(bounds, window, attenuation_db)
-    if isinstance(n_taps, bool) or int(n_taps) != n_taps or n_taps < 3 or n_taps % 2 == 0:
+    if (
+        isinstance(n_taps, bool)
+        or int(n_taps) != n_taps
+        or n_taps < 3
+        or n_taps % 2 == 0
+    ):
         msg = f"'n_taps' must be an odd integer of at least 3, got {n_taps!r}"
         raise ValidationError(msg)
     n_taps = int(n_taps)
@@ -335,8 +346,10 @@ def _section_steady_state(sos: np.ndarray) -> np.ndarray:
     return states
 
 
-def _scan(xp: ModuleType, step: Callable[[Any, Any], tuple[Any, Any]], carry: Any, xs: Any) -> Any:
-    """The outputs of ``step`` over the leading axis of ``xs``: a loop or ``lax.scan``."""
+def _scan(
+    xp: ModuleType, step: Callable[[Any, Any], tuple[Any, Any]], carry: Any, xs: Any
+) -> Any:
+    """The outputs of ``step`` over the leading axis of ``xs``, a loop or a scan."""
     if xp.__name__ == "numpy":
         outs = []
         for sample in xs:
@@ -403,7 +416,7 @@ def sos_filtfilt(x: Any, sos: Any, *, axis: int = -1) -> Any:
     n_sections = sections.shape[0]
     trailing = min(int((sections[:, 2] == 0).sum()), int((sections[:, 5] == 0).sum()))
     pad = 3 * (2 * n_sections + 1 - trailing)
-    unit_state = _section_steady_state(sections)
+    unit_state = xp.asarray(_section_steady_state(sections), dtype=x.dtype)
     coefficients = [
         tuple(xp.asarray(value, dtype=x.dtype) for value in row) for row in sections
     ]
@@ -420,7 +433,9 @@ def sos_filtfilt(x: Any, sos: Any, *, axis: int = -1) -> Any:
         def step(carry: Any, sample: Any) -> tuple[Any, Any]:
             new = []
             value = sample
-            for (b0, b1, b2, _, a1, a2), (z1, z2) in zip(coefficients, carry, strict=True):
+            for (b0, b1, b2, _, a1, a2), (z1, z2) in zip(
+                coefficients, carry, strict=True
+            ):
                 # y = b₀ x + z₁; z₁ ← b₁ x − a₁ y + z₂; z₂ ← b₂ x − a₂ y
                 out = b0 * value + z1
                 new.append((b1 * value - a1 * out + z2, b2 * value - a2 * out))

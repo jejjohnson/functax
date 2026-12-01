@@ -52,4 +52,12 @@ $$
 
 As $\sigma_r \to \infty$ it is `gaussian_filter` with the same $\sigma_s$, `truncate` and boundary. It runs on the window stacks of the field, the guide and the mask, at $N w$ values each.
 
+## Band-pass in Fourier space
+
+`band_pass` keeps the Fourier modes whose radial wavenumber lies in a band, $\vect{y} = \mathcal{F}^{-1}[\mathbb{1}(k_{\text{lo}} \le |\vect{k}| < k_{\text{hi}}) \cdot \mathcal{F}[\vect{x}]]$, over the chosen axes together, with $|\vect{k}|$ in cycles per unit of each axis's `spacing`. The field is taken to repeat along those axes. A band from 0 to `inf` returns the input, and the bands of a partition of $[0, \infty)$ add up to it. Gaps (a false `mask` or a NaN) are filled with the mean of the valid cells of each slice before the transform and are NaN after it: the normalised convolution of the other filters does not apply, because a band-pass kernel takes both signs and its weights sum to 0 once $k_{\text{lo}} > 0$.
+
+## FIR and Butterworth design
+
+`fir_taps` designs the odd-length taps of a windowed-sinc filter on the host, $h_n \propto f \mathrm{sinc}(f n) w(n)$ with $f$ the cutoff as a fraction of the Nyquist rate and a Lanczos or Kaiser window, for a low-pass, a high-pass ($\delta - h$), a band-pass or a band-stop; these are the taps of xrops `fir_filter`. `butterworth_sos` returns the second-order sections of `scipy.signal.butter`, so it needs the `functax[scipy]` extra. `fir_filtfilt` and `sos_filtfilt` apply them forward and then backward along one axis, so the phase cancels and $|Y| = |H|^2 |X|$, with the odd extension and steady-state start of `scipy.signal.filtfilt` and `sosfiltfilt`, which they match. They run on NumPy or JAX: the recursion of a section is a Python loop on NumPy and `lax.scan` under JAX.
+
 ::: functax.filter
