@@ -1,10 +1,11 @@
 """Transforms between bases: wavelet, spherical-harmonic, NUFFT and Chebyshev.
 
-The continuous wavelet transform (`cwt`, `icwt`, `Mother`, `wavelet_scales`,
-`cone_of_influence`) is part of the NumPy-only base install: NumPy in gives
-NumPy out, and JAX is imported only when a JAX array arrives. The other
-transforms need the ``functax[jax]`` extra; they are imported when first
-used, so ``import functax.transform`` works without JAX.
+The continuous wavelet transforms (`cwt`, `icwt`, `Mother`, `wavelet_scales`,
+`cone_of_influence`, and the 2-D `cwt_2d` and its companions) are part of
+the NumPy-only base install: NumPy in gives NumPy out, and JAX is imported
+only when a JAX array arrives. The other transforms need the ``functax[jax]``
+extra; they are imported when first used, so ``import functax.transform``
+works without JAX.
 """
 
 from __future__ import annotations
@@ -18,6 +19,13 @@ from functax._src.transform._wavelet import (
     cwt,
     icwt,
     wavelet_scales,
+)
+from functax._src.transform._wavelet_2d import (
+    cone_of_influence_2d,
+    cwt_2d,
+    scale_to_wavenumber,
+    wavelet_cross_spectrum_2d,
+    wavenumber_to_scale,
 )
 
 
@@ -47,11 +55,16 @@ __all__ = [
     "SphericalHarmonicTransform",
     "SphericalWaveletTransform",
     "cone_of_influence",
+    "cone_of_influence_2d",
     "cwt",
+    "cwt_2d",
     "icwt",
     "nonuniform_irfft",
     "nonuniform_rfft",
+    "scale_to_wavenumber",
+    "wavelet_cross_spectrum_2d",
     "wavelet_scales",
+    "wavenumber_to_scale",
 ]
 
 
