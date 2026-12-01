@@ -245,3 +245,49 @@ class TestGraphLaplacian:
         # unwrapped: the type hook would reject the shape or the float first
         with pytest.raises(ValidationError, match=match):
             inspect.unwrap(graph_laplacian_eigpairs)(adjacency, num_basis)
+
+
+class TestWeightedEof:
+    """``weights`` and the NumPy path of `eof_basis` (#200)."""
+
+    def test_numpy_in_gives_numpy_out(self):
+        data = np.random.default_rng(0).normal(size=(12, 5))
+        phi, s = eof_basis(data, 3)
+        assert isinstance(phi, np.ndarray) and isinstance(s, np.ndarray)
+        assert phi.dtype == np.float64
+
+    def test_patterns_are_orthonormal_under_the_weights(self):
+        rng = np.random.default_rng(1)
+        data = rng.normal(size=(15, 6))
+        weights = np.array([0.2, 1.0, 3.0, 0.5, 1.0, 2.0])
+        phi, _ = eof_basis(data, 4, weights=weights)
+        assert_matches_oracle(
+            phi.T @ (weights[:, None] * phi), np.eye(4), rtol=0, atol=1e-12
+        )
+
+    def test_unit_weights_are_no_weights(self):
+        data = np.random.default_rng(2).normal(size=(9, 4))
+        weighted = eof_basis(data, 3, weights=np.ones(4))
+        plain = eof_basis(data, 3)
+        for actual, expected in zip(weighted, plain, strict=True):
+            assert_matches_oracle(np.abs(actual), np.abs(expected), rtol=0, atol=1e-12)
+
+    def test_a_cell_of_no_weight_gets_a_zero_loading(self):
+        data = np.random.default_rng(3).normal(size=(10, 4))
+        phi, _ = eof_basis(data, 2, weights=np.array([1.0, 0.0, 1.0, 2.0]))
+        assert np.all(phi[1] == 0.0)
+        assert np.all(np.isfinite(phi))
+
+    def test_float32_stays_float32(self):
+        data = np.random.default_rng(4).normal(size=(8, 3)).astype(np.float32)
+        phi, s = eof_basis(data, 2, weights=np.ones(3))
+        assert phi.dtype == s.dtype == np.float32
+
+    def test_rejects_bad_weights_and_integer_data(self):
+        data = np.ones((4, 3))
+        with pytest.raises(ValidationError, match="'weights'"):
+            eof_basis(data, 1, weights=np.ones(4))
+        with pytest.raises(ValidationError, match="non-negative"):
+            eof_basis(data, 1, weights=np.array([1.0, -1.0, 1.0]))
+        with pytest.raises(ValidationError, match="floating"):
+            eof_basis(np.ones((4, 3), dtype=int), 1)

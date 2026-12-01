@@ -110,6 +110,7 @@ jobs:
           import functax.geometry.affine
           import functax.filter
           import functax.transform
+          import functax.basis.eigen
 
           north_up = np.array([1.0, 0.0, 0.0, 0.0, -1.0, 0.0])
           rowcol = functax.geometry.to_pixel(north_up, np.zeros((1, 2)))
@@ -118,6 +119,8 @@ jobs:
           assert np.allclose(smooth, 2.0), smooth
           w = functax.transform.cwt(np.ones(16), 1.0, [2.0, 4.0])
           assert w.shape == (2, 16), w.shape
+          phi, _ = functax.basis.eigen.eof_basis(np.eye(4), 2, weights=np.ones(4))
+          assert phi.shape == (4, 2), phi.shape
 
           print("functax", functax.__version__, "imports and runs without JAX")
           PY
