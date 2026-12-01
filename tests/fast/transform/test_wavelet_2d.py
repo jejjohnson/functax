@@ -45,7 +45,10 @@ def _xrops_cwt2(arr, dy, dx, scales, ntheta, x0, k0):
                 -2.0
                 * np.pi**2
                 * sigma**2
-                * ((kx_grid - kc * np.cos(theta)) ** 2 + (ky_grid - kc * np.sin(theta)) ** 2)
+                * (
+                    (kx_grid - kc * np.cos(theta)) ** 2
+                    + (ky_grid - kc * np.sin(theta)) ** 2
+                )
             )
             kernel = 2.0 * np.pi * sigma**2 * envelope
             coeffs[i, j] = ifft2(field_ft * np.conj(kernel))
@@ -57,7 +60,12 @@ def _xrops_coi(arr, dy, dx, scales, x0):
     valid = np.isfinite(arr)
     yy, xx = np.indices(valid.shape, dtype=float)
     boundary = np.minimum.reduce(
-        [yy * dy, (valid.shape[0] - 1 - yy) * dy, xx * dx, (valid.shape[1] - 1 - xx) * dx]
+        [
+            yy * dy,
+            (valid.shape[0] - 1 - yy) * dy,
+            xx * dx,
+            (valid.shape[1] - 1 - xx) * dx,
+        ]
     )
     if valid.all():
         invalid = np.full(valid.shape, np.inf)

@@ -22,6 +22,10 @@ All of them live in `functax.transform`. The Chebyshev, spherical and non-unifor
 | `Mother(name="morlet", param=None)` | Morlet, Paul or DoG, with its Fourier `period`, edge `reach` and `reconstruction_constant`. |
 | `wavelet_scales(dt, n, *, s0=None, dj=0.25, j_max=None)` | The geometric scales s₀ 2^{j δj}. |
 | `cone_of_influence(n, dt, mother=None, *, periodic=False)` | The largest trusted scale at each sample; `scales[:, None] <= cone` is the mask. |
+| `cwt_2d(field, spacing, scales, angles=24, *, k0=1.0, periodic=False)` | The directional Morlet coefficients exp(−2π² \|s k − k₀ e_θ\|²) of a field, `(..., scale, angle, y, x)`, on NumPy or JAX. |
+| `wavelet_cross_spectrum_2d(a, b, spacing, scales, angles=24, *, isotropic=True, ...)` | The local cross-spectrum W_a W_b*, averaged over the angles by default. |
+| `cone_of_influence_2d(mask, spacing, scales, *, reach=√2, periodic=False)` | The trusted `(scale, y, x)` cells: at least reach · s from the edges and from every invalid cell. |
+| `scale_to_wavenumber(scales, *, k0=1.0)`, `wavenumber_to_scale(k, *, k0=1.0)` | k = k₀ / s for the 2-D Morlet, and back. |
 
 ## Use it
 
@@ -75,6 +79,16 @@ scales = wavelet_scales(1.0, 256, s0=0.5, dj=0.125)
 w = cwt(series, 1.0, scales, periodic=True)  # (scale, 256), complex
 assert np.abs(icwt(w, 1.0, scales) - series).max() < 0.05
 trusted = scales[:, None] <= cone_of_influence(256, 1.0)  # without periodic ends
+
+# a 2-D field with a gap: coefficients by scale and direction, and the cone
+from functax.transform import cone_of_influence_2d, cwt_2d
+
+field = np.random.default_rng(0).normal(size=(32, 40))
+field[10:14, 5:9] = np.nan
+filled = np.where(np.isnan(field), np.nanmean(field), field)
+w2 = cwt_2d(filled, 1.0, [2.0, 4.0], 8)  # (2, 8, 32, 40)
+trusted_2d = cone_of_influence_2d(~np.isnan(field), 1.0, [2.0, 4.0])  # (2, 32, 40)
+assert w2.shape == (2, 8, 32, 40) and not trusted_2d[:, 12, 6].any()
 ```
 
 ## Rules

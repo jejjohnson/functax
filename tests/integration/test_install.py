@@ -41,6 +41,7 @@ BASE_MODULES = [
     "functax._src.filter._window",
     "functax.transform",
     "functax._src.transform._wavelet",
+    "functax._src.transform._wavelet_2d",
 ]
 
 

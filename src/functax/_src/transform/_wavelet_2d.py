@@ -264,7 +264,9 @@ def _near_invalid(
     correlation through the FFT; a periodic field is first extended by wrap.
     """
     reach = tuple(math.ceil(radius / step) for step in steps)
-    offsets = [np.arange(-r, r + 1) * step for r, step in zip(reach, steps, strict=True)]
+    offsets = [
+        np.arange(-r, r + 1) * step for r, step in zip(reach, steps, strict=True)
+    ]
     # the open disc (i Δy)² + (j Δx)² < r²
     disc = np.add.outer(offsets[0] ** 2, offsets[1] ** 2) < radius * radius
     indicator = invalid.astype(np.float64)
