@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.16](https://github.com/jejjohnson/functax/compare/v0.0.15...v0.0.16) (2026-12-01)
+
+
+### Features
+
+* **basis:** weighted EOFs on NumPy and JAX, the one EOF implementation ([#205](https://github.com/jejjohnson/functax/issues/205)) ([f601e54](https://github.com/jejjohnson/functax/commit/f601e54fd866672dc2c60c6742c7937ab187579b))
+* **filter:** add fft_filter for wide and non-separable kernels ([#193](https://github.com/jejjohnson/functax/issues/193)) ([2ee5f0a](https://github.com/jejjohnson/functax/commit/2ee5f0a5ba267fb6e0fdc31d4e90e17a77196307)), closes [#187](https://github.com/jejjohnson/functax/issues/187)
+* **filter:** add separable filters with SciPy boundary modes and masked gaps ([#192](https://github.com/jejjohnson/functax/issues/192)) ([74f3afd](https://github.com/jejjohnson/functax/commit/74f3afd646cbb926a2b907b27c70c71b0ae9a5d8)), closes [#185](https://github.com/jejjohnson/functax/issues/185) [#186](https://github.com/jejjohnson/functax/issues/186)
+* **filter:** add sliding windows, window_map, median and percentile filters ([#194](https://github.com/jejjohnson/functax/issues/194)) ([c5bc762](https://github.com/jejjohnson/functax/commit/c5bc762320e9926c72476b0d974c144160e295c6)), closes [#188](https://github.com/jejjohnson/functax/issues/188)
+* **filter:** add the bilateral and joint bilateral filters ([#195](https://github.com/jejjohnson/functax/issues/195)) ([93d02bb](https://github.com/jejjohnson/functax/commit/93d02bba61dbe2c8365c10ee2e99b134f7a8bc4b)), closes [#189](https://github.com/jejjohnson/functax/issues/189)
+* **filter:** band-pass in Fourier space, and FIR and Butterworth design ([#201](https://github.com/jejjohnson/functax/issues/201)) ([53de016](https://github.com/jejjohnson/functax/commit/53de01652cbee9935648f7dd5914a88fed7d0018))
+* **transform:** the 1-D continuous wavelet transform and its mothers, on NumPy and JAX ([#203](https://github.com/jejjohnson/functax/issues/203)) ([d5bed21](https://github.com/jejjohnson/functax/commit/d5bed21c06f698cab759fbd5b7a7faa3d15535d6))
+* **transform:** the directional 2-D Morlet wavelet transform, with its cone of influence ([#204](https://github.com/jejjohnson/functax/issues/204)) ([e0fd323](https://github.com/jejjohnson/functax/commit/e0fd323a1a6b06a84357ed1d50423eb629302c08))
+
 ## [0.0.15](https://github.com/jejjohnson/functax/compare/v0.0.14...v0.0.15) (2026-11-27)
 
 
