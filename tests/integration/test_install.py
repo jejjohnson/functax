@@ -35,6 +35,7 @@ BASE_MODULES = [
     "functax._src.filter._boundary",
     "functax._src.filter._fft",
     "functax._src.filter._separable",
+    "functax._src.filter._window",
 ]
 
 
@@ -76,6 +77,7 @@ class TestBaseInstall:
             "ff.gaussian_filter(np.ones((4, 4)), 1.0, mask=np.ones((4, 4), bool))\n"
             "ff.local_moments(np.ones(5), 3)\n"
             "ff.fft_filter(np.ones((6, 6)), np.ones((3, 3)) / 9)\n"
+            "ff.median_filter(np.ones((6, 6)), 3, chunk=2)\n"
             "assert 'jax' not in sys.modules, 'jax was imported'\n"
         )
         result = subprocess.run(

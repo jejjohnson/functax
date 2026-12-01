@@ -16,6 +16,10 @@ All of them live in `functax.filter`, which needs NumPy alone and imports JAX on
 | `correlate1d(x, weights, *, axis=-1, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | y(p) = ∑ⱼ wⱼ x(p + j) along one axis, for any odd-length weights. |
 | `local_moments(x, size, *, axes=None, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | The windowed mean μ and variance σ² over a box, for despeckling and local standardisation. |
 | `fft_filter(x, kernel, *, axes=None, boundary="reflect", cval=0.0, mask=None, min_weight=1e-6)` | The same correlation with a full kernel through the FFT, O(N log N) for any kernel size: a disc, an annulus, or a kernel tens of cells wide. |
+| `median_filter(x, window, *, axes=None, boundary="reflect", cval=0.0, mask=None, chunk=None)` | The median of the valid values in each centred window, as `scipy.ndimage.median_filter`. |
+| `percentile_filter(x, q, window, ...)` | The q-th percentile in each window, with NumPy's linear interpolation. |
+| `window_map(reduce, x, window, ...)` | Any reduction over the last axis of the window stack; masked cells arrive as NaN. |
+| `sliding_windows(x, window, ...)` | Every window centred on every cell, along a new last axis of length w. |
 | `gaussian_kernel(sigma, *, truncate=4.0)` | The normalised Gaussian weights with SciPy's radius rule. |
 | `box_kernel(size)` | The `size` equal weights 1/size. |
 | `BOUNDARIES` | The boundary names: `"reflect"`, `"mirror"`, `"nearest"`, `"wrap"`, `"constant"`, as in `scipy.ndimage`. |
@@ -45,4 +49,5 @@ assert mean.shape == (32, 32) and (variance >= 0.0).all()
 - Sizes and widths are in grid cells; convert a physical length to cells first.
 - A mask (or a NaN in the field) turns a filter into a normalised convolution, y = k ⋆ (m ⊙ x) / (k ⋆ m), which also fills the invalid cells; below `min_weight` the output is NaN.
 - `boundary` takes one name or one per filtered axis: `"wrap"` for longitude, never `"constant"` with 0 at a coast.
+- The window stack holds N · w values (7 × 7 on a 4000² float32 image is about 3.1 GB): pass `chunk=` to build it a block of rows at a time.
 - `sigma` and `size` are Python numbers (they fix the kernel length); the field may be traced.
