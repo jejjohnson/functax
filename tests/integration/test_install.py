@@ -42,6 +42,9 @@ BASE_MODULES = [
     "functax.transform",
     "functax._src.transform._wavelet",
     "functax._src.transform._wavelet_2d",
+    "functax.basis",
+    "functax.basis.eigen",
+    "functax._src.basis._eof",
 ]
 
 
@@ -109,7 +112,10 @@ class TestMissingExtra:
 
     @pytest.mark.parametrize(
         ("module", "name"),
-        [("functax.transform", "SphericalHarmonicTransform")],
+        [
+            ("functax.transform", "SphericalHarmonicTransform"),
+            ("functax.basis.eigen", "graph_laplacian_eigpairs"),
+        ],
     )
     def test_a_lazy_name_names_the_extra_when_jax_is_blocked(
         self, module: str, name: str
@@ -132,7 +138,7 @@ class TestMissingExtra:
         [
             "functax.interp",
             "functax.project",
-            "functax.basis",
+            "functax.basis.features",
             "functax.quad",
             "functax.diffops",
         ],

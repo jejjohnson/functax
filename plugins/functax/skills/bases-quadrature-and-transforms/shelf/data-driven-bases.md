@@ -7,11 +7,11 @@ Open this when no analytic basis fits the domain: the modes come from an ensembl
 
 ## Names
 
-All three live in `functax.basis.eigen`.
+All three live in `functax.basis.eigen`. `eof_basis` runs on NumPy or JAX and imports without JAX; the two Laplacians need JAX.
 
 | Name | What it gives |
 |---|---|
-| `eof_basis(data, n_modes, *, center=True)` | The leading empirical orthogonal functions (EOFs, the PCA modes) of a `(sample, grid)` data matrix: `(Φ, singular_values)`, with Φ of shape `(grid, n_modes)` and orthonormal columns. |
+| `eof_basis(data, n_modes, *, center=True, weights=None)` | The leading empirical orthogonal functions (EOFs, the PCA modes) of a `(sample, grid)` data matrix: `(Φ, singular_values)`, with Φ of shape `(grid, n_modes)` and orthonormal columns, under the cell weights w when given (Φᵀ diag(w) Φ = I). |
 | `graph_laplacian_eigpairs(adjacency, num_basis, *, normalized=True)` | The smallest eigenpairs of an undirected graph's Laplacian: `(eigenvalues, eigenvectors)`. |
 | `cotangent_laplacian_eigpairs(vertices, triangles, num_basis)` | The smallest eigenpairs of the cotangent Laplace–Beltrami operator on a triangle mesh: `(eigenvalues, eigenvectors, vertex_areas)`. |
 
@@ -54,6 +54,7 @@ assert modes.shape == (vertices.shape[0], 4) and abs(float(eigenvalues[0])) < 1e
 
 - `eof_basis` takes one row per sample and one column per grid point. Flatten the spatial dimensions first.
 - It removes the mean over samples by default (`center=True`), so add the mean back when you reconstruct a field.
-- The EOF columns are orthonormal, so the coefficients of a new field are `Φ.T @ (field − mean)`; no solve is needed.
+- The EOF columns are orthonormal, so the coefficients of a new field are `Φ.T @ (field − mean)`; no solve is needed. With `weights=w` they are `Φ.T @ (w * (field − mean))`, and mode a explains `s[a]**2 / sum(w * anomaly**2)` of the weighted variance.
+- Area-weight an EOF on a lon/lat grid with `weights=` the cell areas of `functax.quad.cell_area`, flattened like the data; nothing is centred when `center=False`.
 - Use the graph Laplacian for features on an irregular network and the cotangent Laplacian for a surface given as a mesh; both return the smooth modes first.
 - The mesh eigenvectors are orthonormal in the vertex-area inner product, which is why the areas come back with them.
