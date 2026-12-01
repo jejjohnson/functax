@@ -39,6 +39,8 @@ BASE_MODULES = [
     "functax._src.filter._fft",
     "functax._src.filter._separable",
     "functax._src.filter._window",
+    "functax.transform",
+    "functax._src.transform._wavelet",
 ]
 
 
@@ -105,6 +107,26 @@ class TestMissingExtra:
         assert result.returncode == 0, result.stderr
 
     @pytest.mark.parametrize(
+        ("module", "name"),
+        [("functax.transform", "SphericalHarmonicTransform")],
+    )
+    def test_a_lazy_name_names_the_extra_when_jax_is_blocked(
+        self, module: str, name: str
+    ) -> None:
+        # a base module imports without JAX; its JAX names say which extra to install
+        result = _run(
+            "import sys; sys.modules['jax'] = None\n"
+            f"import {module}\n"
+            "try:\n"
+            f"    {module}.{name}\n"
+            "except ImportError as err:\n"
+            "    assert 'functax[jax]' in str(err), err\n"
+            "else:\n"
+            f"    raise AssertionError('{name} imported without JAX')\n"
+        )
+        assert result.returncode == 0, result.stderr
+
+    @pytest.mark.parametrize(
         "module",
         [
             "functax.interp",
@@ -112,7 +134,6 @@ class TestMissingExtra:
             "functax.basis",
             "functax.quad",
             "functax.diffops",
-            "functax.transform",
         ],
     )
     def test_a_jax_module_names_the_extra_when_jax_is_blocked(
