@@ -32,6 +32,7 @@ BASE_MODULES = [
     "functax._src.geometry._affine",
     "functax._src.geometry._transform",
     "functax.filter",
+    "functax._src.filter._bilateral",
     "functax._src.filter._boundary",
     "functax._src.filter._fft",
     "functax._src.filter._separable",
@@ -78,6 +79,7 @@ class TestBaseInstall:
             "ff.local_moments(np.ones(5), 3)\n"
             "ff.fft_filter(np.ones((6, 6)), np.ones((3, 3)) / 9)\n"
             "ff.median_filter(np.ones((6, 6)), 3, chunk=2)\n"
+            "ff.bilateral_filter(np.ones((6, 6)), sigma_space=1.0, sigma_range=0.5)\n"
             "assert 'jax' not in sys.modules, 'jax was imported'\n"
         )
         result = subprocess.run(

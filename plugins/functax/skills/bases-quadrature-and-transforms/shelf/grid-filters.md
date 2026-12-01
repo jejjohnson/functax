@@ -20,6 +20,7 @@ All of them live in `functax.filter`, which needs NumPy alone and imports JAX on
 | `percentile_filter(x, q, window, ...)` | The q-th percentile in each window, with NumPy's linear interpolation. |
 | `window_map(reduce, x, window, ...)` | Any reduction over the last axis of the window stack; masked cells arrive as NaN. |
 | `sliding_windows(x, window, ...)` | Every window centred on every cell, along a new last axis of length w. |
+| `bilateral_filter(x, *, sigma_space, sigma_range, truncate=2.0, guide=None, ...)` | Edge-preserving smoothing: Gaussian weights times exp(−‖Δg‖² / 2σ_r²) on the guide g (x itself, or other bands on the same grid). |
 | `gaussian_kernel(sigma, *, truncate=4.0)` | The normalised Gaussian weights with SciPy's radius rule. |
 | `box_kernel(size)` | The `size` equal weights 1/size. |
 | `BOUNDARIES` | The boundary names: `"reflect"`, `"mirror"`, `"nearest"`, `"wrap"`, `"constant"`, as in `scipy.ndimage`. |

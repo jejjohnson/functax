@@ -36,4 +36,20 @@ with the invalid values of $\vect{x}$ set to 0 before the product. Where the den
 
 `sliding_windows` stacks every window centred on every cell along a new last axis, built from the $w$ shifted slices of the padded field, and `window_map` reduces that stack with any function of the last axis. `median_filter` and `percentile_filter` are the two common reductions, with NumPy's linear interpolation between order statistics; masked cells and NaN are skipped, and a window with no valid value gives NaN. The stack holds $N w$ values: a $7 \times 7$ window on a $4000 \times 4000$ float32 image is about 3.1 GB, so pass `chunk=` to build it a block of the first filtered axis at a time (a loop in NumPy, `lax.map` in JAX).
 
+## Edge-preserving
+
+`bilateral_filter` weights each neighbour by its distance and by its difference in value, so smoothing stops at edges (Tomasi and Manduchi, 1998). With $g$ the guide ($x$ itself, or other bands on the same grid for the joint filter), $G_s$ the normalised spatial Gaussian of width $\sigma_s$ and $m$ the validity,
+
+$$
+y(p) = \frac{\sum_{q} G_s(q) G_r(p, q) m(p+q) x(p+q)}{\sum_{q} G_s(q) G_r(p, q) m(p+q)},
+$$
+
+with the range weight
+
+$$
+G_r(p, q) = \exp\left(-\frac{\lVert g(p+q) - g(p) \rVert^2}{2\sigma_r^2}\right).
+$$
+
+As $\sigma_r \to \infty$ it is `gaussian_filter` with the same $\sigma_s$, `truncate` and boundary. It runs on the window stacks of the field, the guide and the mask, at $N w$ values each.
+
 ::: functax.filter
