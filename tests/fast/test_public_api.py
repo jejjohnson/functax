@@ -17,6 +17,7 @@ SUBMODULES = [
     "_typing",
     "diffops",
     "exceptions",
+    "filter",
     "interp",
     "project",
     "quad",

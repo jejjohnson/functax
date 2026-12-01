@@ -100,6 +100,7 @@ Open the one the task needs; do not read them all.
 | ⓪ structure | [Quadrature rules](shelf/quadrature.md) | rules as data on an interval, a sphere, a curve and the cells of a grid | 13 |
 | ① primitive | [Derivatives of fields](shelf/derivatives.md) | gradient, divergence, curl, Laplacian and Jacobian of a callable field, and the surface operators on the sphere | 8 |
 | ④ algorithm | [Projection and gap filling](shelf/projection-and-fits.md) | ridge least squares, Galerkin projection, the variational smoothing fit and Laplace gap filling | 4 |
+| ① primitive | [Filters on grids](shelf/grid-filters.md) | Gaussian and box smoothing, 1-D correlation and local mean and variance on NumPy or JAX, with SciPy's boundary modes and masked gaps | 7 |
 | setup | [Transforms](shelf/transforms.md) | Chebyshev, spherical-harmonic and spherical-wavelet transforms, and non-uniform Fourier transforms | 6 |
 <!-- shelf:end -->
 

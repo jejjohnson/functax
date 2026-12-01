@@ -31,6 +31,9 @@ BASE_MODULES = [
     "functax.geometry.affine",
     "functax._src.geometry._affine",
     "functax._src.geometry._transform",
+    "functax.filter",
+    "functax._src.filter._boundary",
+    "functax._src.filter._separable",
 ]
 
 
@@ -68,6 +71,9 @@ class TestBaseInstall:
             ")\n"
             "g.pixel_centres(grid)\n"
             "g.window(grid, (0.0, -1.0, 1.0, 0.0))\n"
+            "import functax.filter as ff\n"
+            "ff.gaussian_filter(np.ones((4, 4)), 1.0, mask=np.ones((4, 4), bool))\n"
+            "ff.local_moments(np.ones(5), 3)\n"
             "assert 'jax' not in sys.modules, 'jax was imported'\n"
         )
         result = subprocess.run(

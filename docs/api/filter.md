@@ -1,0 +1,31 @@
+# Filters
+
+Discrete filters on grids, on NumPy or JAX. NumPy in gives NumPy out without importing JAX; JAX in gives JAX out, traceable under `jit`, `vmap` and `grad`. Sizes and widths are in grid cells: converting a physical length to cells is the caller's job.
+
+## The shared contract
+
+Every filter takes the same edge and gap arguments: `axes` (the filtered axes, every axis by default), `boundary` (one name, or one per filtered axis), `cval` (the fill value of `"constant"`), `mask` (true where the field is valid) and `min_weight`.
+
+The boundary names and meanings are SciPy's (`scipy.ndimage`), so SciPy is a direct oracle. The extension of `a b c d` to the left:
+
+| `boundary` | Extension | `numpy.pad` mode |
+|---|---|---|
+| `"reflect"` | `d c b a | a b c d` | `"symmetric"` |
+| `"mirror"` | `d c b | a b c d` | `"reflect"` |
+| `"nearest"` | `a a a a | a b c d` | `"edge"` |
+| `"wrap"` | `a b c d | a b c d` | `"wrap"` |
+| `"constant"` | `k k k k | a b c d` | `"constant"` with `cval` = k |
+
+A mask makes a linear filter a normalised convolution (Knutsson and Westin, 1993). With $\vect{m}$ the validity as 0 or 1 (a NaN in the field is invalid too) and $\vect{k}$ the filter weights,
+
+$$
+\vect{y} = \frac{\vect{k} \star (\vect{m} \odot \vect{x})}{\vect{k} \star \vect{m}},
+$$
+
+with the invalid values of $\vect{x}$ set to 0 before the product. Where the denominator is below `min_weight` the output is NaN, and the output at an invalid cell is the weighted mean of its valid neighbours, a gap fill. Without a mask, only the cells whose window holds a NaN take this rule, so a kernel whose weights do not sum to 1 (a difference) stays exact elsewhere.
+
+## Separable smoothing
+
+`correlate1d` sums $y(p) = \sum_{j=-r}^{r} w_j x(p + j)$ along one axis. `gaussian_filter` and `box_filter` apply one such pass per filtered axis, which is exact for a separable kernel; the Gaussian weights follow SciPy's radius rule $r = \lfloor \text{truncate} \cdot \sigma + 0.5 \rfloor$, so they agree with `scipy.ndimage.gaussian_filter` tap for tap. Each pass pads by the radius and sums the shifted slices, $O(N r)$ per axis with no FFT. `local_moments` returns the windowed mean $\mu$ and variance $\sigma^2 = \max(\overline{x^2} - \mu^2, 0)$ over a box, the local statistics of Lee despeckling and local standardisation.
+
+::: functax.filter
