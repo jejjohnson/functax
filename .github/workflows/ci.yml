@@ -108,10 +108,13 @@ jobs:
           import functax
           import functax.geometry
           import functax.geometry.affine
+          import functax.filter
 
           north_up = np.array([1.0, 0.0, 0.0, 0.0, -1.0, 0.0])
           rowcol = functax.geometry.to_pixel(north_up, np.zeros((1, 2)))
           assert rowcol.tolist() == [[-0.5, -0.5]], rowcol
+          smooth = functax.filter.gaussian_filter(np.full((4, 4), 2.0), 1.0)
+          assert np.allclose(smooth, 2.0), smooth
 
           print("functax", functax.__version__, "imports and runs without JAX")
           PY

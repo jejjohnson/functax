@@ -24,6 +24,7 @@
 "functax.diffops" = "src/functax/diffops.py"
 "functax.project" = "src/functax/project.py"
 "functax.transform" = "src/functax/transform.py"
+"functax.filter" = "src/functax/filter.py"
 
 [skills.function-approximation-with-functax]
 builds_on_units = []
@@ -67,6 +68,11 @@ skill = "bases-quadrature-and-transforms"
 [units.project]
 title = "Projection"
 rungs = "① ④"
+skill = "bases-quadrature-and-transforms"
+
+[units.filter]
+title = "Filters"
+rungs = "①"
 skill = "bases-quadrature-and-transforms"
 
 [units.transform]
@@ -318,6 +324,20 @@ covers = "ridge least squares, Galerkin projection, the variational smoothing fi
 names = [
     "functax.project.Variational", "functax.project.fill_gaps",
     "functax.project.galerkin", "functax.project.least_squares",
+]
+
+[[entries]]
+file = "grid-filters"
+title = "Filters on grids"
+role = "primitive"
+unit = "filter"
+skill = "bases-quadrature-and-transforms"
+covers = "Gaussian and box smoothing, 1-D correlation and local mean and variance on NumPy or JAX, with SciPy's boundary modes and masked gaps"
+names = [
+    "functax.filter.BOUNDARIES", "functax.filter.box_filter",
+    "functax.filter.box_kernel", "functax.filter.correlate1d",
+    "functax.filter.gaussian_filter", "functax.filter.gaussian_kernel",
+    "functax.filter.local_moments",
 ]
 
 [[entries]]

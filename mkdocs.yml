@@ -79,6 +79,7 @@ nav:
   - Transforms: transform.md
   - Interpolation: interp.md
   - Projection: project.md
+  - Filters: filter.md
   - Type aliases: typing.md
   - Exceptions: exceptions.md
 

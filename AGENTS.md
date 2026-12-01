@@ -26,10 +26,11 @@ It is one package, `src/functax/`. Logic lives in `functax._src.<area>`, and eac
 | `interp` | `Stencil`, `Scheme`, `Plan` and every interpolation scheme | Waves 2 and 3 |
 | `project` | least-squares, Galerkin and variational fits, and gap fill | Wave 3 (#42) |
 | `quad` | quadrature rules on intervals and the sphere | Waves 1 and 4 (#20, #44, #45) |
+| `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base | #184 (#185, #186) |
 
 ### Boundaries
 
-- **Two installs** (decision 17 in the design page, [#48](https://github.com/jejjohnson/functax/issues/48)). The base install depends on NumPy alone; JAX, Equinox, lineax, einx and jaxtyping are the `functax[jax]` extra. `functax`, `functax.geometry` (its `__init__`) and `functax.geometry.affine` must import with JAX absent, so NumPy-only consumers (geoarray, geoops, xrops) can call the affine kernels. Every other module calls `require_jax(__name__)` before its first JAX import, which raises `MissingExtraError` naming the extra.
+- **Two installs** (decision 17 in the design page, [#48](https://github.com/jejjohnson/functax/issues/48)). The base install depends on NumPy alone; JAX, Equinox, lineax, einx and jaxtyping are the `functax[jax]` extra. `functax`, `functax.geometry` (its `__init__`), `functax.geometry.affine` and `functax.filter` must import with JAX absent, so NumPy-only consumers (geoarray, geoops, xrops) can call the affine kernels and the filters. Every other module calls `require_jax(__name__)` before its first JAX import, which raises `MissingExtraError` naming the extra.
 - **Core tier 0.** functax imports only NumPy, JAX, Equinox, lineax, einx and jaxtyping. It never imports pipekit, kernellib, gaussx, finitevolX, geoarray or any other stack library, and it neither imports nor depends on interpax or orthax (decision 14): their outputs appear only as references in tests. A kernel or a structured solver arrives as an argument (a callable or a lineax operator), never as an import.
 - **The fit may use the host; the apply must trace** (decision 1). Building a plan may use NumPy (and, once a scheme needs it, SciPy, which needs discussion as a runtime dependency); applying one runs in JAX under `jit`, `vmap` and `grad`.
 - **Coordinates are CRS-free.** Geometry takes coordinates already in one CRS; the CRS stays a carrier concern of geoarray and xarray.
@@ -104,6 +105,8 @@ Before writing a helper, a validator, a sampler, a basis or a rule, find out whe
 | A hand-rolled 3D-Var / DIVA-style smoothing solve, (HᵀR⁻¹H + λLᵀL)x = HᵀR⁻¹y, with H, R⁻¹ and L as operators | `Variational` (`functax.project`), a `Fit` that sits in a `Plan` |
 | A Jacobi or SOR loop that fills NaN holes, a Laplace or biharmonic inpaint | `fill_gaps` (`functax.project`) |
 | `scipy.signal.resample`, an FFT zero-padding to upsample a periodic signal, geonnax `band_limited_resize` on one axis | `Fourier` and its `Plan` (`functax.interp`), with an adjoint |
+| `scipy.ndimage.gaussian_filter`, `uniform_filter` or `correlate1d` on a grid, a hand-written moving average, zero padding before smoothing, a local mean and variance for despeckling | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments` (`functax.filter`): NumPy or JAX, SciPy's boundary names, `mask=` for gaps |
+| Padding by a boundary mode, normalised convolution over a mask or NaN, per-axis boundary or width arguments in a new filter | `pad_axis`, `normalised`, `per_axis`, `check_boundary` (`functax._src.filter._boundary`) |
 | `numpy.polynomial.chebyshev.chebval` or a hand-written Clenshaw sum in JAX, reading samples on Chebyshev nodes at arbitrary points, a Chebyshev read-out matrix T_pk = T_k(x_p) | `clenshaw`, `Chebyshev(n_coefficients=K)` with `ChebyshevFit` and `ChebyshevInterpolant` (`functax.interp`), with an adjoint |
 
 ## The contracts
@@ -119,7 +122,7 @@ Everything composes because it keeps these contracts; the tests in "What enforce
 
 ### 2. The two installs
 
-- A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
+- A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax.filter`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`, `functax._src.filter`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
 - Every other module calls `require_jax(__name__)` before its first JAX import.
 - A module that joins the base adds itself to `BASE_MODULES` in `tests/integration/test_install.py` and to the imports in the `base-install` job of `ci.yml`.
 
