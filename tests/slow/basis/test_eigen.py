@@ -226,7 +226,7 @@ def test_weighted_eof_basis_on_jax_matches_numpy():
     expected = eof_basis(data, 3, weights=weights)
     actual = eof_basis(jnp.asarray(data), 3, weights=jnp.asarray(weights))
     assert isinstance(actual[0], jax.Array)
-    assert_matches_oracle(np.abs(actual[0]), np.abs(expected[0]), atol=1e-12)
+    assert_matches_oracle(np.abs(actual[0]), np.abs(expected[0]), rtol=0, atol=1e-12)
     assert_matches_oracle(actual[1], expected[1], rtol=1e-12)
 
 
@@ -235,4 +235,6 @@ def test_weighted_eof_basis_traces_under_jit():
     weights = jnp.asarray([1.0, 2.0, 0.5, 1.0])
     phi, s = jax.jit(lambda d, w: eof_basis(d, 2, weights=w))(data, weights)
     assert phi.shape == (4, 2) and s.shape == (2,)
-    assert_matches_oracle(phi.T @ (weights[:, None] * phi), jnp.eye(2), atol=1e-12)
+    assert_matches_oracle(
+        phi.T @ (weights[:, None] * phi), jnp.eye(2), rtol=0, atol=1e-12
+    )

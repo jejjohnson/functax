@@ -261,14 +261,16 @@ class TestWeightedEof:
         data = rng.normal(size=(15, 6))
         weights = np.array([0.2, 1.0, 3.0, 0.5, 1.0, 2.0])
         phi, _ = eof_basis(data, 4, weights=weights)
-        assert_matches_oracle(phi.T @ (weights[:, None] * phi), np.eye(4), atol=1e-12)
+        assert_matches_oracle(
+            phi.T @ (weights[:, None] * phi), np.eye(4), rtol=0, atol=1e-12
+        )
 
     def test_unit_weights_are_no_weights(self):
         data = np.random.default_rng(2).normal(size=(9, 4))
         weighted = eof_basis(data, 3, weights=np.ones(4))
         plain = eof_basis(data, 3)
         for actual, expected in zip(weighted, plain, strict=True):
-            assert_matches_oracle(np.abs(actual), np.abs(expected), atol=1e-12)
+            assert_matches_oracle(np.abs(actual), np.abs(expected), rtol=0, atol=1e-12)
 
     def test_a_cell_of_no_weight_gets_a_zero_loading(self):
         data = np.random.default_rng(3).normal(size=(10, 4))
