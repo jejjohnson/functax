@@ -303,9 +303,8 @@ def _toy_matrix(xp):
     values = 10.0 * 0.6 ** np.arange(20)
     noise = 1e-3 * rng.normal(size=(200, 2000))
     # U S Vᵀ
-    signal = einx.dot(
-        "sample mode, mode, node mode -> sample node", left, values, right
-    )
+    scaled = einx.multiply("sample mode, mode -> sample mode", left, values)
+    signal = einx.dot("sample mode, node mode -> sample node", scaled, right)
     return xp.asarray(signal + noise)
 
 
