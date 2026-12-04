@@ -221,7 +221,8 @@ def _barycentric(
     bary_v = (gram_ff * rhs_s - gram_fs * rhs_f) / determinant
     # 1 − u − v
     bary_first = 1.0 - bary_u - bary_v
-    return xp.stack([bary_first, bary_u, bary_v], axis=-1)
+    stacked = xp.stack([bary_first, bary_u, bary_v])
+    return einx.id("corner point -> point corner", stacked)
 
 
 def _radial_projection(
@@ -356,8 +357,8 @@ def _locate_radial(
     # nᵀ (x₀ − c), positive when the triangle faces away from the centroid
     facing = -einx.dot("triangle dim, triangle dim -> triangle", normal, offset)
     # ‖n‖₂ ‖c − x₀‖₂
-    normal_norm = np.linalg.norm(normal, axis=-1)
-    offset_norm = np.linalg.norm(offset, axis=-1)
+    normal_norm = np.sqrt(einx.sum("triangle [dim]", normal**2))
+    offset_norm = np.sqrt(einx.sum("triangle [dim]", offset**2))
     scale = normal_norm * offset_norm
     if not (np.all(facing > 1e-12 * scale) or np.all(facing < -1e-12 * scale)):
         msg = (

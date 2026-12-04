@@ -8,6 +8,7 @@ from __future__ import annotations
 import inspect
 import math
 
+import einx
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -33,11 +34,16 @@ def _square_mesh(cells: int) -> tuple[np.ndarray, np.ndarray]:
     """The unit square cut into 2 · cells² triangles."""
     axis = np.linspace(0.0, 1.0, cells + 1)
     x, y = np.meshgrid(axis, axis, indexing="ij")
-    vertices = np.stack([x.ravel(), y.ravel()], axis=1)
-    node = np.arange((cells + 1) ** 2).reshape(cells + 1, cells + 1)
-    lower = np.stack([node[:-1, :-1], node[1:, :-1], node[1:, 1:]], axis=-1)
-    upper = np.stack([node[:-1, :-1], node[1:, 1:], node[:-1, 1:]], axis=-1)
-    triangles = np.concatenate([lower.reshape(-1, 3), upper.reshape(-1, 3)])
+    vertices = einx.id("dim row col -> (row col) dim", np.stack([x, y]))
+    node = einx.id("(row col) -> row col", np.arange((cells + 1) ** 2), row=cells + 1)
+    lower = np.stack([node[:-1, :-1], node[1:, :-1], node[1:, 1:]])
+    upper = np.stack([node[:-1, :-1], node[1:, 1:], node[:-1, 1:]])
+    triangles = np.concatenate(
+        [
+            einx.id("corner row col -> (row col) corner", lower),
+            einx.id("corner row col -> (row col) corner", upper),
+        ]
+    )
     return vertices, triangles
 
 
@@ -67,11 +73,12 @@ class TestP1Matrices:
         stiffness = _dense(rows, cols, values, size)
         scale = np.abs(stiffness).max()
         # symmetric, with the constants in the null space
-        assert_matches_oracle(stiffness, stiffness.T, rtol=0, atol=1e-5 * scale)
-        row_sums = stiffness @ np.ones(size)
+        transpose = einx.id("row col -> col row", stiffness)
+        assert_matches_oracle(stiffness, transpose, rtol=0, atol=1e-5 * scale)
+        row_sums = einx.sum("row [col]", stiffness)
         assert_matches_oracle(row_sums, np.zeros(size), rtol=0, atol=1e-4 * scale)
         # positive semidefinite
-        assert np.linalg.eigvalsh(0.5 * (stiffness + stiffness.T)).min() > -1e-4 * scale
+        assert np.linalg.eigvalsh(0.5 * (stiffness + transpose)).min() > -1e-4 * scale
         # the mass is the lumped vertex areas
         assert_matches_oracle(
             mass, mesh_vertex_areas(vertices, triangles), rtol=1e-5, atol=0
@@ -130,19 +137,21 @@ class TestP1Interpolation:
         assert isinstance(vertex, np.ndarray) and isinstance(weight, np.ndarray)
         assert vertex.shape == weight.shape == (100, 3)
         assert weight.min() >= -1e-8
-        assert_matches_oracle(weight.sum(axis=1), np.ones(100), rtol=0, atol=1e-12)
+        total = einx.sum("point [corner]", weight)
+        assert_matches_oracle(total, np.ones(100), rtol=0, atol=1e-12)
 
         def linear(xy):
             return 2.0 * xy[:, 0] - 3.0 * xy[:, 1] + 0.5
 
-        interpolated = np.sum(weight * linear(vertices)[vertex], axis=1)
+        interpolated = einx.sum("point [corner]", weight * linear(vertices)[vertex])
         assert_matches_oracle(interpolated, linear(points), rtol=0, atol=1e-12)
 
     def test_a_point_on_a_sphere_mesh_is_projected_along_its_ray(self) -> None:
         vertices, triangles = icosphere(2)
         rng = np.random.default_rng(1)
         directions = rng.normal(size=(50, 3))
-        directions /= np.linalg.norm(directions, axis=1, keepdims=True)
+        length = np.sqrt(einx.sum("point [dim]", directions**2))
+        directions = einx.divide("point dim, point -> point dim", directions, length)
         radii = rng.uniform(0.5, 2.0, size=(50, 1))
         vertex, weight = p1_interpolation(
             vertices, triangles, jnp.asarray(radii * directions)
@@ -151,8 +160,13 @@ class TestP1Interpolation:
         weight = np.asarray(weight, dtype=np.float64)
         assert weight.min() >= -1e-5
         # the interpolated position lies on the ray through the point
-        position = np.einsum("pc,pcd->pd", weight, np.asarray(vertices)[vertex])
-        unit = position / np.linalg.norm(position, axis=1, keepdims=True)
+        position = einx.dot(
+            "point corner, point corner dim -> point dim",
+            weight,
+            np.asarray(vertices)[vertex],
+        )
+        length = np.sqrt(einx.sum("point [dim]", position**2))
+        unit = einx.divide("point dim, point -> point dim", position, length)
         assert_matches_oracle(unit, directions, rtol=0, atol=1e-5)
 
     def test_a_vertex_gets_weight_one(self) -> None:
@@ -168,9 +182,11 @@ class TestP1Interpolation:
         index = np.array(
             [
                 int(
-                    np.flatnonzero((np.sort(triangles, axis=1) == np.sort(row)).all(1))[
-                        0
-                    ]
+                    np.flatnonzero(
+                        einx.all(
+                            "triangle [corner]", np.sort(triangles) == np.sort(row)
+                        )
+                    )[0]
                 )
                 for row in vertex
             ]
@@ -202,7 +218,8 @@ class TestP1Interpolation:
                 vertices, triangles, np.zeros((1, 2)), triangle_index=np.array([5])
             )
         # an open sheet in 3-D is not star-shaped about its centroid
-        sheet = np.concatenate([vertices, np.zeros((4, 1))], axis=1)
+        sheet = np.zeros((4, 3))
+        sheet[:, :2] = vertices
         with pytest.raises(GeometryError, match="not star-shaped"):
             p1_interpolation(sheet, triangles, np.array([[0.2, 0.2, 0.0]]))
         with pytest.raises(GeometryError, match="needs concrete"):

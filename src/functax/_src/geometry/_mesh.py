@@ -447,7 +447,9 @@ def p1_matrices(
     # e₀ = x₂ − x₁, e₁ = x₀ − x₂, e₂ = x₁ − x₀
     edges = corner_points[:, [2, 0, 1]] - corner_points[:, [1, 2, 0]]
     # e_iᵀ e_j
-    gram = einx.dot("triangle i dim, triangle j dim -> triangle i j", edges, edges)
+    gram = einx.dot(
+        "triangle row dim, triangle col dim -> triangle row col", edges, edges
+    )
     # 4 |t|² = |e₀|² |e₁|² − (e₀ᵀ e₁)²
     squared = gram[:, 0, 0] * gram[:, 1, 1] - gram[:, 0, 1] ** 2
     scale = gram[:, 0, 0] * gram[:, 1, 1]
@@ -465,13 +467,15 @@ def p1_matrices(
     # 4 |t|
     four_area = 4.0 * area
     # [G^t]_ij = e_iᵀ e_j / (4 |t|)
-    local = einx.divide("triangle i j, triangle -> triangle i j", gram, four_area)
-    values = einx.id("triangle i j -> (triangle i j)", local)
+    local = einx.divide(
+        "triangle row col, triangle -> triangle row col", gram, four_area
+    )
+    values = einx.id("triangle row col -> (triangle row col)", local)
     # the row is corner i and the column corner j of each triangle
-    row_index = einx.id("triangle i -> triangle i j", corners, j=3)
-    col_index = einx.id("triangle j -> triangle i j", corners, i=3)
-    rows = einx.id("triangle i j -> (triangle i j)", row_index)
-    cols = einx.id("triangle i j -> (triangle i j)", col_index)
+    row_index = einx.id("triangle row -> triangle row col", corners, col=3)
+    col_index = einx.id("triangle col -> triangle row col", corners, row=3)
+    rows = einx.id("triangle row col -> (triangle row col)", row_index)
+    cols = einx.id("triangle row col -> (triangle row col)", col_index)
 
     # --- lumped mass ---
     # |t| / 3, once per corner
