@@ -13,6 +13,7 @@ of the data. Moved from geonnax ``_eof`` at ``be5537d``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -30,6 +31,7 @@ def eof_basis(
     *,
     center: bool = True,
     weights: Any = None,
+    svd: Callable[[Any, int], tuple[Any, Any, Any]] | None = None,
 ) -> tuple[Any, Any]:
     """The leading ``n_modes`` empirical orthogonal functions of a data matrix.
 
@@ -42,11 +44,17 @@ def eof_basis(
     explains is σ_a² / ‖X W^½‖²_F, whose denominator ∑ₜ ∑ᵢ wᵢ xₜᵢ² is the sum
     of all the squared singular values.
 
+    The economy SVD costs O(T N min(T, N)) whatever M is. ``svd`` replaces it
+    with the caller's routine, a truncated or randomized SVD of rank M, say.
+    Only the leading M right singular vectors are used, so such a routine gives
+    the same patterns when it resolves them; a randomized one needs power
+    iterations on a slowly decaying spectrum.
+
     Algorithm:
         1. Optionally centre each grid point on its sample mean, X − x̄ with
            x̄ ∈ ℝ^N.
         2. Scale each column by √wᵢ (zero where wᵢ = 0).
-        3. Take the economy SVD X W^½ = U S Vᵀ.
+        3. Take the economy SVD X W^½ = U S Vᵀ, or call ``svd`` for it.
         4. Keep the first M rows of Vᵀ, divided by √w, as the columns of
            Φ ∈ ℝ^{N×M}, with their singular values; a cell of no weight gets 0.
 
@@ -59,6 +67,11 @@ def eof_basis(
         weights: w ≥ 0, one per grid point (cell areas, say), so that
             ∑ᵢ wᵢ Φᵢₘ Φᵢₙ = δₘₙ; ``None`` weighs every point by 1. Scaling w by c
             scales Φ by 1/√c and S by √c.
+        svd: The SVD routine, called as ``svd(matrix, n_modes)`` on the centred
+            and weighted matrix X W^½, (T, N). It returns (U, S, Vᵀ) with the
+            singular values descending and at least M rows in Vᵀ; the first M
+            are kept, and the outputs have the namespace of what it returns.
+            ``None`` is the economy SVD of the data's namespace.
 
     Returns:
         ``(Phi, singular_values)``: the M patterns over the grid, (N, M),
@@ -67,8 +80,9 @@ def eof_basis(
 
     Raises:
         ValidationError: If ``data`` is not a floating 2-D array, ``n_modes``
-            is outside [1, min(T, N)], or ``weights`` is not N values (or,
-            when concrete, has a negative one).
+            is outside [1, min(T, N)], ``weights`` is not N values (or, when
+            concrete, has a negative one), or ``svd`` returns fewer than M
+            singular values or rows of Vᵀ, or rows that are not of length N.
 
     References:
         Beckers, J.-M., Rixen, M. (2003). EOF calculations and data filling
@@ -105,6 +119,18 @@ def eof_basis(
         >>> rank_one = jnp.outer(jnp.arange(1.0, 5.0), jnp.ones(6))
         >>> _, values = eof_basis(rank_one, n_modes=2, center=False)
         >>> bool(jnp.allclose(values[1], 0.0, atol=1e-5))
+        True
+
+        A routine passed as ``svd`` replaces the economy SVD; this one is
+        NumPy's own, so the patterns are the same:
+
+        >>> def numpy_svd(matrix, n_modes):
+        ...     return np.linalg.svd(matrix, full_matrices=False)
+        >>> Phi_given, s_given = eof_basis(anomaly, 3, svd=numpy_svd)
+        >>> Phi_default, s_default = eof_basis(anomaly, 3)
+        >>> bool(np.array_equal(Phi_given, Phi_default))
+        True
+        >>> bool(np.array_equal(s_given, s_default))
         True
 
         Asking for more modes than min(T, N) is rejected:
@@ -148,7 +174,22 @@ def eof_basis(
         # X W^½, with the columns of no weight at 0
         data = xp.where(positive, data * root, xp.zeros_like(data))
     # X W^½ = U S Vᵀ, the economy SVD: the rows of Vᵀ are the spatial EOFs
-    _, singular_values, right_vectors = xp.linalg.svd(data, full_matrices=False)
+    if svd is None:
+        _, singular_values, right_vectors = xp.linalg.svd(data, full_matrices=False)
+    else:
+        _, singular_values, right_vectors = svd(data, n_modes)
+        if (
+            singular_values.shape[0] < n_modes
+            or right_vectors.shape[0] < n_modes
+            or right_vectors.shape[1:] != (n_grid,)
+        ):
+            msg = (
+                f"'svd' must return at least {n_modes} singular values and a Vᵀ "
+                f"of at least {n_modes} rows of length {n_grid}, got shapes "
+                f"{singular_values.shape} and {right_vectors.shape}"
+            )
+            raise ValidationError(msg)
+        xp = namespace(right_vectors)
     leading = right_vectors[:n_modes]
     if root is not None:
         # Φ = W^{−½} V, 0 at the cells of no weight
