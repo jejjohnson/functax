@@ -22,6 +22,8 @@ All of them live in `functax.geometry`. `unit=` is `"radians"` or `"degrees"` an
 | `fibonacci_sphere(n)`, `gauss_legendre_grid(n_lat, n_lon=None)`, `healpix_grid(nside, *, nest=True)`, `latlon_grid(n_lat, n_lon)` | Point sets on the unit sphere, each returned with its quadrature weights. `output="xyz"` by default; `output="lonlat"` needs `unit=`. |
 | `icosphere(level, *, radius=1.0)` | The subdivided icosahedron: vertices and triangles. |
 | `mesh_vertex_areas(vertices, triangles)` | The lumped vertex areas of any triangle mesh. |
+| `p1_matrices(vertices, triangles)` | The P1 finite-element lumped mass and the stiffness entries `(mass, rows, cols, values)` of a planar or surface mesh, nine entries per triangle. |
+| `p1_interpolation(vertices, triangles, points, *, triangle_index=None)` | The three vertices and barycentric weights of each point, `(vertex, weight)`: the rows of the P1 interpolation matrix. |
 
 ## Use it
 

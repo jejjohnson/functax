@@ -1,9 +1,12 @@
-"""Triangle meshes: the icosphere and the lumped vertex areas of any mesh.
+"""Triangle meshes: the icosphere, vertex areas and the P1 element matrices.
 
-Meshes are static geometry, built and measured on the host with NumPy in
-float64 and returned as JAX arrays, as in geonnax ``be5537d``. The checks and
-the corner geometry here are shared with the cotangent Laplacian eigenbasis in
-`functax.basis.eigen`.
+The icosphere and the vertex areas are static geometry, built and measured on
+the host with NumPy in float64 and returned as JAX arrays, as in geonnax
+``be5537d``. `p1_matrices` returns the entries of the lumped mass and the
+stiffness matrix of piecewise-linear (P1) elements in the namespace of the
+vertices, so it traces through them. The checks here are shared with the
+cotangent Laplacian eigenbasis in `functax.basis.eigen`, which is built on
+`p1_matrices`.
 """
 
 from __future__ import annotations
@@ -22,12 +25,14 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, ArrayLike, Float, Int
 
+from functax._src._backend import is_tracer, namespace
 from functax.exceptions import GeometryError
 
 
 __all__ = [
     "icosphere",
     "mesh_vertex_areas",
+    "p1_matrices",
 ]
 
 
@@ -295,3 +300,189 @@ def mesh_vertex_areas(
     double_area, _ = _corner_geometry(points, corners)
     areas = _lumped_areas(points.shape[0], corners, double_area)
     return jnp.asarray(areas)
+
+
+def _host_triangles(triangles: Any, n_vertices: int) -> Int[np.ndarray, "triangle 3"]:
+    """The triangles as concrete host integers, checked for shape and range.
+
+    Raises:
+        GeometryError: If they are traced, not integers of shape (T, 3) with
+            T ≥ 1, or hold an index outside [0, V − 1].
+    """
+    if is_tracer(triangles):
+        msg = "'triangles' must be concrete host integers, got a traced array"
+        raise GeometryError(msg)
+    corners = np.asarray(triangles)
+    if corners.ndim != 2 or corners.shape[1] != 3 or corners.shape[0] == 0:
+        msg = f"'triangles' must have shape (T, 3) with T ≥ 1, got {corners.shape}"
+        raise GeometryError(msg)
+    if not np.issubdtype(corners.dtype, np.integer):
+        msg = f"'triangles' must hold integer indices, got {corners.dtype}"
+        raise GeometryError(msg)
+    if corners.min() < 0 or corners.max() >= n_vertices:
+        msg = (
+            f"'triangles' indices must lie in [0, {n_vertices - 1}], "
+            f"got [{corners.min()}, {corners.max()}]"
+        )
+        raise GeometryError(msg)
+    return corners.astype(np.int64)
+
+
+def _mesh_coordinates(vertices: Any) -> Any:
+    """The vertices as a floating (V, 2) or (V, 3) array of their namespace.
+
+    Raises:
+        GeometryError: If the shape or the dtype is wrong.
+    """
+    xp = namespace(vertices)
+    coordinates = xp.asarray(vertices)
+    if coordinates.ndim != 2 or coordinates.shape[1] not in (2, 3):
+        msg = f"'vertices' must have shape (V, 2) or (V, 3), got {coordinates.shape}"
+        raise GeometryError(msg)
+    if not np.issubdtype(coordinates.dtype, np.floating):
+        msg = f"'vertices' must be a floating array, got dtype {coordinates.dtype}"
+        raise GeometryError(msg)
+    return coordinates
+
+
+def p1_matrices(
+    vertices: Float[ArrayLike, "vertex dim"],
+    triangles: Int[ArrayLike, "triangle 3"],
+) -> tuple[
+    Float[Any, " vertex"],
+    Int[np.ndarray, " entry"],
+    Int[np.ndarray, " entry"],
+    Float[Any, " entry"],
+]:
+    """The lumped mass and the stiffness entries of P1 elements on a mesh.
+
+    On a triangle t with corners x₀, x₁, x₂, area |t| and e_i the edge opposite
+    corner i (e₀ = x₂ − x₁, e₁ = x₀ − x₂, e₂ = x₁ − x₀), the hat functions ψ_i
+    are linear with ψ_i(x_j) = δ_ij. Their local stiffness is
+    [G^t]_ij = ∫_t ∇ψ_i · ∇ψ_j = e_iᵀ e_j / (4 |t|), and the lumped mass puts
+    |t| / 3 on each corner:
+
+        C̃_vv = ∑_{t ∋ v} |t| / 3,   G = ∑_t G^t
+
+    G is symmetric positive semidefinite with the constants in its null space
+    on each connected component, and off the diagonal it is the cotangent
+    Laplacian, G_vw = −½ (cot α_vw + cot β_vw) for the two angles opposite the
+    edge (v, w). Only edge lengths and angles enter, so the same code serves a
+    planar mesh (D = 2) and a surface mesh (D = 3).
+
+    The stiffness is returned as its entries, nine per triangle: entry k adds
+    ``values[k]`` at (``rows[k]``, ``cols[k]``), and entries with the same
+    (row, col) are summed by whoever builds the matrix. ``rows`` and ``cols``
+    are host integers; ``mass`` and ``values`` have the namespace and dtype of
+    ``vertices`` and trace through it, so only ``triangles`` must be concrete.
+
+    Algorithm:
+        1. Compute the edge Gram matrix e_iᵀ e_j of each triangle.
+        2. Compute the area from it, 4 |t|² = |e₀|² |e₁|² − (e₀ᵀ e₁)².
+        3. Divide the Gram matrix by 4 |t| for the nine local entries.
+        4. Add a third of each area to its three corners for the mass.
+
+    Args:
+        vertices: The vertex positions, (V, 2) or (V, 3), NumPy or JAX.
+        triangles: Vertex indices, three per triangle, concrete host integers.
+
+    Returns:
+        ``(mass, rows, cols, values)``: the diagonal of C̃, (V,), and the K = 9 T
+        entries of G.
+
+    Raises:
+        GeometryError: If a shape or dtype is wrong, ``triangles`` is traced, an
+            index is out of range, or (for concrete vertices) a triangle has
+            zero area.
+
+    References:
+        Pinkall, U., Polthier, K. (1993). Computing discrete minimal surfaces
+        and their conjugates. Experimental Mathematics 2(1), 15–36.
+
+    Examples:
+        The unit right triangle has area 1/2:
+
+        >>> import numpy as np
+        >>> from functax.geometry import p1_matrices
+        >>> vertices = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
+        >>> mass, rows, cols, values = p1_matrices(vertices, np.array([[0, 1, 2]]))
+        >>> bool(np.allclose(mass, 1 / 6))
+        True
+        >>> stiffness = np.zeros((3, 3))
+        >>> np.add.at(stiffness, (rows, cols), values)
+        >>> stiffness.tolist()
+        [[1.0, -0.5, -0.5], [-0.5, 0.5, 0.0], [-0.5, 0.0, 0.5]]
+
+        On a closed mesh the mass sums to the surface area and G annihilates
+        the constants:
+
+        >>> import math
+        >>> import jax.numpy as jnp
+        >>> from functax.geometry import icosphere
+        >>> vertices, triangles = icosphere(3)
+        >>> mass, rows, cols, values = p1_matrices(vertices, triangles)
+        >>> mass.shape, values.shape, round(float(mass.sum()) / (4 * math.pi), 2)
+        ((642,), (11520,), 1.0)
+        >>> row_sums = jnp.zeros(642).at[rows].add(values)
+        >>> bool(jnp.allclose(row_sums, 0.0, atol=1e-5))
+        True
+
+        A triangle of no area is rejected:
+
+        >>> flat = np.array([[0.0, 0.0], [1.0, 0.0], [2.0, 0.0]])
+        >>> p1_matrices(
+        ...     flat, np.array([[0, 1, 2]])
+        ... )  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        GeometryError: 1 triangle(s) have zero area, e.g. index 0
+    """
+    coordinates = _mesh_coordinates(vertices)
+    xp = namespace(coordinates)
+    n_vertices = coordinates.shape[0]
+    corners = _host_triangles(triangles, n_vertices)
+    corner_points = coordinates[corners]
+
+    # --- local geometry ---
+    # e₀ = x₂ − x₁, e₁ = x₀ − x₂, e₂ = x₁ − x₀
+    edges = corner_points[:, [2, 0, 1]] - corner_points[:, [1, 2, 0]]
+    # e_iᵀ e_j
+    gram = einx.dot("triangle i dim, triangle j dim -> triangle i j", edges, edges)
+    # 4 |t|² = |e₀|² |e₁|² − (e₀ᵀ e₁)²
+    squared = gram[:, 0, 0] * gram[:, 1, 1] - gram[:, 0, 1] ** 2
+    scale = gram[:, 0, 0] * gram[:, 1, 1]
+    if not is_tracer(squared):
+        # sin² of the angle at corner 2 is at most 10⁻²⁴, as in the vertex areas
+        degenerate = np.asarray(squared <= 1e-24 * scale)
+        if np.any(degenerate):
+            bad = np.flatnonzero(degenerate)
+            msg = f"{bad.size} triangle(s) have zero area, e.g. index {bad[0]}"
+            raise GeometryError(msg)
+    # |t|
+    area = 0.5 * xp.sqrt(squared)
+
+    # --- stiffness entries ---
+    # 4 |t|
+    four_area = 4.0 * area
+    # [G^t]_ij = e_iᵀ e_j / (4 |t|)
+    local = einx.divide("triangle i j, triangle -> triangle i j", gram, four_area)
+    values = einx.id("triangle i j -> (triangle i j)", local)
+    # the row is corner i and the column corner j of each triangle
+    row_index = einx.id("triangle i -> triangle i j", corners, j=3)
+    col_index = einx.id("triangle j -> triangle i j", corners, i=3)
+    rows = einx.id("triangle i j -> (triangle i j)", row_index)
+    cols = einx.id("triangle i j -> (triangle i j)", col_index)
+
+    # --- lumped mass ---
+    # |t| / 3, once per corner
+    third_area = area / 3.0
+    corner_area = einx.id("triangle -> (triangle corner)", third_area, corner=3)
+    flat_corners = einx.id("triangle corner -> (triangle corner)", corners)
+    # C̃_vv = ∑_{t ∋ v} |t| / 3, a scatter-add over every corner
+    if xp is np:
+        mass = np.zeros(n_vertices, dtype=coordinates.dtype)
+        np.add.at(mass, flat_corners, corner_area)
+    else:
+        mass = xp.zeros(n_vertices, dtype=coordinates.dtype)
+        mass = mass.at[flat_corners].add(corner_area)
+    return mass, rows, cols, values

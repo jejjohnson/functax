@@ -20,11 +20,7 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array, ArrayLike, Float, Int
 
-from functax._src.geometry._mesh import (
-    _corner_geometry,
-    _lumped_areas,
-    _validate_mesh,
-)
+from functax._src.geometry._mesh import _validate_mesh, p1_matrices
 from functax.exceptions import GeometryError, ValidationError
 
 
@@ -56,9 +52,10 @@ def cotangent_laplacian_eigpairs(
     NORM (Chen et al. 2024).
 
     Algorithm:
-        1. Check the mesh; compute each triangle's area and corner cotangents.
-        2. Assemble L, adding half the cotangent of each corner's angle to the
-           edge opposite it.
+        1. Check the mesh; take the lumped mass and the P1 stiffness entries
+           from `functax.geometry.p1_matrices`.
+        2. Assemble L by summing the entries, which puts −½ of the cotangent
+           of each corner's angle on the edge opposite it.
         3. Diagonalise M^{−½} L M^{−½} densely on the host in float64, which
            is O(V³) time and O(V²) memory, practical up to a few thousand
            vertices.
@@ -125,8 +122,8 @@ def cotangent_laplacian_eigpairs(
     if isinstance(num_basis, bool) or not 1 <= count <= n_vertices:
         msg = f"'num_basis' must be an integer in [1, {n_vertices}], got {num_basis!r}"
         raise ValidationError(msg)
-    double_area, cot = _corner_geometry(points, corners)
-    areas = _lumped_areas(n_vertices, corners, double_area)
+    # the P1 lumped mass a and the entries of the stiffness matrix, which is L
+    areas, rows, cols, values = p1_matrices(points, corners)
     if np.any(areas <= 0):
         msg = (
             f"{int(np.sum(areas <= 0))} vertex(es) belong to no triangle; "
@@ -134,21 +131,9 @@ def cotangent_laplacian_eigpairs(
         )
         raise GeometryError(msg)
 
-    # --- assemble L: corner k's cotangent weights the opposite edge ---
-    # the edge opposite corner k runs from corner k + 1 to corner k + 2
-    next_corner = einx.roll("triangle [corner]", corners, shift=-1)
-    after_next = einx.roll("triangle [corner]", corners, shift=-2)
-    head = einx.id("triangle corner -> (triangle corner)", next_corner)
-    tail = einx.id("triangle corner -> (triangle corner)", after_next)
-    flat_cot = einx.id("triangle corner -> (triangle corner)", cot)
-    # half the cotangent of each corner's angle
-    half_cot = 0.5 * flat_cot
-    weights = np.zeros((n_vertices, n_vertices))
-    np.add.at(weights, (head, tail), half_cot)
-    np.add.at(weights, (tail, head), half_cot)
-    # L_ii = −∑_{j ≠ i} L_ij
-    degree = einx.sum("row [col]", weights)
-    laplacian = np.diag(degree) - weights
+    # --- assemble L = ∑_t G^t, entries on the same (row, col) summed ---
+    laplacian = np.zeros((n_vertices, n_vertices))
+    np.add.at(laplacian, (rows, cols), values)
     transposed = einx.id("row col -> col row", laplacian)
     # L ← (L + Lᵀ)/2
     laplacian = 0.5 * (laplacian + transposed)
