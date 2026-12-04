@@ -9,7 +9,9 @@ from __future__ import annotations
 import inspect
 import math
 
+import einx
 import hypothesis.strategies as st
+import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -291,3 +293,82 @@ class TestWeightedEof:
             eof_basis(data, 1, weights=np.array([1.0, -1.0, 1.0]))
         with pytest.raises(ValidationError, match="floating"):
             eof_basis(np.ones((4, 3), dtype=int), 1)
+
+
+def _toy_matrix(xp):
+    """T = 200 samples of N = 2,000 points: twenty modes 10 · 0.6ᵃ plus 10⁻³ noise."""
+    rng = np.random.default_rng(0)
+    left, _ = np.linalg.qr(rng.normal(size=(200, 20)))
+    right, _ = np.linalg.qr(rng.normal(size=(2000, 20)))
+    values = 10.0 * 0.6 ** np.arange(20)
+    noise = 1e-3 * rng.normal(size=(200, 2000))
+    # U S Vᵀ
+    scaled = einx.multiply("sample mode, mode -> sample mode", left, values)
+    signal = einx.dot("sample mode, node mode -> sample node", scaled, right)
+    return xp.asarray(signal + noise)
+
+
+def _range_finder_svd(matrix, n_modes):
+    """A truncated SVD in plain jax.numpy: a range finder with two power iterations."""
+    key = jax.random.key(0)
+    test_matrix = jax.random.normal(
+        key, (matrix.shape[1], n_modes + 10), dtype=matrix.dtype
+    )
+    # Q = orth(X Ω)
+    image = einx.dot("sample node, node feature -> sample feature", matrix, test_matrix)
+    basis, _ = jnp.linalg.qr(image)
+    for _ in range(2):
+        # Q ← orth(X orth(Xᵀ Q))
+        co_image = einx.dot(
+            "sample node, sample feature -> node feature", matrix, basis
+        )
+        co_basis, _ = jnp.linalg.qr(co_image)
+        image = einx.dot(
+            "sample node, node feature -> sample feature", matrix, co_basis
+        )
+        basis, _ = jnp.linalg.qr(image)
+    # Qᵀ X = Ũ S Vᵀ, so X ≈ (Q Ũ) S Vᵀ
+    projected = einx.dot("sample feature, sample node -> feature node", basis, matrix)
+    small_left, values, right = jnp.linalg.svd(projected, full_matrices=False)
+    left = einx.dot("sample feature, feature mode -> sample mode", basis, small_left)
+    return left, values, right
+
+
+class TestEofSvdArgument:
+    """``svd`` of `eof_basis` replaces the economy SVD (#206)."""
+
+    def test_a_numpy_routine_gives_the_default_outputs(self):
+        data = np.random.default_rng(0).normal(size=(12, 5))
+
+        def numpy_svd(matrix, n_modes):
+            return np.linalg.svd(matrix, full_matrices=False)
+
+        given = eof_basis(data, 3, weights=np.arange(1.0, 6.0), svd=numpy_svd)
+        default = eof_basis(data, 3, weights=np.arange(1.0, 6.0))
+        for actual, expected in zip(given, default, strict=True):
+            assert isinstance(actual, np.ndarray)
+            assert np.array_equal(actual, expected)
+
+    def test_a_truncated_jax_routine_matches_the_economy_svd_under_jit(self):
+        data = _toy_matrix(jnp)
+        if data.dtype != jnp.float64:
+            pytest.skip("the 1e-10 bound is a float64 bound")
+        truncated = jax.jit(lambda x: eof_basis(x, 5, svd=_range_finder_svd))
+        phi, values = truncated(data)
+        phi_exact, values_exact = eof_basis(data, 5)
+        assert phi.shape == (2000, 5)
+        relative = jnp.max(jnp.abs(values - values_exact) / values_exact)
+        assert float(relative) < 1e-10
+        # the patterns agree up to sign: |Φᵀ Φ_exact| is the identity
+        overlap = jnp.abs(einx.dot("node row, node col -> row col", phi, phi_exact))
+        assert_matches_oracle(overlap, np.eye(5), rtol=0, atol=1e-6)
+
+    def test_a_routine_that_returns_too_few_modes_is_rejected(self):
+        data = np.random.default_rng(1).normal(size=(12, 5))
+
+        def too_few(matrix, n_modes):
+            left, values, right = np.linalg.svd(matrix, full_matrices=False)
+            return left[:, :1], values[:1], right[:1]
+
+        with pytest.raises(ValidationError, match="'svd' must return"):
+            eof_basis(data, 3, svd=too_few)
