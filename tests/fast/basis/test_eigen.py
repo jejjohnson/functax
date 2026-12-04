@@ -9,6 +9,7 @@ from __future__ import annotations
 import inspect
 import math
 
+import einx
 import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
@@ -301,7 +302,11 @@ def _toy_matrix(xp):
     right, _ = np.linalg.qr(rng.normal(size=(2000, 20)))
     values = 10.0 * 0.6 ** np.arange(20)
     noise = 1e-3 * rng.normal(size=(200, 2000))
-    return xp.asarray((left * values) @ right.T + noise)
+    # U S Vᵀ
+    signal = einx.dot(
+        "sample mode, mode, node mode -> sample node", left, values, right
+    )
+    return xp.asarray(signal + noise)
 
 
 def _range_finder_svd(matrix, n_modes):
@@ -310,12 +315,24 @@ def _range_finder_svd(matrix, n_modes):
     test_matrix = jax.random.normal(
         key, (matrix.shape[1], n_modes + 10), dtype=matrix.dtype
     )
-    basis, _ = jnp.linalg.qr(matrix @ test_matrix)
+    # Q = orth(X Ω)
+    image = einx.dot("sample node, node feature -> sample feature", matrix, test_matrix)
+    basis, _ = jnp.linalg.qr(image)
     for _ in range(2):
-        co_basis, _ = jnp.linalg.qr(matrix.T @ basis)
-        basis, _ = jnp.linalg.qr(matrix @ co_basis)
-    small_left, values, right = jnp.linalg.svd(basis.T @ matrix, full_matrices=False)
-    return basis @ small_left, values, right
+        # Q ← orth(X orth(Xᵀ Q))
+        co_image = einx.dot(
+            "sample node, sample feature -> node feature", matrix, basis
+        )
+        co_basis, _ = jnp.linalg.qr(co_image)
+        image = einx.dot(
+            "sample node, node feature -> sample feature", matrix, co_basis
+        )
+        basis, _ = jnp.linalg.qr(image)
+    # Qᵀ X = Ũ S Vᵀ, so X ≈ (Q Ũ) S Vᵀ
+    projected = einx.dot("sample feature, sample node -> feature node", basis, matrix)
+    small_left, values, right = jnp.linalg.svd(projected, full_matrices=False)
+    left = einx.dot("sample feature, feature mode -> sample mode", basis, small_left)
+    return left, values, right
 
 
 class TestEofSvdArgument:
@@ -344,7 +361,7 @@ class TestEofSvdArgument:
         relative = jnp.max(jnp.abs(values - values_exact) / values_exact)
         assert float(relative) < 1e-10
         # the patterns agree up to sign: |Φᵀ Φ_exact| is the identity
-        overlap = jnp.abs(phi.T @ phi_exact)
+        overlap = jnp.abs(einx.dot("node row, node col -> row col", phi, phi_exact))
         assert_matches_oracle(overlap, np.eye(5), rtol=0, atol=1e-6)
 
     def test_a_routine_that_returns_too_few_modes_is_rejected(self):
