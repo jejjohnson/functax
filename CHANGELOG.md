@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.17](https://github.com/jejjohnson/functax/compare/v0.0.16...v0.0.17) (2026-12-05)
+
+
+### Features
+
+* **basis:** let eof_basis take the caller's SVD routine ([#209](https://github.com/jejjohnson/functax/issues/209)) ([551c170](https://github.com/jejjohnson/functax/commit/551c1708ef40ca3fe82bc39a005fc5564a1c7e88))
+* **geometry:** add P1 finite-element matrices and interpolation as plain arrays ([#210](https://github.com/jejjohnson/functax/issues/210)) ([c05f097](https://github.com/jejjohnson/functax/commit/c05f09702ebd05c1b1772fbdfd4e6e8bf98d62c7))
+
 ## [0.0.16](https://github.com/jejjohnson/functax/compare/v0.0.15...v0.0.16) (2026-12-01)
 
 
