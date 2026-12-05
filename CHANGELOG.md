@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.18](https://github.com/jejjohnson/functax/compare/v0.0.17...v0.0.18) (2026-12-05)
+
+
+### Features
+
+* **filter:** add filter plans with hand-written adjoints and a self_adjoint flag ([#217](https://github.com/jejjohnson/functax/issues/217)) ([0ee1937](https://github.com/jejjohnson/functax/commit/0ee19379df1ea249a3a7433bdb719f218e97abb9)), closes [#211](https://github.com/jejjohnson/functax/issues/211)
+* **transfer:** add functax.transfer with coarsen_grid, Transfer and Galerkin coarse operators ([#215](https://github.com/jejjohnson/functax/issues/215)) ([ebfa40e](https://github.com/jejjohnson/functax/commit/ebfa40e0760c590512a958d8cc492764880ff766)), closes [#212](https://github.com/jejjohnson/functax/issues/212)
+* **transfer:** add trace_plan onto a curve rule, and boundary_curve ([#216](https://github.com/jejjohnson/functax/issues/216)) ([fb2ee1c](https://github.com/jejjohnson/functax/commit/fb2ee1c21115d52512312f6535fe617e12370018)), closes [#213](https://github.com/jejjohnson/functax/issues/213)
+
 ## [0.0.17](https://github.com/jejjohnson/functax/compare/v0.0.16...v0.0.17) (2026-12-05)
 
 
