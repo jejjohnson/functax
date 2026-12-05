@@ -43,9 +43,7 @@ def _check_factor(factor: Any) -> int:
     return int(factor)
 
 
-def _nested_count(
-    n: int, factor: int, nesting: str, *, closed: bool, name: str
-) -> int:
+def _nested_count(n: int, factor: int, nesting: str, *, closed: bool, name: str) -> int:
     """The number of coarse nodes or cells, or a `GeometryError` naming the pad.
 
     Vertex nesting needs k | n − 1 on an open axis (both end nodes are kept)
@@ -166,7 +164,7 @@ def coarsen_grid(
         ...     RectilinearGrid([Axis(jnp.arange(64.0))])
         ... )  # doctest: +IGNORE_EXCEPTION_DETAIL
         Traceback (most recent call last):
-        functax.exceptions.GeometryError: axis 0 has 64 nodes, ...; pad it by 1 nodes to 65
+        functax.exceptions.GeometryError: axis 0 has 64 nodes, ... to 65
     """
     factor = _check_factor(factor)
     if nesting not in NESTINGS:
@@ -181,7 +179,6 @@ def coarsen_grid(
         )
         return RectilinearGrid(axes)
     msg = (
-        "'grid' must be an AffineGrid or a RectilinearGrid, got "
-        f"{type(grid).__name__}"
+        f"'grid' must be an AffineGrid or a RectilinearGrid, got {type(grid).__name__}"
     )
     raise GeometryError(msg)

@@ -397,8 +397,12 @@ def conservative_transfer(
         >>> from functax.transfer import conservative_transfer
         >>> # fine edges 0, 1, 3, 6, 10 into coarse edges 0, 3, 10
         >>> fine = RectilinearGrid(
-        ...     [Axis(jnp.array([0.5, 2.0, 4.5, 8.0]),
-        ...           edges=jnp.array([0.0, 1.0, 3.0, 6.0, 10.0]))]
+        ...     [
+        ...         Axis(
+        ...             jnp.array([0.5, 2.0, 4.5, 8.0]),
+        ...             edges=jnp.array([0.0, 1.0, 3.0, 6.0, 10.0]),
+        ...         )
+        ...     ]
         ... )
         >>> coarse = RectilinearGrid(
         ...     [Axis(jnp.array([1.5, 6.5]), edges=jnp.array([0.0, 3.0, 10.0]))]

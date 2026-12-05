@@ -1,4 +1,4 @@
-"""Grid transfer: the nested coarse grid, prolongation P and the restriction paired with it.
+"""Grid transfer: the nested coarse grid, prolongation P and its paired restriction.
 
 A `Transfer` holds P, a plan from a coarse grid to a fine one, and the cell
 volumes of both grids, so its restriction is the adjoint of P between their

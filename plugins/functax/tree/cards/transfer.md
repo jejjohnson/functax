@@ -1,0 +1,7 @@
+- **Provides.** Grid transfer between a fine grid and a coarse grid nested in it: a prolongation P and the restriction R = M_H⁻¹ Pᵀ M_h paired with it, so R is P's adjoint between the two grids' mass-weighted inner products.
+- **Nouns.** `functax.transfer.Transfer`, holding P (a `functax.interp.Plan`) and the fine and coarse cell volumes.
+- **Verbs.** `functax.transfer.coarsen_grid(grid, factor=..., nesting=...)` for the nested coarse grid; `functax.transfer.interpolating_transfer(coarse, fine)` and `functax.transfer.conservative_transfer(coarse, fine)` build a `Transfer`; `transfer.prolong(u)`, `transfer.restrict(u)` and `transfer.galerkin(A)` for A_H = R A_h P; `functax.transfer.galerkin_product(R, A, P)` for any three operators.
+- **Adverbs.** `scale="mass"` (the cell volumes) or a number c for R = c Pᵀ; `scheme=` for the prolongation's interpolation scheme; `nesting="vertex"` or `"cell"`.
+- **Keep.** Fields are flat, the grid's nodes last in row-major order; the scale cancels in a coarse-grid correction but not in a restriction used on its own.
+- **Never.** Pad a grid that does not nest, or tag R A_h P symmetric on nonuniform cells.
+- **One rung down.** Open `functax:interpolation-with-functax` for the scale table and the Galerkin tags.
