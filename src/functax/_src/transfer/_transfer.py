@@ -92,7 +92,7 @@ class Transfer(eqx.Module):
         >>> transfer = interpolating_transfer(coarse, fine)
         >>> transfer.prolong(jnp.ones(5)).shape
         (9,)
-        >>> # R = ½ Pᵀ restricts a constant to itself inside the domain
+        >>> # R = ½ Pᵀ restricts a constant to itself at interior nodes
         >>> transfer.restrict(jnp.ones(9))[1:-1].tolist()
         [1.0, 1.0, 1.0]
     """
@@ -262,7 +262,14 @@ def interpolating_transfer(
 
     With ``scale="mass"`` the masses are the two grids' cell volumes
     (`functax.quad.cell_area`), so on uniform cells R = c Pᵀ with
-    c = (h/H)^D, and R of a constant is that constant away from the edges.
+    c = (h/H)^D, and R of a constant is that constant at interior coarse
+    nodes. It is not at the boundary nodes of a node-centred grid: there
+    the masses count each boundary node as a full cell while P spreads it
+    over half a stencil, so with linear P a constant restricts to
+    ((k + 1)/(2k))^b times itself, b the number of axes on which the node
+    is at an end (0.75 on an edge and 0.5625 at a corner of a 2-D grid at
+    k = 2). `conservative_transfer`
+    restricts a constant to itself everywhere.
     A number c gives masses of ones on the fine grid and 1/c on the coarse
     one, so R = c Pᵀ: ``scale=1.0`` is the R = Pᵀ of gridax's multigrid,
     which restricts a constant to 2^D times itself. In a coarse-grid

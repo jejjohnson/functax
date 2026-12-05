@@ -168,3 +168,13 @@ def test_scale_must_be_mass_or_positive(scale: object) -> None:
     fine = _unit_grid(9, 1)
     with pytest.raises(ValidationError, match="'scale'"):
         inspect.unwrap(interpolating_transfer)(coarsen_grid(fine), fine, scale=scale)
+
+
+def test_mass_restriction_of_a_constant_at_the_boundary_nodes() -> None:
+    # node-centred 9 × 9 into 5 × 5: interior 1, edges 0.75, corners 0.5625
+    fine = RectilinearGrid([Axis(jnp.linspace(0.0, 1.0, 9))] * 2)
+    transfer = interpolating_transfer(coarsen_grid(fine), fine)
+    restricted = np.asarray(transfer.restrict(jnp.ones(81))).reshape(5, 5)
+    np.testing.assert_allclose(restricted[1:-1, 1:-1], 1.0, rtol=1e-14)
+    np.testing.assert_allclose(restricted[0, 1:-1], 0.75, rtol=1e-14)
+    np.testing.assert_allclose(restricted[[0, 0, -1, -1], [0, -1, 0, -1]], 0.5625)
