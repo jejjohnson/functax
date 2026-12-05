@@ -38,7 +38,9 @@ if TYPE_CHECKING:
     from functax._src.geometry._mesh import (
         icosphere,
         mesh_vertex_areas,
+        p1_matrices,
     )
+    from functax._src.geometry._mesh_locate import p1_interpolation
     from functax._src.geometry._metric import pairwise_distance
     from functax._src.geometry._sphere import (
         chord_distance,
@@ -86,6 +88,8 @@ __all__ = [
     "lonlat_to_ecef",
     "lonlat_to_unit",
     "mesh_vertex_areas",
+    "p1_interpolation",
+    "p1_matrices",
     "pairwise_distance",
     "pixel_centres",
     "rotation_to_pole",
@@ -120,6 +124,8 @@ _LAZY: dict[str, str] = {
     "lonlat_to_ecef": "functax._src.geometry._frames",
     "lonlat_to_unit": "functax._src.geometry._sphere",
     "mesh_vertex_areas": "functax._src.geometry._mesh",
+    "p1_interpolation": "functax._src.geometry._mesh_locate",
+    "p1_matrices": "functax._src.geometry._mesh",
     "pairwise_distance": "functax._src.geometry._metric",
     "rotation_to_pole": "functax._src.geometry._frames",
     "spherical_polygon_area": "functax._src.geometry._sphere",

@@ -109,6 +109,7 @@ names = [
     "functax.geometry.icosphere", "functax.geometry.latlon_grid",
     "functax.geometry.local_tangent_plane", "functax.geometry.lonlat_to_ecef",
     "functax.geometry.lonlat_to_unit", "functax.geometry.mesh_vertex_areas",
+    "functax.geometry.p1_interpolation", "functax.geometry.p1_matrices",
     "functax.geometry.rotation_to_pole", "functax.geometry.spherical_polygon_area",
     "functax.geometry.tangent_to_cartesian", "functax.geometry.unit_to_lonlat",
 ]
