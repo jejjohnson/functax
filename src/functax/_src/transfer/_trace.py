@@ -20,7 +20,9 @@ from typing import Any
 import einx
 import jax.numpy as jnp
 import numpy as np
+from jaxtyping import Array, Float
 
+from functax._src.geometry._affine import from_pixel, to_pixel
 from functax._src.geometry._types import AffineGrid, Points, RectilinearGrid
 from functax._src.interp._bases import NearestBasis
 from functax._src.interp._plan import Plan
@@ -250,4 +252,29 @@ def boundary_curve(
         "a, b, c, e -> (a + b + c + e)", *(side.weights for side in sides)
     )
     normals = einx.id(pattern, *(side.normals for side in sides))
+    if isinstance(grid, AffineGrid):
+        nodes = _onto_hull(grid, nodes)
     return CurveRule(nodes, weights, normals)
+
+
+def _onto_hull(grid: AffineGrid, nodes: Float[Array, "node dim"]) -> Any:
+    """``nodes`` moved just inside the hull of the pixel centres, in index space.
+
+    The corners are pixel centres in world coordinates, so a node on a side
+    maps back through the inverse transform to an index like −8 × 10⁻¹⁶ when
+    the pixel size is not exact in binary, and a trace reads NaN there. Each
+    node's fractional (row, col) is clipped to [η, n − 1 − η], with η a few
+    roundings of the inverse map in pixels, and mapped forward again.
+    """
+    rows, cols = grid.shape
+    a, b, c, d, e, f = np.asarray(grid.transform).tolist()
+    # the rounding of x / pixel size, in pixels: ε max(|x|, |y|) / min side
+    side = min(math.hypot(a, d), math.hypot(b, e))
+    extent = float(np.max(np.abs(np.asarray(nodes)))) + abs(c) + abs(f)
+    epsilon = float(np.finfo(np.asarray(nodes).dtype).eps)
+    margin = 64.0 * epsilon * max(1.0, extent / side)
+    rowcol = to_pixel(grid.transform, nodes)
+    row = jnp.clip(rowcol[:, 0], margin, rows - 1 - margin)
+    col = jnp.clip(rowcol[:, 1], margin, cols - 1 - margin)
+    inside = einx.id("node, node -> node (1 + 1)", row, col)
+    return from_pixel(grid.transform, inside)

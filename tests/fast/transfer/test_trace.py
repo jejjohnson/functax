@@ -114,3 +114,23 @@ def test_boundary_curve_needs_a_2d_grid_with_area() -> None:
         boundary_curve(RectilinearGrid([Axis(jnp.arange(4.0)), Axis(jnp.zeros(1))]))
     with pytest.raises(ValidationError, match="'spacing'"):
         inspect.unwrap(boundary_curve)(_rectangle(), spacing=0.0)
+
+
+@pytest.mark.parametrize(
+    "grid",
+    [
+        AffineGrid([0.01, 0.0, -120.0, 0.0, -0.01, 40.0], (100, 100)),
+        AffineGrid([0.3, 0.07, 7.0, -0.05, -0.27, 3.0], (17, 23)),
+    ],
+    ids=["0.01-degree", "sheared"],
+)
+def test_the_trace_on_an_affine_boundary_reads_no_nan(grid: AffineGrid) -> None:
+    # pixel sizes not exact in binary put the hull's sides at indices like
+    # −8e-16 unless the nodes are kept inside
+    curve = boundary_curve(grid)
+    rows, cols = grid.shape
+    traced = trace_plan(grid, curve)(jnp.ones(rows * cols))
+    assert not bool(jnp.any(jnp.isnan(traced)))
+    a, b, _, d, e, _ = np.asarray(grid.transform).tolist()
+    perimeter = 2.0 * ((cols - 1) * np.hypot(a, d) + (rows - 1) * np.hypot(b, e))
+    np.testing.assert_allclose(curve.weights @ traced, perimeter, rtol=1e-13)
