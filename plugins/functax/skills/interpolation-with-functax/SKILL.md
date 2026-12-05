@@ -98,6 +98,7 @@ Open the one the task needs; do not read them all.
 | setup | [Plans, adjoints and interpolants](shelf/plans-and-adjoints.md) | a scheme frozen for one source and one target, its adjoint, derivative, window and composition, and fields read at targets chosen in the trace | 10 |
 | ② strategy | [Gridding and conservative remapping](shelf/gridding-and-remapping.md) | binning scattered samples into cells and area-weighted remapping between grids | 7 |
 | ② strategy | [Grid transfer between nested grids](shelf/grid-transfer.md) | the nested coarse grid, a prolongation P with its mass-weighted restriction R = M_H⁻¹ Pᵀ M_h, conservative block means and Galerkin coarse operators | 6 |
+| ① primitive | [The trace onto a curve, and fluxes through it](shelf/trace-and-flux.md) | a grid field read on the nodes of a curve rule (a transect at any angle, the closed boundary of a grid) with its adjoint, for line integrals and fluxes | 2 |
 | ② strategy | [Kernel interpolation and kriging](shelf/kernels-and-kriging.md) | radial basis functions with a polynomial tail, kriging with a posterior covariance, and the kernels they take | 12 |
 | ① primitive | [Stencils and extension points](shelf/stencils-and-extension-points.md) | the sparse read-out, the per-axis bases, fits, prefilters and locate functions a new scheme is built from | 26 |
 <!-- shelf:end -->

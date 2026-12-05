@@ -210,6 +210,15 @@ names = [
 ]
 
 [[entries]]
+file = "trace-and-flux"
+title = "The trace onto a curve, and fluxes through it"
+role = "primitive"
+unit = "transfer"
+skill = "interpolation-with-functax"
+covers = "a grid field read on the nodes of a curve rule (a transect at any angle, the closed boundary of a grid) with its adjoint, for line integrals and fluxes"
+names = ["functax.transfer.boundary_curve", "functax.transfer.trace_plan"]
+
+[[entries]]
 file = "kernels-and-kriging"
 title = "Kernel interpolation and kriging"
 role = "strategy"
