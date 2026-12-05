@@ -26,7 +26,7 @@ It is one package, `src/functax/`. Logic lives in `functax._src.<area>`, and eac
 | `interp` | `Stencil`, `Scheme`, `Plan` and every interpolation scheme | Waves 2 and 3 |
 | `project` | least-squares, Galerkin and variational fits, and gap fill | Wave 3 (#42) |
 | `quad` | quadrature rules on intervals and the sphere | Waves 1 and 4 (#20, #44, #45) |
-| `transfer` | grid transfer between nested grids: the coarse grid, prolongation P with the restriction R = M_H⁻¹ Pᵀ M_h, Galerkin coarse operators | #212 |
+| `transfer` | grid transfer between nested grids: the coarse grid, prolongation P with the restriction R = M_H⁻¹ Pᵀ M_h, Galerkin coarse operators; the trace onto a curve rule and the boundary curve of a grid | #212, #213 |
 | `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base | #184 (#185 to #189) |
 
 ### Boundaries
@@ -84,7 +84,7 @@ Before writing a helper, a validator, a sampler, a basis or a rule, find out whe
 | Quadrature nodes and weights on an interval (`leggauss`, Clenshaw–Curtis weights, `scipy.integrate.trapezoid` or `simpson` weights on a field's own nodes) | `Rule`, `gauss_legendre`, `clenshaw_curtis`, `trapezoid`, `simpson` (`functax.quad`); a rule is data, and integrix sums with it |
 | A sphere integral with Gauss–Legendre, lon/lat, HEALPix or Fibonacci weights scaled to a radius, the exactness degree of a sphere grid | `SphereRule`, `sphere_gauss_legendre`, `sphere_latlon`, `sphere_healpix`, `sphere_fibonacci` (`functax.quad`) |
 | Pixel or cell areas of a grid (the determinant ae − bd, products of cell widths, a² Δλ Δ sin φ for lon/lat cells), an area-weighted sum of an image | `cell_area` (`functax.quad`; weights in the grid's shape, `sphere_radius=…, unit=…` on the sphere) |
-| A line integral or a flux across a transect, a strip of pixels one pixel wide standing in for a curve, a line-of-sight sum | `polyline` and its `CurveRule` (`functax.quad`): arc-length weights and, in 2-D, unit normals |
+| A line integral or a flux across a transect, a strip of pixels one pixel wide standing in for a curve, a line-of-sight sum | `polyline` and its `CurveRule` (`functax.quad`): arc-length weights and, in 2-D, unit normals; `trace_plan` (`functax.transfer`) reads a grid field on its nodes, and `boundary_curve` is the closed boundary of a grid |
 | ECEF conversions, east/north/up frames, tangent-vector components, a tangent-plane projection, a rotation to the pole | `lonlat_to_ecef`, `ecef_to_lonlat` (with `semi_major`, `flattening`), `enu_basis`, `tangent_to_cartesian`, `cartesian_to_tangent`, `local_tangent_plane`, `rotation_to_pole` (`functax.geometry`) |
 | Legendre polynomials, associated Legendre functions, real or vector spherical harmonics, needlets, a harmonic times a radial polynomial | `legendre_polynomials`, `associated_legendre` (`functax.basis.polynomial`), `real_spherical_harmonics`, `vector_spherical_harmonics`, `needlet_basis`, `shell_basis` (`functax.basis.sphere`) |
 | A Legendre series ∑ₗ cₗ Pₗ(x) summed by a hand-written recurrence (kernellib's sphere-series and axial kernels) | `legendre_series` (`functax.basis.polynomial`), kernellib's signature, exact gradient at x = ±1 |

@@ -30,4 +30,14 @@ On uniform cells $\mat{R} = c \mat{P}^\top$ with $c = (h/H)^D$. The scale cancel
 
 `Transfer.galerkin` returns $\mat{A}_H = \mat{R} \mat{A}_h \mat{P}$ as a matrix-free lineax operator. It is tagged symmetric only when $\mat{A}_h$ is and both masses are uniform, so that $\mat{R}$ is a multiple of $\mat{P}^\top$. On nonuniform cells $\mat{R} \mat{A}_h \mat{P}$ is self-adjoint in the $\mat{M}_H$ inner product but not symmetric, so it gets no tag; a solver that needs a symmetric coarse operator uses a transfer with `scale=1.0` ($\mat{P}^\top \mat{A}_h \mat{P}$). `galerkin_product` composes any $\mat{R}$, $\mat{A}_h$ and $\mat{P}$ without a tag.
 
+## The trace and fluxes
+
+The trace $\gamma$ restricts a function on $\Omega$ to a curve $\Gamma$, $\gamma u = u|_{\Gamma}$. It is bounded from $H^1(\Omega)$ to $H^{1/2}(\Gamma)$ but not from $L^2(\Omega)$, so the discrete trace reads from an interpolant that is at least continuous. `trace_plan` is a `Plan` from the grid to the nodes of a `CurveRule`, bilinear by default, and refuses a nearest-neighbour scheme. Its adjoint sends a function on $\Gamma$ to a line source. The flux of a column $\Delta\Omega$ carried by a wind $\vect{u}$ through $\Gamma$ is then one rule sum,
+
+$$
+\Phi = \int_{\Gamma} \gamma(\Delta\Omega) \vect{u} \cdot \vect{n} \mathrm{d}\ell \approx \sum_q \Delta s_q \gamma(\Delta\Omega)_q \vect{u}_q \cdot \vect{n}_q,
+$$
+
+which integrix computes with `integrix.rule.integrate` on the same rule. On the design page's Gaussian plume (20 m pixels, 400 nodes across the wind) the trace gives $\Phi / Q$ within $10^{-3}$ at 0° and 30° to the grid, where a one-pixel strip is biased by up to 12 % at 30°. `boundary_curve` gives the closed boundary of a 2-D grid's node hull as a curve rule with outward normals, so $\oint \vect{u} \cdot \vect{n} \mathrm{d}\ell = \int_{\Omega} \nabla \cdot \vect{u} \mathrm{d}A$ can be checked on any grid.
+
 ::: functax.transfer
