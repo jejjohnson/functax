@@ -15,6 +15,8 @@ All of them live in `functax.interp`.
 | `BinningPlan` | The plan `Binning.plan(samples, grid)` returns: from N samples to M cells, with its `adjoint` and `operator`. |
 | `TransposedStencil` | The read-out inside a `BinningPlan`: a sampling stencil used backwards and scaled per cell. |
 | `Conservative(sphere=False, unit=None)` | First-order conservative remapping: each target cell's area-weighted mean of the source cells it overlaps. `sphere=True` weights by spherical area, with `unit=` for the longitudes and latitudes. |
+| `overlap_band(source_edges, target_edges, *, period=None)` | The same overlaps as a band of S taps per target cell (an `OverlapBand` with `indices`, `lengths`, `target_lengths` and `covered`), computed on the host; the per-axis building block of staggered transfers. |
+| `OverlapBand` | The record `overlap_band` returns. |
 | `overlap_weights_1d(source_edges, target_edges, *, period=None)` | The `(M, N)` overlap lengths of every target cell with every source cell on one axis, the building block of `Conservative` on tensor grids. |
 
 ## Use it

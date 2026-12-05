@@ -21,6 +21,7 @@ SUBMODULES = [
     "interp",
     "project",
     "quad",
+    "transfer",
     "transform",
 ]
 

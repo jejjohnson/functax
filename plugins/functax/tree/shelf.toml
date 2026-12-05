@@ -25,6 +25,7 @@
 "functax.project" = "src/functax/project.py"
 "functax.transform" = "src/functax/transform.py"
 "functax.filter" = "src/functax/filter.py"
+"functax.transfer" = "src/functax/transfer.py"
 
 [skills.function-approximation-with-functax]
 builds_on_units = []
@@ -48,6 +49,11 @@ skill = "function-approximation-with-functax"
 [units.interp]
 title = "Interpolation"
 rungs = "① ②, setup"
+skill = "interpolation-with-functax"
+
+[units.transfer]
+title = "Grid transfer"
+rungs = "① ②"
 skill = "interpolation-with-functax"
 
 [units.basis]
@@ -185,8 +191,22 @@ skill = "interpolation-with-functax"
 covers = "binning scattered samples into cells and area-weighted remapping between grids"
 names = [
     "functax.interp.Binning", "functax.interp.BinningPlan",
-    "functax.interp.Conservative", "functax.interp.TransposedStencil",
+    "functax.interp.Conservative", "functax.interp.OverlapBand",
+    "functax.interp.TransposedStencil", "functax.interp.overlap_band",
     "functax.interp.overlap_weights_1d",
+]
+
+[[entries]]
+file = "grid-transfer"
+title = "Grid transfer between nested grids"
+role = "strategy"
+unit = "transfer"
+skill = "interpolation-with-functax"
+covers = "the nested coarse grid, a prolongation P with its mass-weighted restriction R = M_H⁻¹ Pᵀ M_h, conservative block means and Galerkin coarse operators"
+names = [
+    "functax.transfer.NESTINGS", "functax.transfer.Transfer",
+    "functax.transfer.coarsen_grid", "functax.transfer.conservative_transfer",
+    "functax.transfer.galerkin_product", "functax.transfer.interpolating_transfer",
 ]
 
 [[entries]]

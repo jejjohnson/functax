@@ -64,7 +64,7 @@ class OverlapBand:
         Two targets of length 1.5 over three unit source cells:
 
         >>> import numpy as np
-        >>> from functax._src.interp._overlap import overlap_band
+        >>> from functax.interp import overlap_band
         >>> band = overlap_band(
         ...     np.array([0.0, 1.0, 2.0, 3.0]), np.array([0.0, 1.5, 3.0])
         ... )
@@ -169,7 +169,7 @@ def overlap_band(
         Two targets of length 1.5 over three unit source cells:
 
         >>> import numpy as np
-        >>> from functax._src.interp._overlap import overlap_band
+        >>> from functax.interp import overlap_band
         >>> band = overlap_band(
         ...     np.array([0.0, 1.0, 2.0, 3.0]), np.array([0.0, 1.5, 3.0])
         ... )
