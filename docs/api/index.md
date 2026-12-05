@@ -23,7 +23,7 @@ The [capability index](capabilities.md) lists every public name on one page, wit
 | [Interpolation](interp.md) | `Stencil`, `locate`, `Policies`, `Nearest`, `Linear`, `Tensor`, `Plan` (Wave 2) |
 | [Projection](project.md) | `least_squares`, `galerkin`, `Variational`, `fill_gaps` (Wave 3) |
 | [Grid transfer](transfer.md) | `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`: prolongation P, restriction R = M_H⁻¹ Pᵀ M_h and Galerkin coarse operators; `trace_plan` and `boundary_curve` for the trace onto a curve |
-| [Filters](filter.md) | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments`, `fft_filter`, `median_filter`, `percentile_filter`, `window_map`, `bilateral_filter` and their kernels, on NumPy or JAX |
+| [Filters](filter.md) | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments`, `fft_filter`, `median_filter`, `percentile_filter`, `window_map`, `bilateral_filter` and their kernels, on NumPy or JAX; `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter` and their `FilterPlan` with an adjoint |
 | [Type aliases](typing.md) | `Shape` |
 | [Exceptions](exceptions.md) | `FunctaxError`, `ValidationError`, `MissingExtraError` |
 

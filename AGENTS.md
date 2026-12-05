@@ -27,7 +27,7 @@ It is one package, `src/functax/`. Logic lives in `functax._src.<area>`, and eac
 | `project` | least-squares, Galerkin and variational fits, and gap fill | Wave 3 (#42) |
 | `quad` | quadrature rules on intervals and the sphere | Waves 1 and 4 (#20, #44, #45) |
 | `transfer` | grid transfer between nested grids: the coarse grid, prolongation P with the restriction R = M_H⁻¹ Pᵀ M_h, Galerkin coarse operators; the trace onto a curve rule and the boundary curve of a grid | #212, #213 |
-| `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base | #184 (#185 to #189) |
+| `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base; filter plans with a hand-written adjoint, loaded lazily with the `jax` extra | #184 (#185 to #189), #211 |
 
 ### Boundaries
 
@@ -111,6 +111,7 @@ Before writing a helper, a validator, a sampler, a basis or a rule, find out whe
 | A Jacobi or SOR loop that fills NaN holes, a Laplace or biharmonic inpaint | `fill_gaps` (`functax.project`) |
 | `scipy.signal.resample`, an FFT zero-padding to upsample a periodic signal, geonnax `band_limited_resize` on one axis | `Fourier` and its `Plan` (`functax.interp`), with an adjoint |
 | `scipy.ndimage.gaussian_filter`, `uniform_filter`, `correlate1d` or `correlate` on a grid, `fftconvolve` with a disc, `median_filter`, `percentile_filter` or `generic_filter`, a hand-built stack of shifted windows, `cv2.bilateralFilter` or an edge-preserving smoother, a hand-written moving average, zero padding before smoothing, a local mean and variance for despeckling | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments`, `fft_filter` for a wide or non-separable kernel, `median_filter`, `percentile_filter`, `window_map` for windowed statistics, `bilateral_filter` for edges (`functax.filter`): NumPy or JAX, SciPy's boundary names, `mask=` for gaps |
+| The transpose of a blur or a point-spread function for a gradient, the forward filter used as its own adjoint, a masked normalised convolution inside a retrieval | `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter` and their `FilterPlan` (`functax.filter`): `plan.adjoint`, `plan.operator()`, `self_adjoint`; they need the `functax[jax]` extra and load lazily |
 | A radial band-pass in Fourier space, `scipy.signal.filtfilt` or `sosfiltfilt`, Lanczos or Kaiser windowed-sinc taps, a Butterworth design | `band_pass`, `fir_taps`, `fir_filtfilt`, `butterworth_sos`, `sos_filtfilt` (`functax.filter`), NumPy or JAX |
 | Padding by a boundary mode, normalised convolution over a mask or NaN, per-axis boundary or width arguments in a new filter | `pad_axis`, `normalised`, `per_axis`, `check_boundary` (`functax._src.filter._boundary`) |
 | `numpy.polynomial.chebyshev.chebval` or a hand-written Clenshaw sum in JAX, reading samples on Chebyshev nodes at arbitrary points, a Chebyshev read-out matrix T_pk = T_k(x_p) | `clenshaw`, `Chebyshev(n_coefficients=K)` with `ChebyshevFit` and `ChebyshevInterpolant` (`functax.interp`), with an adjoint |

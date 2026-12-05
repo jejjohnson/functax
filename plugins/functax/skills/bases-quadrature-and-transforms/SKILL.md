@@ -101,6 +101,7 @@ Open the one the task needs; do not read them all.
 | ① primitive | [Derivatives of fields](shelf/derivatives.md) | gradient, divergence, curl, Laplacian and Jacobian of a callable field, and the surface operators on the sphere | 8 |
 | ④ algorithm | [Projection and gap filling](shelf/projection-and-fits.md) | ridge least squares, Galerkin projection, the variational smoothing fit and Laplace gap filling | 4 |
 | ① primitive | [Filters on grids](shelf/grid-filters.md) | Gaussian and box smoothing, 1-D correlation, wide kernels through the FFT, local mean and variance, sliding-window median, percentiles and reductions, the (joint) bilateral filter, a radial band-pass in Fourier space, and FIR and Butterworth design with zero-phase application, on NumPy or JAX, with SciPy's boundary modes and masked gaps | 18 |
+| ② strategy | [Filters as plans with an adjoint](shelf/filter-plans.md) | a linear filter frozen against a grid and a mask, with its transpose written by hand, a lineax view and a self_adjoint flag, for gradients through a blur or a point-spread function | 7 |
 | setup | [Transforms](shelf/transforms.md) | Chebyshev, spherical-harmonic and spherical-wavelet transforms, non-uniform Fourier transforms, and the 1-D and directional 2-D continuous wavelet transforms on NumPy or JAX | 16 |
 <!-- shelf:end -->
 

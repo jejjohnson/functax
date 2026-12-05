@@ -376,6 +376,20 @@ names = [
 ]
 
 [[entries]]
+file = "filter-plans"
+title = "Filters as plans with an adjoint"
+role = "strategy"
+unit = "filter"
+skill = "bases-quadrature-and-transforms"
+covers = "a linear filter frozen against a grid and a mask, with its transpose written by hand, a lineax view and a self_adjoint flag, for gradients through a blur or a point-spread function"
+names = [
+    "functax.filter.BoxFilter", "functax.filter.Correlation",
+    "functax.filter.FFTFilter", "functax.filter.FilterPlan",
+    "functax.filter.FourierFilterPlan", "functax.filter.GaussianFilter",
+    "functax.filter.SeparableFilterPlan",
+]
+
+[[entries]]
 file = "transforms"
 title = "Transforms"
 role = "setup"
