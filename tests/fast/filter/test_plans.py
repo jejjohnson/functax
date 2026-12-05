@@ -85,13 +85,27 @@ def test_the_fft_plan_equals_a_circular_correlation() -> None:
     assert plan.self_adjoint
 
 
-def test_the_masked_plan_equals_the_masked_filter() -> None:
+@pytest.mark.parametrize("boundary", BOUNDARIES)
+def test_the_masked_plan_equals_the_masked_filter(boundary: str) -> None:
     rng = np.random.default_rng(4)
     field = rng.normal(size=(9, 7))
     mask = rng.random((9, 7)) > 0.3
-    plan = GaussianFilter(1.2).plan(_grid(9, 7), mask=jnp.asarray(mask))
-    expected = gaussian_filter(field, 1.2, mask=mask)
+    filter_ = GaussianFilter(1.2, boundary=boundary)
+    plan = filter_.plan(_grid(9, 7), mask=jnp.asarray(mask))
+    expected = gaussian_filter(field, 1.2, mask=mask, boundary=boundary)
     np.testing.assert_allclose(plan(jnp.asarray(field)), expected, rtol=1e-12)
+
+
+def test_a_masked_constant_boundary_counts_the_cells_beyond_as_valid() -> None:
+    # beyond a constant boundary the cells are valid zeros, so a field of ones
+    # with one gap falls off at the edges, as in gaussian_filter
+    mask = np.ones(8, bool)
+    mask[4] = False
+    plan = GaussianFilter(1.5, boundary="constant").plan(_grid(8), mask=mask)
+    filtered = plan(jnp.ones(8))
+    expected = gaussian_filter(np.ones(8), 1.5, mask=mask, boundary="constant")
+    np.testing.assert_allclose(filtered, expected, rtol=1e-12)
+    np.testing.assert_allclose(filtered[:3], [0.630, 0.840, 0.950], atol=5e-4)
 
 
 @pytest.mark.parametrize("boundary", BOUNDARIES)

@@ -28,7 +28,9 @@ from typing import Any
 
 import einx
 import equinox as eqx
+import equinox.internal as eqxi
 import jax
+import jax.core
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
@@ -138,24 +140,52 @@ def _check_min_weight(min_weight: float) -> None:
 # --- the plans ----------------------------------------------------------------
 
 
-@eqx.filter_custom_vjp
-def _apply_linear(field: Any, plan: FilterPlan) -> Any:
-    """B_m f, with `FilterPlan.adjoint` as its reverse-mode derivative."""
+def _apply_impl(plan: FilterPlan, field: Any) -> Any:
+    """B_m f, the primal rule of the filter primitive."""
     return plan._linear(field)
 
 
-@_apply_linear.def_fwd
-def _apply_linear_fwd(perturbed: Any, field: Any, plan: FilterPlan) -> Any:
-    del perturbed
-    return plan._linear(field), None
+@eqxi.filter_primitive_def
+def _apply_abstract(plan: FilterPlan, field: Any) -> Any:
+    """B_m f has the shape and dtype of f."""
+    del plan
+    return jax.core.ShapedArray(field.shape, field.dtype)
 
 
-@_apply_linear.def_bwd
-def _apply_linear_bwd(
-    residuals: Any, cotangent: Any, perturbed: Any, field: Any, plan: FilterPlan
-) -> Any:
-    del residuals, perturbed, field
-    return plan.adjoint(cotangent)
+@eqxi.filter_primitive_jvp
+def _apply_jvp(primals: Any, tangents: Any) -> Any:
+    """B_m is linear in f, so its tangent map is B_m itself; the plan is constant."""
+    plan, field = primals
+    _, field_tangent = tangents
+    out = eqxi.filter_primitive_bind(_apply_p, plan, field)
+    if field_tangent is None:
+        return out, None
+    tangent = eqxi.filter_primitive_bind(_apply_p, plan, field_tangent)
+    return out, tangent
+
+
+@eqxi.filter_primitive_transpose(materialise_zeros=True)
+def _apply_transpose(inputs: Any, cotangent: Any) -> Any:
+    """The transpose of B_m is the hand-written `FilterPlan.adjoint`."""
+    plan, _ = inputs
+    no_plan_cotangent = jax.tree_util.tree_map(lambda _: None, plan)
+    return no_plan_cotangent, plan.adjoint(cotangent)
+
+
+# B_m as one linear primitive: jvp, jacfwd and linear_transpose see a linear
+# map, and reverse mode transposes it with `adjoint`, never the gather
+_apply_p = eqxi.create_vprim(
+    "functax_filter_plan",
+    eqxi.filter_primitive_def(_apply_impl),
+    _apply_abstract,
+    _apply_jvp,
+    _apply_transpose,
+)
+
+
+def _apply_linear(field: Any, plan: FilterPlan) -> Any:
+    """B_m f through the filter primitive."""
+    return eqxi.filter_primitive_bind(_apply_p, plan, field)
 
 
 class FilterPlan(eqx.Module):
@@ -165,8 +195,11 @@ class FilterPlan(eqx.Module):
     mask m, B_m f = K(m f) / (K m), the normalised convolution, and
     B_mᵀ g = m Kᵀ(g / (K m)); cells where K m < ``min_weight`` are invalid,
     read NaN in `__call__` and 0 in `operator`. A field has the grid's axes
-    last and any leading batch axes. `__call__` is differentiated through
-    `adjoint` (a ``custom_vjp``), so reverse mode never transposes the gather.
+    last and any leading batch axes. `__call__` is one linear primitive in
+    the field: forward mode (``jax.jvp``, ``jax.jacfwd``) applies B_m to the
+    tangent, and reverse mode and ``jax.linear_transpose`` call `adjoint`, so
+    they never transpose the gather. The plan's own arrays are constants and
+    get no derivative.
 
     The NaN of a field is not a gap here: the mask is frozen with the plan,
     so pass the cells to skip as ``mask`` when the plan is built.
@@ -197,6 +230,10 @@ class FilterPlan(eqx.Module):
         self, field: Float[Array, "*shape"]
     ) -> Float[Array, "*shape"]:
         """Kᵀ g, scattering back through the boundary extension."""
+
+    def _weight(self, mask: Float[Array, "*grid"]) -> Float[Array, "*grid"]:
+        """K m, the denominator; cells beyond a constant boundary count as valid."""
+        return self._correlate(mask)
 
     @property
     def valid(self) -> Bool[Array, "*grid"] | None:
@@ -321,13 +358,23 @@ class SeparableFilterPlan(FilterPlan):
         return tuple(index.shape[0] for index in self.gather)
 
     def _correlate(self, field: Float[Array, "*shape"]) -> Float[Array, "*shape"]:
+        return self._correlate_filled(field, 0.0)
+
+    def _weight(self, mask: Float[Array, "*grid"]) -> Float[Array, "*grid"]:
+        # beyond a constant boundary the cells are valid, as in `gaussian_filter`
+        return self._correlate_filled(mask, 1.0)
+
+    def _correlate_filled(
+        self, field: Float[Array, "*shape"], fill: float
+    ) -> Float[Array, "*shape"]:
+        """K f with ``fill`` in the cells beyond a constant boundary."""
         n_axes = len(self.gather)
         for d, (taps, gather) in enumerate(zip(self.taps, self.gather, strict=True)):
             axis = field.ndim - n_axes + d
             moved = jnp.moveaxis(field, axis, -1)
-            zero = jnp.zeros((*moved.shape[:-1], 1), moved.dtype)
-            # the field with a zero cell appended, for a constant boundary
-            extended = jnp.concatenate([moved, zero], axis=-1)
+            beyond = jnp.full((*moved.shape[:-1], 1), fill, moved.dtype)
+            # the field with one cell appended, read by a constant boundary
+            extended = jnp.concatenate([moved, beyond], axis=-1)
             # f(E(p + j))
             gathered = extended[..., gather]
             weights = taps.astype(field.dtype)
@@ -428,10 +475,14 @@ def _freeze_separable(
 
 
 def _with_mask(plan: FilterPlan, mask: np.ndarray, min_weight: float) -> Any:
-    """``plan`` with its mask m and denominator K m, 0 where K m < min_weight."""
+    """``plan`` with its mask m and denominator K m, 0 where K m < min_weight.
+
+    Beyond a constant boundary the cells count as valid with value 0, as in
+    `gaussian_filter` with a mask, so K m reads 1 there.
+    """
     weights = jnp.asarray(mask, dtype=jnp.zeros(()).dtype)
     # K m, cut to 0 below the floor so the cell is invalid
-    denominator = plan._correlate(weights)
+    denominator = plan._weight(weights)
     denominator = jnp.where(denominator >= min_weight, denominator, 0.0)
     return dataclasses.replace(
         plan, mask=jnp.asarray(mask), denominator=denominator, self_adjoint=False
