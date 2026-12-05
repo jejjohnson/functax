@@ -8,10 +8,16 @@ turns the filter into a normalised convolution, y = k ⋆ (m ⊙ x) / (k ⋆ m).
 Sizes and widths are in grid cells; the band-pass takes wavenumbers and the
 filter designs fractions of the Nyquist rate. This module is part of the NumPy-only
 base install: NumPy in gives NumPy out, and JAX is imported only when a JAX
-array arrives, which then traces under ``jit``, ``vmap`` and ``grad``.
+array arrives, which then traces under ``jit``, ``vmap`` and ``grad``. The
+filter plans (`GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter` and
+their `FilterPlan`) freeze a linear filter against a grid with a hand-written
+adjoint; they need the ``functax[jax]`` extra and load when first used.
 """
 
 from __future__ import annotations
+
+import importlib
+from typing import TYPE_CHECKING, Any
 
 from functax._src.filter._band import band_pass
 from functax._src.filter._bilateral import bilateral_filter
@@ -39,8 +45,37 @@ from functax._src.filter._window import (
 )
 
 
+if TYPE_CHECKING:
+    from functax._src.filter._plans import (
+        BoxFilter,
+        Correlation,
+        FFTFilter,
+        FilterPlan,
+        FourierFilterPlan,
+        GaussianFilter,
+        SeparableFilterPlan,
+    )
+
+# The filter plans need the `functax[jax]` extra; they load when first used.
+_LAZY: dict[str, str] = {
+    "BoxFilter": "functax._src.filter._plans",
+    "Correlation": "functax._src.filter._plans",
+    "FFTFilter": "functax._src.filter._plans",
+    "FilterPlan": "functax._src.filter._plans",
+    "FourierFilterPlan": "functax._src.filter._plans",
+    "GaussianFilter": "functax._src.filter._plans",
+    "SeparableFilterPlan": "functax._src.filter._plans",
+}
+
 __all__ = [
     "BOUNDARIES",
+    "BoxFilter",
+    "Correlation",
+    "FFTFilter",
+    "FilterPlan",
+    "FourierFilterPlan",
+    "GaussianFilter",
+    "SeparableFilterPlan",
     "band_pass",
     "bilateral_filter",
     "box_filter",
@@ -59,3 +94,18 @@ __all__ = [
     "sos_filtfilt",
     "window_map",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    if name in _LAZY:
+        module = importlib.import_module(_LAZY[name])
+        value = getattr(module, name)
+        # Cache it, so later accesses skip __getattr__.
+        globals()[name] = value
+        return value
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

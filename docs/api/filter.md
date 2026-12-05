@@ -60,4 +60,19 @@ As $\sigma_r \to \infty$ it is `gaussian_filter` with the same $\sigma_s$, `trun
 
 `fir_taps` designs the odd-length taps of a windowed-sinc filter on the host, $h_n \propto f \mathrm{sinc}(f n) w(n)$ with $f$ the cutoff as a fraction of the Nyquist rate and a Lanczos or Kaiser window, for a low-pass, a high-pass ($\delta - h$), a band-pass or a band-stop; these are the taps of xrops `fir_filter`. `butterworth_sos` returns the second-order sections of `scipy.signal.butter`, so it needs the `functax[scipy]` extra. `fir_filtfilt` and `sos_filtfilt` apply them forward and then backward along one axis, so the phase cancels and $|Y| = |H|^2 |X|$, with the odd extension and steady-state start of `scipy.signal.filtfilt` and `sosfiltfilt`, which they match. They run on NumPy or JAX: the recursion of a section is a Python loop on NumPy and `lax.scan` under JAX.
 
+## Filter plans and their adjoints
+
+A retrieval that differentiates through a blur needs the filter's transpose, and that is not "the same filter" for every boundary. A filter extends the field past the edge with an index map $\mathcal{E}$, correlates, and keeps the grid: $\mathcal{B} f = \mathcal{R}_{\Omega}(k \star \mathcal{E} f)$, with adjoint $\mathcal{B}^{*} g = \mathcal{E}^{*}(\tilde{k} \star \mathcal{R}_{\Omega}^{*} g)$, where $\tilde{k}(x) = k(-x)$ and $\mathcal{E}^{*}$ scatters back through the index map with addition. With a mask the plan is the normalised convolution $\mathcal{B}_m = \mat{D}^{-1} \mat{K} \mat{M}$, with $\mat{D} = \mathrm{diag}(k \star m)$ and $\mat{M} = \mathrm{diag}(m)$, and its transpose is $\mat{M} \mat{K}^\top \mat{D}^{-1}$.
+
+`GaussianFilter`, `BoxFilter`, `Correlation` (any 1-D taps per axis) and `FFTFilter` (a Fourier multiplier, periodic) are settings; `.plan(grid, mask=...)` freezes them into a `FilterPlan` with `__call__`, a hand-written `adjoint`, a lineax `operator()` and a `self_adjoint` flag. `__call__` is one linear primitive in the field: forward mode (`jax.jvp`, `jax.jacfwd`) applies the plan to the tangent, and reverse mode and `jax.linear_transpose` call `adjoint`. A plan is `self_adjoint` when every boundary is reflect, wrap or constant, the kernel is symmetric and there is no mask; its `adjoint` then reuses the forward pass, and the dot-product test still runs for every mode in the tests. The relative asymmetry of a Gaussian filter ($\sigma$ = 3 cells, $4\sigma$ truncation, 200 cells), measured on the plans:
+
+| `boundary` | $\lVert \mat{B} - \mat{B}^\top \rVert / \lVert \mat{B} \rVert$ |
+|---|---|
+| `"reflect"`, `"wrap"`, `"constant"` | 0 |
+| `"mirror"` | 0.089 |
+| `"nearest"` | 0.18 |
+| `"reflect"` with 30 % of cells masked | 0.77 (0.84 on the design page's mask) |
+
+The mirror and nearest asymmetry sits within the kernel's half-width of the edges, where using the forward filter as its own adjoint would bias a gradient with no visible symptom in the interior. The plans need the `functax[jax]` extra and load when first used. The design is §4.2 of the GeoStack page on [missing operators](https://github.com/jejjohnson/geostack/blob/main/docs/design/missing_operators.md).
+
 ::: functax.filter
