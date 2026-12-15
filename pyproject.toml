@@ -131,10 +131,9 @@ testpaths = ["tests", "src/functax"]
 # tests/ is importable from every test file, for the shared helpers in
 # tests/_harness.py ("Testing a scheme" in docs/contributing.md).
 pythonpath = ["tests"]
-# Test tiers (see "Test tiers" in AGENTS.md): tests/fast holds the unit tier,
-# tests/slow and tests/integration hold the modules that carry the `slow` and
-# `integration` markers. ci.py selects a tier with -m; doctests are unit tests
-# unless they are listed in SLOW_DOCTESTS in conftest.py.
+# Test tiers (see "Test tiers" in AGENTS.md): a test in tests/fast or tests/slow is
+# a unit test unless it carries `slow`, and every module in tests/integration
+# carries `integration`. ci.py selects a tier with -m.
 strict_markers = true
 markers = [
     "docs: reads a README, a docs page, a notebook or a skill card",
@@ -150,6 +149,11 @@ addopts = "--import-mode=importlib --doctest-modules"
 # options are listed in .github/scripts/ci.py.
 [tool.geostack.ci]
 pytest = ["-n", "auto", "--dist", "loadfile"]
+
+# The unit tier is split over 3 runners, to keep a pull request under ten minutes.
+[[tool.geostack.ci.lanes]]
+name = "tests"
+shards = 3
 
 [tool.coverage.run]
 source = ["src/functax"]
@@ -258,6 +262,10 @@ cmd = "uv run --script .github/scripts/ci.py run extended"
 [tool.poe.tasks.test-all]
 help = "Run every tier, validation included"
 cmd = "uv run --script .github/scripts/ci.py run all"
+
+[tool.poe.tasks.test-cov]
+help = "Run every test with a coverage report"
+cmd = "uv run pytest --cov --cov-report=term-missing"
 
 [tool.poe.tasks.check]
 help = "Everything a pull request checks: lint, format-check, typecheck, the unit tier"
