@@ -117,7 +117,6 @@ def test_boundary_curve_needs_a_2d_grid_with_area() -> None:
         inspect.unwrap(boundary_curve)(_rectangle(), spacing=0.0)
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize(
     "grid",
     [
