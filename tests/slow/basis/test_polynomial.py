@@ -98,6 +98,7 @@ def test_float64_unchanged_by_exponent_carry():
     np.testing.assert_allclose(P, _reference_orthonormal(t, 127), rtol=0, atol=1e-12)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("n", [256, 512])
 def test_orthonormal_float32_high_degree(n):
     # #122: without the exponent carry the sectoral seed (1 - t²)^{m/2}
@@ -318,6 +319,7 @@ def test_legendre_polynomials_gradient_matches_finite_differences() -> None:
     )
 
 
+@pytest.mark.slow
 def test_legendre_tables_trace() -> None:
     t = jax.random.uniform(jax.random.key(4), (3, 5), minval=-1.0, maxval=1.0)
     assert_traces(lambda x: associated_legendre(x, 6), t)

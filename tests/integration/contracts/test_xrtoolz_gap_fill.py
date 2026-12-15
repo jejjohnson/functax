@@ -35,6 +35,9 @@ from _harness import assert_matches_oracle
 from functax.project import fill_gaps
 
 
+pytestmark = pytest.mark.integration
+
+
 DATA = np.load(Path(__file__).parent / "data" / "xrtoolz_gap_fill.npz")
 IMAGES = sorted({key.removesuffix("_image") for key in DATA if key.endswith("_image")})
 

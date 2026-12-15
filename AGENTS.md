@@ -131,7 +131,7 @@ Everything composes because it keeps these contracts; the tests in "What enforce
 
 - A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax.filter`, `functax.transform`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`, `functax._src.filter`, `functax._src.transform._wavelet`, `functax._src.transform._wavelet_2d`, `functax.basis` (its `__init__`), `functax.basis.eigen`, `functax._src.basis._eof`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
 - Every other module calls `require_jax(__name__)` before its first JAX import.
-- A module that joins the base adds itself to `BASE_MODULES` in `tests/integration/test_install.py` and to the imports in the `base-install` job of `ci.yml`.
+- A module that joins the base adds itself to `BASE_MODULES` in `tests/integration/test_install.py` and to the imports in the `base-install` job of `environments.yml`.
 
 ### 3. Linear read-outs (from Wave 2)
 
@@ -161,7 +161,7 @@ Most rules here are tests, so CI tells you when one breaks. Read a test's docstr
 | `tests/fast/test_public_api.py` | `__all__` sorted, unique and importable; `SUBMODULES` and `SUBPACKAGES` are exactly the modules and packages; every module declares a sorted `__all__`; the `py.typed` marker ships; `__version__` is dotted |
 | `tests/fast/test_backend.py` | `require_jax` names `functax[jax]` when any distribution of the extra is missing |
 | `tests/integration/test_install.py` | The base modules never import JAX and import with JAX blocked (in a subprocess); a module that needs the extra names it |
-| The `base-install` job in `ci.yml` | A fresh `pip install .` has no `jax`, and the base modules import there |
+| The `base-install` job in `environments.yml` | A fresh `pip install .` has no `jax`, and the base modules import there |
 | `tests/fast/test_capabilities.py` | `docs/api/capabilities.md` is current; no name is bound to two different objects |
 | `tests/fast/test_plugin_skill.py` | The plugin's shelf (`plugins/functax/tree/shelf.toml`): every public name of every public module is in exactly one entry whose file names it; the generated parts of each `SKILL.md` are current; every `functax.module.name` the plugin writes is public |
 | `tests/slow/test_plugin_examples.py` | Every `python` block of the plugin runs |
@@ -169,8 +169,8 @@ Most rules here are tests, so CI tells you when one breaks. Read a test's docstr
 | `tests/fast/test_exceptions.py` | The hierarchy: every error is a `FunctaxError` and its stdlib base |
 | `tests/fast/test_harness.py` | Each helper in `tests/_harness.py` passes on a correct case and fails, naming the worst index, on one perturbed by 1e-6 |
 | `tests/fast/test_build_docs.py` | The two-tool docs pipeline: inventory parsing, anchor repair, link checking, the inventory port and the absolute nav URL in `docs/myst.yml`, the files copied to the site root (`ROOT_FILES`); `tests/integration/test_docs_site.py` reads a built site |
-| `[tool.coverage.report] fail_under = 90` | Coverage of `src/functax` in every coverage-enabled run (CI, `uv run poe test-cov`) |
-| `strict_markers = true` and the tier hook in `conftest.py` | Every test has exactly one tier marker (`fast`, `slow` or `integration`), from its directory (or `SLOW_DOCTESTS` for a doctest), never by hand |
+| `[tool.coverage.report] fail_under = 90` | Coverage of `src/functax` in the unit tier's run in CI |
+| `strict_markers = true` and the tier hook in `conftest.py` | Every module in `tests/integration` carries its `integration` marker, and a doctest in `SLOW_DOCTESTS` is marked `slow` |
 | ruff (`select = E, F, I, UP, B, SIM, RUF`), ty | Lint (the whole repo, notebook code cells included), format, types on `src/functax` and `scripts` |
 
 ## Recipes
@@ -196,13 +196,14 @@ Always run Python tools through `uv run` (never the system Python); `git`, `ls` 
 ```bash
 uv run poe                  # list every task (they live in [tool.poe.tasks] in pyproject.toml)
 uv run poe install          # uv sync --all-groups + pre-commit hooks
-uv run poe test             # every tier + doctests, no coverage
-uv run poe test-fast        # -m fast: tests/fast + fast doctests, no coverage (the quick loop)
-uv run poe test-cov         # the same with coverage and the 90 % gate (what CI runs)
+uv run poe test             # the unit tier: unmarked tests and doctests, no coverage (the quick loop)
+uv run poe test-docs        # the docs tier: tests that read a README, a page or a notebook
+uv run poe test-extended    # the slow and integration tiers (CI runs them after the merge)
+uv run poe test-all         # every tier
 uv run poe lint             # ruff check .   (entire repo)
 uv run poe format           # ruff format . && ruff check --fix .
 uv run poe typecheck        # ty check src/functax scripts (what CI runs)
-uv run poe check            # lint + format-check + typecheck + test-cov (everything CI checks)
+uv run poe check            # lint + format-check + typecheck + the unit tier
 uv run poe capabilities     # regenerate docs/api/capabilities.md
 uv run poe skill-shelf      # regenerate the generated parts of the plugin's skills
 uv run poe docs             # build both docs halves into public/ and check every link
@@ -215,36 +216,39 @@ uv run poe build            # wheel + sdist into dist/
 
 Extra arguments after a task name are passed to its command (`uv run poe test tests/fast/test_backend.py -k require_jax`).
 
-`addopts` turns coverage on, and a partial run never reaches the 90 % gate, so pass `--no-cov` when running part of the suite:
+A partial run never reaches the coverage gate; `ci.py` passes `--no-cov` outside CI, and a plain `pytest` does not measure coverage:
 
 ```bash
-uv run pytest --no-cov tests/fast/test_backend.py::test_require_jax_is_silent_when_the_extra_is_installed -v
+uv run pytest tests/fast/test_backend.py::test_require_jax_is_silent_when_the_extra_is_installed -v
 ```
 
 ### Test tiers
 
-A test's tier is the directory it lives in, and each tier mirrors the package layout (`tests/fast/interp/test_plan.py` and `tests/slow/interp/test_plan.py` test the same module). Every test carries the marker of its tier, so `-m fast`, `-m slow` and `-m integration` select one:
+The tiers, their names and the workflows are the same in every repository of the stack; the rules are in geostack's [testing strategy](https://github.com/jejjohnson/geostack/blob/main/docs/design/testing_strategy.md).
 
-- **`tests/fast/`** (`fast`): behaviour, validation, small closed-form checks and the repo-wide checks (public API, capability index, exceptions, harness, docs pipeline), each under about 0.3 s on CI, so the whole tier runs in well under a minute and stays usable while you edit. The doctests in `src/functax` belong to this tier, except the slow ones listed in `SLOW_DOCTESTS` in `conftest.py`.
-- **`tests/slow/`** (`slow`): oracle sweeps across orders and policies, dot-product tests across policies, gradient and trace checks, and anything over about 0.3 s (mostly einx and XLA compiling each new shape in an eager call), plus the doctests in `SLOW_DOCTESTS`.
-- **`tests/integration/`** (`integration`): what crosses a process or a package boundary: the install checks run in a subprocess (`test_install.py`), other libraries' pinned outputs (`contracts/`, with their `.npz` files in `contracts/data/`), end-to-end workflows (`workflows/`) and the built docs site (`test_docs_site.py`).
+- **Unmarked (unit):** offline, deterministic, at most 5 s. The job summary lists every test over that, and CI fails one that takes over 10 s in a file the pull request changes. The margin is for slow runners and for compilation, which the first test to need a function pays for. The doctests in `src/functax` are unit tests, except the ones listed in `SLOW_DOCTESTS` in `conftest.py`.
+- **`@pytest.mark.docs`:** reads a README, a docs page, a notebook or a skill card. A docs-only pull request runs only these, so CI fails an unmarked test that opens such a file.
+- **`@pytest.mark.slow`:** correct but over 5 s. Make it smaller first. For a parametrised test, mark only the expensive cases (`pytest.param(..., marks=pytest.mark.slow)`).
+- **`@pytest.mark.integration`:** an end-to-end workflow, an install in a subprocess, or other libraries' pinned outputs.
+- **`@pytest.mark.validation`:** compares with a reference outside the repository.
 
-`conftest.py` gives every test its tier marker from its directory (a doctest is `fast` unless its name is in `SLOW_DOCTESTS`); a test never carries a tier marker by hand, and one that does is a collection error. A new test goes to the fast tier unless it measures over about 0.3 s (`--durations`), in which case it goes to the slow file of the same module; a new doctest over that joins `SLOW_DOCTESTS`. Modules are imported by path (`--import-mode=importlib`), so the tiers can share basenames; shared helpers live in `tests/` itself (`_harness.py`, `_paths.py`, `_geoarray_reference.py`).
+The folders mirror the package layout and say where a test goes (`tests/fast/interp/test_plan.py` and `tests/slow/interp/test_plan.py` test the same module). Both hold unit tests: a test over 5 s (`--durations`) takes `@pytest.mark.slow` where it is, and a doctest over the limit is listed in `SLOW_DOCTESTS` in `conftest.py`. A module in `tests/integration/` sets `pytestmark = pytest.mark.integration`, and `conftest.py` raises a collection error for one that does not. A new test goes to `tests/fast/` unless it is a heavier case of a module that has a file in `tests/slow/`. Modules are imported by path (`--import-mode=importlib`), so the tiers can share basenames; shared helpers live in `tests/` itself (`_harness.py`, `_paths.py`, `_geoarray_reference.py`).
 
-```bash
-uv run poe test-fast          # -m fast: tests/fast and the fast doctests
-uv run poe test-slow          # -m slow: tests/slow and the slow doctests
-uv run poe test-integration   # -m integration: tests/integration
-```
+| Event | Tiers |
+|---|---|
+| Pull request | unit and docs, by what changed |
+| Pull request with the `ci:full` label | slow and integration too |
+| Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
+| Weekly (`full-tests.yml`) | all, on the lowest and the newest Python |
 
-CI ("Tests", `ci.yml`) runs the whole fast tier on Python 3.12 and 3.13 on every pull request. A pull request then runs only the slow and integration tests its changes reach: `scripts/affected_tests.py` follows functax's imports module by module from the changed files to the tests and doctests that use them, and a change to a shared file (`conftest.py`, `tests/_harness.py`, `pyproject.toml`, `uv.lock`, `ci.yml`) selects everything. Pushes to main, the nightly run, manual runs and release-please pull requests run every tier with coverage (the 90 % gate) on 3.12. All runs are parallel (`pytest-xdist`, `-n auto --dist loadfile`); run `uv run python scripts/affected_tests.py` to see what your branch will run.
+Coverage of the unit tier is gated by `fail_under` in `pyproject.toml`. A failure on main files an issue labelled `ci-failure`, and the next run that passes the same tests closes it. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here. The NumPy-only base install is checked by `environments.yml`.
 
 ### Which tests to run while you work
 
-Run the tests of what you changed, not the suite. For each changed module `src/functax/_src/<area>/_x.py`, run `tests/fast/<area>/test_x.py`, `tests/slow/<area>/test_x.py` and the module's doctests (`src/functax/_src/<area>/_x.py`); add the direct consumers of a shared primitive you changed, the contract test in `tests/integration/contracts/` whose pinned behaviour you touched, and `tests/fast/test_public_api.py tests/fast/test_capabilities.py` after a public API change. `uv run poe test-fast` is the broadest run worth doing by hand; leave the slow and integration tiers and the coverage gate to CI.
+Run the tests of what you changed, not the suite. For each changed module `src/functax/_src/<area>/_x.py`, run `tests/fast/<area>/test_x.py`, `tests/slow/<area>/test_x.py` and the module's doctests (`src/functax/_src/<area>/_x.py`); add the direct consumers of a shared primitive you changed, the contract test in `tests/integration/contracts/` whose pinned behaviour you touched, and `tests/fast/test_public_api.py tests/fast/test_capabilities.py` after a public API change. `uv run poe test` is the broadest run worth doing by hand; leave the slow and integration tiers and the coverage gate to CI.
 
 ```bash
-uv run pytest --no-cov tests/fast/interp/test_plan.py tests/slow/interp/test_plan.py src/functax/_src/interp/_plan.py
+uv run pytest tests/fast/interp/test_plan.py tests/slow/interp/test_plan.py src/functax/_src/interp/_plan.py
 ```
 
 ### Tests that assert on random draws

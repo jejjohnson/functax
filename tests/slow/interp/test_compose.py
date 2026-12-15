@@ -207,6 +207,7 @@ def _compose_in_one_jit(
 
 
 class TestComposedPlan:
+    @pytest.mark.slow
     def test_equals_the_plans_in_turn(self) -> None:
         srf, spectral = _spectral_and_srf()
         instrument = srf @ spectral

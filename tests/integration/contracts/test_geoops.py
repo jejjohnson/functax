@@ -8,12 +8,16 @@ from pathlib import Path
 
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import (
     assert_matches_oracle,
 )
 
 from functax.geometry import AffineGrid, Points
 from functax.interp import Linear, Policies
+
+
+pytestmark = pytest.mark.integration
 
 
 GEOOPS = np.load(Path(__file__).parent / "data" / "geoops_interp_at_bilinear.npz")

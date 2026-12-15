@@ -10,9 +10,13 @@ from pathlib import Path
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax import diffops
+
+
+pytestmark = pytest.mark.integration
 
 
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_diffops.npz")

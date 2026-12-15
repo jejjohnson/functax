@@ -99,6 +99,7 @@ def test_n_scales_override():
     assert init(SphericalWaveletTransform, sht, n_scales=np.int64(3)).n_scales == 3
 
 
+@pytest.mark.slow
 def test_forward_and_inverse_trace():
     sht = SphericalHarmonicTransform.init(9, 17, 7)
     swt = SphericalWaveletTransform.init(sht)
@@ -116,6 +117,7 @@ def test_gradient_in_the_field_matches_finite_differences():
     assert_grad_matches_fd(lambda y: swt.inverse(swt.forward(y) ** 2), field)
 
 
+@pytest.mark.slow
 def test_gradient_traces():
     # jit and vmap of the gradient agree with an eager loop of gradients
     sht = SphericalHarmonicTransform.init(5, 9, 4)

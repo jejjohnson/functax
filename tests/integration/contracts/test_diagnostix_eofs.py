@@ -19,6 +19,9 @@ from _harness import assert_matches_oracle
 from functax.basis.eigen import eof_basis
 
 
+pytestmark = pytest.mark.integration
+
+
 DIAGNOSTIX = np.load(Path(__file__).parent / "data" / "diagnostix_eofs.npz")
 ANOMALY = DIAGNOSTIX["anomaly"]
 N_TIMES = ANOMALY.shape[0]

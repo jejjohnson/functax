@@ -180,6 +180,7 @@ class TestWarped:
         assert bool(jnp.all(inside))
         assert_matches_oracle(cell + offset, truth, rtol=1e-12, atol=1e-12)
 
+    @pytest.mark.slow
     @settings(max_examples=25, deadline=None)
     @given(seed=st.integers(0, 2**31 - 1))
     def test_weights_sum_to_one(self, seed: int) -> None:
@@ -303,6 +304,7 @@ class TestOutside:
 
 
 class TestAdjoint:
+    @pytest.mark.slow
     @pytest.mark.parametrize("scheme", [Linear(), Nearest()], ids=["linear", "nearest"])
     @pytest.mark.parametrize("outside", ["nan"])
     def test_dot_product(self, scheme, outside: str) -> None:  # type: ignore[no-untyped-def]
@@ -337,6 +339,7 @@ class TestAdjoint:
 
 
 class TestTraces:
+    @pytest.mark.slow
     def test_plan_built_inside_the_trace(self) -> None:
         grid = _warped()
         field = jax.random.normal(jax.random.key(30), (72,))
@@ -348,6 +351,7 @@ class TestTraces:
 
         assert_traces(read, batched)
 
+    @pytest.mark.slow
     def test_grad_in_the_target_positions(self) -> None:
         grid = _warped()
         field = jax.random.normal(jax.random.key(32), (72,))

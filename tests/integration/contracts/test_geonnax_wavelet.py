@@ -15,6 +15,9 @@ from _harness import assert_matches_oracle
 from functax.transform import SphericalHarmonicTransform, SphericalWaveletTransform
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_wavelet.npz")
 
 

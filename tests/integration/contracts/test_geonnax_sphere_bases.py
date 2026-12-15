@@ -21,6 +21,9 @@ from functax.basis.sphere import (
 )
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_sphere_bases.npz")
 T = jnp.asarray(GEONNAX["t"])
 POINTS = jnp.asarray(GEONNAX["points"])

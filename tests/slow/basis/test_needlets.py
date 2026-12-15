@@ -33,6 +33,7 @@ def test_window_partition_of_unity_and_support(B):
     assert np.all(np.asarray(outside) == 0.0)
 
 
+@pytest.mark.slow
 def test_tight_frame_reconstruction():
     B, j_max, degree = 2.0, 3, 8  # B**j_max = 8: every degree <= 8 is covered
     with jax.enable_x64(True):
@@ -54,6 +55,7 @@ def test_tight_frame_reconstruction():
     )
 
 
+@pytest.mark.slow
 def test_localisation():
     with jax.enable_x64(True):
         points, _ = fibonacci_sphere(3000)

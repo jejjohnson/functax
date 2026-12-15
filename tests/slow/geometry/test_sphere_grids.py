@@ -9,6 +9,7 @@ import itertools
 import math
 
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax.basis.sphere import real_spherical_harmonics
@@ -54,6 +55,7 @@ def test_healpix_harmonic_quadrature_symmetry() -> None:
     np.testing.assert_allclose(integral[0], math.sqrt(4 * math.pi), rtol=1e-12)
 
 
+@pytest.mark.slow
 def test_healpix_harmonic_quadrature_converges() -> None:
     # the remaining low-degree terms decay as O(nside⁻²): a ratio of 4 per
     # doubling (observed 4.0 to 4.6 for nside 2 to 32)

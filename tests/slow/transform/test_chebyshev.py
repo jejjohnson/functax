@@ -64,6 +64,7 @@ def test_g4_roundtrip_2d(kind: str) -> None:
     assert_matches_oracle(roundtrip, u, rtol=0.0, atol=1e-12 * scale)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("kind", KINDS)
 def test_batches_and_dtypes(kind: str) -> None:
     transform = ChebyshevTransform1D(5, kind=kind)
@@ -82,6 +83,7 @@ def test_batches_and_dtypes(kind: str) -> None:
     assert grid(grid(field), inverse=True).shape == (4, *grid.shape)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("kind", KINDS)
 def test_transforms_trace(kind: str) -> None:
     transform = ChebyshevTransform1D(6, kind=kind)

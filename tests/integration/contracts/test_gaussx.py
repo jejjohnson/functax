@@ -19,6 +19,9 @@ from functax.interp import (
 )
 
 
+pytestmark = pytest.mark.integration
+
+
 GAUSSX = np.load(
     Path(__file__).parent / "data" / "gaussx_cubic_interpolation_weights.npz"
 )

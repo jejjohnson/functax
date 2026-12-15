@@ -101,6 +101,7 @@ def _spd(n: int, key: int) -> lx.MatrixLinearOperator:
     return lx.MatrixLinearOperator(jnp.asarray(matrix), lx.symmetric_tag)
 
 
+@pytest.mark.slow
 def test_galerkin_of_a_symmetric_operator_on_uniform_masses_is_symmetric() -> None:
     fine = _unit_grid(9, 1)
     transfer = interpolating_transfer(coarsen_grid(fine), fine)

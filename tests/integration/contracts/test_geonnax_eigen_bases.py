@@ -15,6 +15,9 @@ from _harness import assert_matches_oracle
 from functax.basis.eigen import eof_basis, graph_laplacian_eigpairs
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_eigen_bases.npz")
 
 

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax.quad import gauss_legendre
@@ -19,6 +20,9 @@ from functax.transform import (
     nonuniform_irfft,
     nonuniform_rfft,
 )
+
+
+pytestmark = pytest.mark.integration
 
 
 DATA = Path(__file__).parent / "data"

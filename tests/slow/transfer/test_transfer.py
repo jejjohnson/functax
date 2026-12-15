@@ -84,6 +84,7 @@ def test_unit_scale_restriction_is_the_plain_transpose() -> None:
     assert_adjoint(transfer.prolong, transfer.restrict, 25, 81, key=jax.random.key(1))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("factor", [2, 3])
 def test_conservative_restriction_keeps_the_integral_in_2d(factor: int) -> None:
     # §5: R = k^(−D) Pᵀ, 12 × 12 coarse cells

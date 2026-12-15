@@ -15,6 +15,9 @@ from _harness import assert_matches_oracle
 from functax.quad import clenshaw_curtis
 
 
+pytestmark = pytest.mark.integration
+
+
 SPECTRALDIFFX = np.load(
     Path(__file__).parent / "data" / "spectraldiffx_clenshaw_curtis.npz"
 )

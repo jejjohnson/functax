@@ -18,6 +18,9 @@ from _harness import assert_matches_oracle
 from functax.basis.polynomial import legendre_series
 
 
+pytestmark = pytest.mark.integration
+
+
 KERNELLIB = np.load(Path(__file__).parent / "data" / "kernellib_legendre_series.npz")
 
 

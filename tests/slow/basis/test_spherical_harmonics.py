@@ -150,6 +150,7 @@ def test_finite_at_high_degree(dtype):
     )
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("l_max", [191, 255])
 def test_float32_matches_float64_beyond_old_limit(l_max):
     # #122: near the poles Q̄ grows like sin^{-m}θ and (x + iy)^m shrinks like
@@ -179,6 +180,7 @@ def test_float32_finite_at_exact_poles_at_very_high_degree():
     assert bool(jnp.isfinite(real_spherical_harmonics(pts, 400)).all())
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("l_max", [200])
 def test_gradient_finite_at_poles(l_max):
     poles = jnp.array([[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]])
@@ -238,6 +240,7 @@ def test_gradient_matches_finite_differences() -> None:
     assert_grad_matches_fd(lambda u: real_spherical_harmonics(u, 6), points, rtol=1e-8)
 
 
+@pytest.mark.slow
 def test_harmonics_trace() -> None:
     points = jnp.asarray(_random_units(12, seed=10).reshape(3, 4, 3))
     assert_traces(lambda u: real_spherical_harmonics(u, 6), points)

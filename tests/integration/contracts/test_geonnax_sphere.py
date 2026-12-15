@@ -31,6 +31,9 @@ from functax.geometry import (
 from functax.quad import gauss_legendre
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_sphere_geometry.npz")
 # geonnax's built-in ellipsoids, passed explicitly: functax holds no Earth constant
 WGS84 = {"semi_major": 6378137.0, "flattening": 1.0 / 298.257223563}

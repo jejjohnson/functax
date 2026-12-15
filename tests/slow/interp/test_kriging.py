@@ -60,6 +60,7 @@ class TestSimpleKriging:
 
 
 class TestSample:
+    @pytest.mark.slow
     @pytest.mark.parametrize("drift", [None, "constant"], ids=["simple", "ordinary"])
     def test_draws_have_the_posterior_covariance(self, drift) -> None:
         sources, targets, data = _scattered(seed=10, n_target=5)
@@ -82,6 +83,7 @@ class TestSample:
         )
         assert bool(jnp.all(jnp.abs(empirical - covariance) <= 6.0 * standard_error))
 
+    @pytest.mark.slow
     def test_draws_at_a_noiseless_source_equal_the_sample(self) -> None:
         sources, targets, data = _scattered(seed=11, n_target=4)
         targets = targets.at[0].set(sources[3])
@@ -92,6 +94,7 @@ class TestSample:
 
 
 class TestTransforms:
+    @pytest.mark.slow
     def test_mean_traces_under_jit_and_vmap(self) -> None:
         sources, targets, data = _scattered(seed=12)
         plan = Kriging(_gaussian, nugget=0.01).plan(Points(sources), Points(targets))
@@ -224,6 +227,7 @@ class _ArrayKernel(eqx.Module):
         return jnp.exp(-0.5 * squared / self.lengthscale**2)
 
 
+@pytest.mark.slow
 def test_a_kernel_holding_arrays_traces_through_the_variance() -> None:
     # kernellib#301: a kernel with array hyperparameters used to be a static
     # field of the posterior, which warned and leaked a tracer under filter_jit

@@ -169,6 +169,7 @@ def test_a_hole_across_the_seam_is_symmetric() -> None:
     assert_matches_oracle(filled[:, 1], filled[:, 11], rtol=1e-10)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("method", ["biharmonic"])
 def test_periodic_fill_traces_and_satisfies_its_hole_equation(method: str) -> None:
     pairs = [_image_and_mask(seed) for seed in range(3)]
