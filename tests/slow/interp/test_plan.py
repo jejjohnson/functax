@@ -266,6 +266,7 @@ class TestSchemes:
         ]
         assert_matches_oracle(values, jnp.stack(expected), rtol=1e-12, atol=1e-14)
 
+    @pytest.mark.slow
     def test_tensor_gradient_and_traces_in_the_target_positions(self) -> None:
         # differentiates the target positions through a linear × cubic read-out
         grid, nodes = _rectilinear((5, 6), seed=97)

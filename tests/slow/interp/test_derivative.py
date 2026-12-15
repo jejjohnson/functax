@@ -97,6 +97,7 @@ class TestOracle:
         )
         assert plan.derivative(axis=0)(jnp.asarray(samples)).tolist() == [2.0, 0.5, 2.0]
 
+    @pytest.mark.slow
     def test_derivatives_of_reproduced_polynomials_are_exact(self) -> None:
         grid = RectilinearGrid(
             (Axis(jnp.linspace(-1.0, 2.0, 7)), Axis(jnp.linspace(0.0, 3.0, 9)))
@@ -291,6 +292,7 @@ class TestGradientAndTraces:
             functools.partial(_slope_at, BSpline(3)), jnp.asarray(xy)
         )
 
+    @pytest.mark.slow
     def test_jit_and_vmap_agree_with_a_loop(self) -> None:
         rng = np.random.default_rng(13)
         xy = jnp.asarray(rng.uniform(0.5, 4.5, size=(2, 5, 2)))

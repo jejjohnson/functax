@@ -89,6 +89,7 @@ class TestEquivalence:
             rtol=1e-14,
         )
 
+    @pytest.mark.slow
     def test_batched_coefficients(self) -> None:
         fields = jax.random.normal(jax.random.key(3), (2, 3, 72))
         targets = _targets(5, seed=4)
@@ -109,6 +110,7 @@ class TestEquivalence:
 
 
 class TestTraces:
+    @pytest.mark.slow
     def test_vmap_over_target_sets(self) -> None:
         field = BSpline(3).fit(GRID, FIELD)
         batches = jnp.stack([_targets(7, seed=s) for s in range(3)])

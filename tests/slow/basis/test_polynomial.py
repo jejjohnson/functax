@@ -98,6 +98,7 @@ def test_float64_unchanged_by_exponent_carry():
     np.testing.assert_allclose(P, _reference_orthonormal(t, 127), rtol=0, atol=1e-12)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("n", [256, 512])
 def test_orthonormal_float32_high_degree(n):
     # #122: without the exponent carry the sectoral seed (1 - t²)^{m/2}

@@ -170,6 +170,7 @@ def test_convergence_with_n_for_jittered_points():
     assert finer < 0.05
 
 
+@pytest.mark.slow
 def test_nonuniform_jit_vmap_grad():
     """jit, vmap over a batch of padded clouds, and finite gradients w.r.t. xi."""
     n_modes = (3, 3)

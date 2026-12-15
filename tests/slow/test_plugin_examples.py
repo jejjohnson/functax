@@ -41,10 +41,26 @@ def test_every_entry_and_every_listed_skill_has_an_example():
     assert pages <= with_example, sorted(p.name for p in pages - with_example)
 
 
+# The examples that take over 5 s on CI.
+_SLOW = {
+    "skills/bases-quadrature-and-transforms/SKILL.md:0",
+    "skills/bases-quadrature-and-transforms/shelf/bases-on-the-sphere.md:2",
+    "skills/interpolation-with-functax/shelf/grid-transfer.md:16",
+    "skills/interpolation-with-functax/shelf/kernels-and-kriging.md:18",
+    "skills/interpolation-with-functax/shelf/trace-and-flux.md:22",
+}
+
+
 @pytest.mark.parametrize(
     "block",
     [
-        pytest.param(block, id=f"{path.relative_to(PLUGIN)}:{i}")
+        pytest.param(
+            block,
+            id=f"{path.relative_to(PLUGIN)}:{i}",
+            marks=pytest.mark.slow
+            if f"{path.relative_to(PLUGIN)}:{i}" in _SLOW
+            else (),
+        )
         for i, (path, block) in enumerate(_EXAMPLES)
     ],
 )

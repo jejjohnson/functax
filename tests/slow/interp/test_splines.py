@@ -218,6 +218,7 @@ class TestAdjointAndTraces:
         )
         assert_transpose_matches(lambda y: operator.mv(y), plan.adjoint, jnp.zeros(42))
 
+    @pytest.mark.slow
     def test_traces_and_gradients(self, scheme) -> None:  # type: ignore[no-untyped-def]
         grid = _index_grid((6, 7))
         field = jax.random.normal(jax.random.key(8), (42,))

@@ -170,7 +170,7 @@ Most rules here are tests, so CI tells you when one breaks. Read a test's docstr
 | `tests/fast/test_harness.py` | Each helper in `tests/_harness.py` passes on a correct case and fails, naming the worst index, on one perturbed by 1e-6 |
 | `tests/fast/test_build_docs.py` | The two-tool docs pipeline: inventory parsing, anchor repair, link checking, the inventory port and the absolute nav URL in `docs/myst.yml`, the files copied to the site root (`ROOT_FILES`); `tests/integration/test_docs_site.py` reads a built site |
 | `[tool.coverage.report] fail_under = 90` | Coverage of `src/functax` in the unit tier's run in CI |
-| `strict_markers = true` and the tier hook in `conftest.py` | Every module in `tests/slow` and `tests/integration` carries its `slow` or `integration` marker, and a doctest in `SLOW_DOCTESTS` is marked `slow` |
+| `strict_markers = true` and the tier hook in `conftest.py` | Every module in `tests/integration` carries its `integration` marker, and a doctest in `SLOW_DOCTESTS` is marked `slow` |
 | ruff (`select = E, F, I, UP, B, SIM, RUF`), ty | Lint (the whole repo, notebook code cells included), format, types on `src/functax` and `scripts` |
 
 ## Recipes
@@ -232,7 +232,7 @@ The tiers, their names and the workflows are the same in every repository of the
 - **`@pytest.mark.integration`:** an end-to-end workflow, an install in a subprocess, or other libraries' pinned outputs.
 - **`@pytest.mark.validation`:** compares with a reference outside the repository.
 
-The folders still say where a test goes, and each tier mirrors the package layout (`tests/fast/interp/test_plan.py` and `tests/slow/interp/test_plan.py` test the same module). A module in `tests/slow/` or `tests/integration/` sets `pytestmark = pytest.mark.slow` or `pytestmark = pytest.mark.integration`, and `conftest.py` raises a collection error for one that does not. A new test goes to `tests/fast/` unless it takes over 5 s (`--durations`), in which case it goes to the slow file of the same module, or takes `@pytest.mark.slow` where it is; a new doctest over the limit joins `SLOW_DOCTESTS`. Modules are imported by path (`--import-mode=importlib`), so the tiers can share basenames; shared helpers live in `tests/` itself (`_harness.py`, `_paths.py`, `_geoarray_reference.py`).
+The folders mirror the package layout and say where a test goes (`tests/fast/interp/test_plan.py` and `tests/slow/interp/test_plan.py` test the same module). Both hold unit tests: a test over 5 s (`--durations`) takes `@pytest.mark.slow` where it is, and a doctest over the limit is listed in `SLOW_DOCTESTS` in `conftest.py`. A module in `tests/integration/` sets `pytestmark = pytest.mark.integration`, and `conftest.py` raises a collection error for one that does not. A new test goes to `tests/fast/` unless it is a heavier case of a module that has a file in `tests/slow/`. Modules are imported by path (`--import-mode=importlib`), so the tiers can share basenames; shared helpers live in `tests/` itself (`_harness.py`, `_paths.py`, `_geoarray_reference.py`).
 
 | Event | Tiers |
 |---|---|

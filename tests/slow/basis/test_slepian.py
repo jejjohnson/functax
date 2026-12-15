@@ -54,6 +54,7 @@ def _band_quadrature(z_lo: float, z_hi: float, n_z: int, n_lon: int):
     return jnp.asarray(points), jnp.asarray(weights)
 
 
+@pytest.mark.slow
 def test_region_basis_reproduces_cap_concentrations():
     l_max, cap = 6, 0.5
     with jax.enable_x64(True):
@@ -79,6 +80,7 @@ def test_shannon_number_default_and_concentration_range():
     assert np.all(np.diff(vals) <= 1e-12)  # sorted by decreasing concentration
 
 
+@pytest.mark.slow
 def test_polar_gap_matches_band_quadrature_and_is_symmetric():
     l_max, gap = 6, 0.3
     with jax.enable_x64(True):
@@ -101,6 +103,7 @@ def test_polar_gap_matches_band_quadrature_and_is_symmetric():
     )
 
 
+@pytest.mark.slow
 def test_cap_concentration_matrix_is_symmetric_with_the_shannon_trace():
     from functax.basis.slepian import shannon_number, slepian_concentration_matrix
 
@@ -116,6 +119,7 @@ def test_cap_concentration_matrix_is_symmetric_with_the_shannon_trace():
     assert eigenvalues.min() > -1e-12 and eigenvalues.max() < 1 + 1e-12
 
 
+@pytest.mark.slow
 def test_cap_eigh_per_m_matches_the_full_eigenproblem():
     from functax.basis.slepian import (
         slepian_cap_eigh_per_m,
@@ -133,6 +137,7 @@ def test_cap_eigh_per_m_matches_the_full_eigenproblem():
     np.testing.assert_allclose(coeffs.T @ coeffs, np.eye(len(values)), atol=1e-12)
 
 
+@pytest.mark.slow
 def test_cap_modes_concentrate_in_the_cap():
     # λ_k = ∫_cap g_k² / ∫_S² g_k², checked by an exact band quadrature
     l_max, cap = 6, 0.5
@@ -356,6 +361,7 @@ def test_mode_gradients_match_finite_differences() -> None:
     assert_grad_matches_fd(moved.evaluate, points, rtol=1e-8)
 
 
+@pytest.mark.slow
 def test_modes_trace() -> None:
     points = jnp.asarray(_random_units(12, seed=33).reshape(3, 4, 3))
     moved = _cap_basis().rotate_to(jnp.array([0.4, 0.3]))

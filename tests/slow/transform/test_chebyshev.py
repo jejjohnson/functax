@@ -82,6 +82,7 @@ def test_batches_and_dtypes(kind: str) -> None:
     assert grid(grid(field), inverse=True).shape == (4, *grid.shape)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("kind", KINDS)
 def test_transforms_trace(kind: str) -> None:
     transform = ChebyshevTransform1D(6, kind=kind)

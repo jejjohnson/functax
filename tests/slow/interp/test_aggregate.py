@@ -92,6 +92,7 @@ def test_cloud_in_cell_conserves_the_total() -> None:
     assert_matches_oracle(jnp.sum(deposited), masses[inside].sum(), rtol=1e-12)
 
 
+@pytest.mark.slow
 def test_the_gradient_of_a_cloud_in_cell_loss_reaches_the_positions() -> None:
     # samples well inside the grid, so ±ε stays in the same cells
     positions = jnp.asarray(
@@ -121,6 +122,7 @@ def test_passes_the_dot_product_test(statistic: str, weights: str) -> None:
     assert_transpose_matches(apply, plan.adjoint, jnp.ones(N_SAMPLES))
 
 
+@pytest.mark.slow
 def test_jit_and_vmap_agree_with_a_loop() -> None:
     masses = jnp.asarray(RNG.uniform(0.5, 2.0, 20))
 

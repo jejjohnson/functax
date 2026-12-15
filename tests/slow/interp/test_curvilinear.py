@@ -180,6 +180,7 @@ class TestWarped:
         assert bool(jnp.all(inside))
         assert_matches_oracle(cell + offset, truth, rtol=1e-12, atol=1e-12)
 
+    @pytest.mark.slow
     @settings(max_examples=25, deadline=None)
     @given(seed=st.integers(0, 2**31 - 1))
     def test_weights_sum_to_one(self, seed: int) -> None:
@@ -337,6 +338,7 @@ class TestAdjoint:
 
 
 class TestTraces:
+    @pytest.mark.slow
     def test_plan_built_inside_the_trace(self) -> None:
         grid = _warped()
         field = jax.random.normal(jax.random.key(30), (72,))

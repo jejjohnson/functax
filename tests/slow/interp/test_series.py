@@ -581,6 +581,7 @@ class TestRepeatedKnots:
         )
         assert plan(data).tolist() == [9.0, -2.0, -2.0]
 
+    @pytest.mark.slow
     @pytest.mark.parametrize("scheme", SPLIT_SCHEMES, ids=SPLIT_IDS)
     def test_knots_traced_under_vmap_and_finite_gradients(self, scheme) -> None:  # type: ignore[no-untyped-def]
         knots, values = _pieces((5, 4), seed=102)
@@ -609,6 +610,7 @@ class TestRepeatedKnots:
             lambda y: operator.mv(y), plan.adjoint, 11, 21, key=jax.random.key(104)
         )
 
+    @pytest.mark.slow
     @pytest.mark.parametrize("scheme", [Linear(), Pchip()], ids=["linear", "pchip"])
     def test_a_float32_cdf_inverse_with_repeats_matches_float64(self, scheme) -> None:  # type: ignore[no-untyped-def]
         # gauss_flows's HistogramCDF: 1000 samples in 128 bins, counts + 1e-6,

@@ -50,6 +50,7 @@ def test_tangent_and_finite_at_poles():
         assert float(jnp.max(jnp.abs(radial))) < 1e-5
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("column", [0, 7])
 def test_divergence_identities(column):
     l_max = 2
@@ -76,6 +77,7 @@ def test_divergence_identities(column):
             assert abs(float(div_phi)) < 1e-8
 
 
+@pytest.mark.slow
 def test_enu_output_matches_projection():
     points, _ = fibonacci_sphere(30)
     psi, _, _ = vector_spherical_harmonics(points, 3)
@@ -170,6 +172,7 @@ def test_degree_kernels_rotate_with_the_points(seed: int) -> None:
     assert_matches_oracle(rotated, expected, rtol=0.0, atol=1e-12)
 
 
+@pytest.mark.slow
 def test_vector_harmonics_trace() -> None:
     # a batch of two: each eager call re-traces the inner Jacobian (~0.7 s)
     points = jnp.asarray(_random_units(8, seed=23).reshape(2, 4, 3))

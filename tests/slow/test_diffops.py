@@ -67,6 +67,7 @@ def test_divfree_and_curlfree_columns():
         assert_matches_oracle(diffops.curl2d(w)(xy), 0.0, rtol=0, atol=1e-5)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("l_max", [10])
 def test_laplace_beltrami_spherical_harmonic_eigenvalues(l_max):
     # Δ_S Y_lm = -l(l+1) Y_lm for every real spherical harmonic.
