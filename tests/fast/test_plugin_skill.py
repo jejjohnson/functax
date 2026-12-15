@@ -43,6 +43,7 @@ _PAGES = sorted(PLUGIN.rglob("*.md"))
 _BASE = {"functax", "functax.exceptions", "functax.geometry.affine"}
 
 
+@pytest.mark.docs
 def test_shelf_is_current_and_covers_the_public_api():
     found = ss.violations(_SHELF, ss.public_names(_SHELF))
     assert found == [], "run uv run poe skill-shelf"
@@ -57,6 +58,7 @@ def test_public_names_read_from_source_match_the_module(module: str):
     assert ss.module_names(_SHELF)[module] == listed - submodules
 
 
+@pytest.mark.docs
 @pytest.mark.parametrize("path", _PAGES, ids=lambda p: str(p.relative_to(PLUGIN)))
 def test_named_api_is_current(path: Path):
     public = ss.module_names(_SHELF)

@@ -139,6 +139,7 @@ SLOW_DOCTESTS: frozenset[str] = frozenset(
         "functax._src.project._variational.Variational.apply_adjoint",
         "functax._src.quad._cell_area.cell_area",
         "functax._src.quad._curve.polyline",
+        "functax._src.transfer._transfer.Transfer",
         "functax._src.transform._chebyshev.ChebyshevTransform1D",
         "functax._src.transform._chebyshev.ChebyshevTransform1D.from_spectral",
         "functax._src.transform._chebyshev.ChebyshevTransform1D.to_spectral",

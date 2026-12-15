@@ -32,6 +32,7 @@ def _linear_field(grid: RectilinearGrid, gradient, offset: float) -> jax.Array:
     return (gradient[0] * x + gradient[1] * y + offset).ravel()
 
 
+@pytest.mark.slow
 def test_the_trace_of_a_linear_field_is_exact_on_an_oblique_line() -> None:
     grid = _rectangle()
     field = _linear_field(grid, (0.7, -1.3), 0.25)
@@ -41,6 +42,7 @@ def test_the_trace_of_a_linear_field_is_exact_on_an_oblique_line() -> None:
     np.testing.assert_allclose(traced, expected, rtol=1e-13)
 
 
+@pytest.mark.slow
 def test_the_trace_adjoint_passes_the_dot_product_test() -> None:
     grid = _rectangle()
     curve = polyline(jnp.array([[-0.9, 0.1], [2.9, 1.7], [0.0, 1.9]]), 11)
@@ -94,6 +96,7 @@ def test_boundary_normals_point_out_on_any_orientation(grid) -> None:
     assert bool(jnp.all(outward > 0))
 
 
+@pytest.mark.slow
 def test_the_divergence_theorem_holds_on_the_boundary() -> None:
     # u = (0.7 x − 0.2 y + 1, 0.4 x + 1.5 y − 2): ∇·u = 2.2 on an area of 8
     grid = _rectangle()
@@ -116,6 +119,7 @@ def test_boundary_curve_needs_a_2d_grid_with_area() -> None:
         inspect.unwrap(boundary_curve)(_rectangle(), spacing=0.0)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize(
     "grid",
     [
