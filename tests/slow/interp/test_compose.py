@@ -32,6 +32,9 @@ from functax.interp import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 N_SOURCE = 11
 
 

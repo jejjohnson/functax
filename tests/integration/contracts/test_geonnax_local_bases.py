@@ -27,6 +27,9 @@ from functax.basis.local import (
 )
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_local_bases.npz")
 
 

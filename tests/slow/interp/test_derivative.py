@@ -36,6 +36,9 @@ from functax.interp import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 def _scipy_spline(samples: np.ndarray, order: int) -> scipy.interpolate.BSpline:
     """SciPy's evaluation of the same spline: its own mirror-prefiltered coefficients.
 

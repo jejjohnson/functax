@@ -23,6 +23,9 @@ from functax.basis.vector import curlfree_basis, divfree_basis
 from functax.geometry import enu_basis, lonlat_to_unit
 
 
+pytestmark = pytest.mark.slow
+
+
 def _sine_mlp(
     in_size: int, width: int, out_size: int, *, depth: int, key: jax.Array
 ) -> eqx.nn.MLP:

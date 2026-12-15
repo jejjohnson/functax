@@ -26,6 +26,9 @@ from functax.geometry import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 def _random_units(count: int, seed: int) -> jax.Array:
     """Unit vectors uniform on the sphere (normalised Gaussians)."""
     gaussian = jax.random.normal(jax.random.key(seed), (count, 3))

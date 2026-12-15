@@ -16,6 +16,9 @@ from scipy.integrate import simpson as scipy_simpson
 from functax.quad import clenshaw_curtis, gauss_legendre, simpson, trapezoid
 
 
+pytestmark = pytest.mark.slow
+
+
 def _monomial_integral(degree: int, lower: float, upper: float) -> float:
     """∫ₐᵇ xᵈ dx = (bᵈ⁺¹ − aᵈ⁺¹)/(d + 1)."""
     return (upper ** (degree + 1) - lower ** (degree + 1)) / (degree + 1)

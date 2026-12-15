@@ -23,6 +23,9 @@ from functax.geometry import Points
 from functax.interp import KernelCovariance, Kriging
 
 
+pytestmark = pytest.mark.slow
+
+
 def _gaussian(targets: jax.Array, sources: jax.Array) -> jax.Array:
     """A squared-exponential covariance, σ² = 2 and ℓ² = 0.08."""
     difference = targets[:, None, :] - sources[None, :, :]

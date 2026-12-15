@@ -21,21 +21,20 @@ else:
     install_import_hook("functax", "beartype.beartype")
 
 
-# Every test carries exactly one tier marker, from where it lives (see "Test
-# tiers" in AGENTS.md):
+# The unit tier is every test without a tier marker (see "Test tiers" in
+# AGENTS.md). Where a test lives says the rest:
 #
-# - tests/fast/ -> ``fast``: under ~0.3 s each on CI, for the edit-test loop;
+# - tests/fast/ -> unmarked: the unit tier, at most 5 s each;
 # - tests/slow/ -> ``slow``: sweeps, oracle, dot-product, gradient and trace
 #   checks, anything that compiles many new shapes;
 # - tests/integration/ -> ``integration``: subprocesses, other libraries'
 #   pinned outputs, workflows, the built site.
 #
-# Doctests in src/functax are ``fast``, except the examples listed in
-# SLOW_DOCTESTS, which run over ~0.3 s on CI and are ``slow``. A test changes
-# tier by moving (or, for a doctest, by joining or leaving that list); a
-# hand-written tier marker is an error, so the marks cannot drift from the
-# directories. Select a tier with ``-m fast``, ``-m slow`` or ``-m integration``.
-TIERS = ("fast", "slow", "integration")
+# Doctests in src/functax are unit tests, except the examples listed in
+# SLOW_DOCTESTS, which run over the budget on CI and are ``slow``. Every module
+# in tests/slow and tests/integration carries its marker as ``pytestmark``;
+# a test in tests/fast takes ``docs`` or ``slow`` where it needs one.
+TIERS = ("slow", "integration")
 
 # Doctests (by their pytest name, the dotted path of the documented object)
 # measured over ~0.3 s on CI. Keep the list sorted.
@@ -161,30 +160,31 @@ SLOW_DOCTESTS: frozenset[str] = frozenset(
 )
 
 
-def _tier(item) -> str:  # type: ignore[no-untyped-def]
-    """The tier of a collected test: its directory under tests/, or fast/slow
-    for a doctest."""
+def _tier(item) -> str | None:  # type: ignore[no-untyped-def]
+    """The tier marker a collected test must carry, or None for the unit tier."""
     parts = item.path.parts
     if "tests" in parts:
         directory = parts[parts.index("tests") + 1]
         if directory in TIERS:
             return directory
-    return "slow" if item.name in SLOW_DOCTESTS else "fast"
+        return None
+    return "slow" if item.name in SLOW_DOCTESTS else None
 
 
 def pytest_collection_modifyitems(config, items):  # type: ignore[no-untyped-def]
-    """Mark every test with its tier, and reject a hand-written tier marker."""
+    """Mark the slow doctests, and reject a test that is out of its directory's tier."""
     import pytest
 
     for item in items:
         tier = _tier(item)
-        declared = {name for name in TIERS if item.get_closest_marker(name)}
-        if declared - {tier}:
+        if tier is None:
+            continue
+        if item.get_closest_marker(tier) is None and item.path.suffix == ".py":
+            if "tests" not in item.path.parts:
+                item.add_marker(getattr(pytest.mark, tier))
+                continue
             msg = (
-                f"{item.nodeid} is marked {sorted(declared)} but its tier is "
-                f"{tier!r}; tiers come from the directory (tests/fast, tests/slow, "
-                "tests/integration) and SLOW_DOCTESTS in conftest.py, never from a "
-                "hand-written marker"
+                f"{item.nodeid} is in tests/{tier} but is not marked {tier!r}; "
+                f"add `pytestmark = pytest.mark.{tier}` to its module"
             )
             raise pytest.UsageError(msg)
-        item.add_marker(getattr(pytest.mark, tier))

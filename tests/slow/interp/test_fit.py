@@ -16,6 +16,9 @@ from hypothesis import given, settings
 from functax.interp import KernelSolve
 
 
+pytestmark = pytest.mark.slow
+
+
 N_SOURCE = 9
 
 

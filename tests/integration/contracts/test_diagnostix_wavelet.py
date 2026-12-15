@@ -18,6 +18,9 @@ from _harness import assert_matches_oracle
 from functax.transform import Mother, cone_of_influence, cwt, icwt
 
 
+pytestmark = pytest.mark.integration
+
+
 DIAGNOSTIX = np.load(Path(__file__).parent / "data" / "diagnostix_wavelet_1d.npz")
 SERIES = DIAGNOSTIX["series"]
 DT = float(DIAGNOSTIX["dt"])

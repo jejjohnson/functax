@@ -18,6 +18,9 @@ from functax.project import galerkin, least_squares
 from functax.quad import gauss_legendre
 
 
+pytestmark = pytest.mark.slow
+
+
 def _box_expansion() -> tuple[jax.Array, jax.Array]:
     """Φ of 16 Neumann box eigenfunctions at 80 random points, and known c."""
     rng = np.random.default_rng(0)

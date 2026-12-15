@@ -7,12 +7,16 @@ from __future__ import annotations
 
 import jax.numpy as jnp
 import numpy as np
+import pytest
 
 from functax.geometry import Axis, Points, RectilinearGrid
 from functax.interp import (
     Linear,
     Plan,
 )
+
+
+pytestmark = pytest.mark.slow
 
 
 GRID = RectilinearGrid((Axis(jnp.arange(3.0)), Axis(jnp.linspace(0.0, 1.0, 5))))

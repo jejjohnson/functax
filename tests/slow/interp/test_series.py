@@ -37,6 +37,9 @@ from functax.interp import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 def _axis_and_data(seed: int, n: int = 11) -> tuple[np.ndarray, np.ndarray]:
     """Random uneven increasing knots and random values."""
     rng = np.random.default_rng(seed)

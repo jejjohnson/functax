@@ -13,11 +13,15 @@ import jax
 import jax.numpy as jnp
 import jax.random as jr
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 from hypothesis import given, settings
 
 from functax.basis.sphere import real_spherical_harmonics
 from functax.transform import SphericalHarmonicTransform
+
+
+pytestmark = pytest.mark.slow
 
 
 KEY = jr.PRNGKey(0)

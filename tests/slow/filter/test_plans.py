@@ -23,6 +23,9 @@ from functax.filter import (
 from functax.geometry import Axis, RectilinearGrid
 
 
+pytestmark = pytest.mark.slow
+
+
 def _grid(*shape: int) -> RectilinearGrid:
     return RectilinearGrid([Axis(jnp.arange(float(n))) for n in shape])
 

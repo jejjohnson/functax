@@ -20,6 +20,9 @@ from functax.basis.sphere import needlet_basis, needlet_window, real_spherical_h
 from functax.geometry import fibonacci_sphere, gauss_legendre_grid
 
 
+pytestmark = pytest.mark.slow
+
+
 @pytest.mark.parametrize("B", [1.5, 2.0, 3.0])
 def test_window_partition_of_unity_and_support(B):
     b = needlet_window(B)

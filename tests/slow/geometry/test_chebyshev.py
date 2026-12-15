@@ -6,10 +6,14 @@ from __future__ import annotations
 
 import hypothesis.strategies as st
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 from hypothesis import given, settings
 
 from functax.geometry import chebyshev_nodes
+
+
+pytestmark = pytest.mark.slow
 
 
 @settings(max_examples=20, deadline=None)

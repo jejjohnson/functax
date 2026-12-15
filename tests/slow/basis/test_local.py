@@ -28,6 +28,9 @@ from functax.basis.local import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 KEY = jr.PRNGKey(0)
 
 

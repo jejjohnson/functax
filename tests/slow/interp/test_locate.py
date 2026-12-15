@@ -10,6 +10,7 @@ import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_traces
 from hypothesis import given, settings
 
@@ -19,6 +20,9 @@ from functax.interp import (
     locate,
     remap_taps,
 )
+
+
+pytestmark = pytest.mark.slow
 
 
 def _reference_positions(nodes: np.ndarray, x: np.ndarray) -> np.ndarray:

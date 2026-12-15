@@ -28,6 +28,9 @@ from functax.geometry import Axis, Points, RectilinearGrid
 from functax.interp import Binning, BinningPlan, Policies, TransposedStencil
 
 
+pytestmark = pytest.mark.slow
+
+
 CELLS = Axis(jnp.arange(4.0))
 
 

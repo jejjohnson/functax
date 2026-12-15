@@ -19,6 +19,9 @@ from _harness import assert_matches_oracle
 from functax.transform import cone_of_influence_2d, cwt_2d
 
 
+pytestmark = pytest.mark.integration
+
+
 DIAGNOSTIX = np.load(Path(__file__).parent / "data" / "diagnostix_wavelet_2d.npz")
 FIELD = DIAGNOSTIX["field"]
 SCALES = DIAGNOSTIX["scales_2d"]

@@ -9,10 +9,14 @@ import itertools
 import math
 
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax.basis.sphere import real_spherical_harmonics
 from functax.geometry import fibonacci_sphere, gauss_legendre_grid, healpix_grid
+
+
+pytestmark = pytest.mark.slow
 
 
 def test_gauss_legendre_grid_is_exact_for_harmonic_products() -> None:

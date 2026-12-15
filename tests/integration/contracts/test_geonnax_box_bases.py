@@ -22,6 +22,9 @@ from functax.basis.fourier import (
 from functax.basis.vector import curlfree_basis, divfree_basis
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_box_bases.npz")
 X1 = jnp.asarray(GEONNAX["x1"])
 XY = jnp.asarray(GEONNAX["xy"])

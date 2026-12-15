@@ -30,6 +30,9 @@ from functax.geometry import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 WGS84 = {"semi_major": 6378137.0, "flattening": 1.0 / 298.257223563}
 
 

@@ -30,6 +30,9 @@ from functax.geometry import fibonacci_sphere
 from functax.quad import gauss_legendre
 
 
+pytestmark = pytest.mark.slow
+
+
 def _brute_force_inside(lonlat_deg, lon_range, lat_range):
     lon, lat = lonlat_deg[:, 0], lonlat_deg[:, 1]
     lon_lo, lon_hi = lon_range

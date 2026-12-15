@@ -24,6 +24,9 @@ from functax.quad import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 def _harmonic_integrals(rule: SphereRule, l_max: int) -> np.ndarray:
     """∑_q w_q Y_l^m(u_q) − √(4π) δ_l0, for every (l, m) with l ≤ l_max."""
     harmonics = real_spherical_harmonics(rule.nodes, l_max)

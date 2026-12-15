@@ -23,6 +23,9 @@ from functax.geometry import (
 )
 
 
+pytestmark = pytest.mark.integration
+
+
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_lonlat_to_cartesian3d.npz")
 
 

@@ -20,6 +20,9 @@ from functax.geometry import chebyshev_nodes
 from functax.transform import ChebyshevTransform1D, ChebyshevTransform2D
 
 
+pytestmark = pytest.mark.integration
+
+
 SPECTRALDIFFX = np.load(Path(__file__).parent / "data" / "spectraldiffx_chebyshev.npz")
 KINDS = ["lobatto", "gauss"]
 DEGREES = [1, 2, 3, 8, 16, 33]

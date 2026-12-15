@@ -17,6 +17,9 @@ from hypothesis import given, settings
 from functax.interp import Polyharmonic, Wendland
 
 
+pytestmark = pytest.mark.slow
+
+
 class TestPolyharmonic:
     @pytest.mark.parametrize("order", [1, 2])
     def test_gradient_at_zero_distance_is_finite(self, order: int) -> None:

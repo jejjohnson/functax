@@ -11,12 +11,16 @@ import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_traces
 from hypothesis import given, settings
 
 from functax.basis.sphere import harmonic_degrees, real_spherical_harmonics, shell_basis
 from functax.geometry import gauss_legendre_grid
 from functax.quad import gauss_legendre
+
+
+pytestmark = pytest.mark.slow
 
 
 R0, R1 = 1.0, 1.8

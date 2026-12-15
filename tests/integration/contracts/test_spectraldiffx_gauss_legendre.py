@@ -28,6 +28,9 @@ from _harness import assert_matches_oracle
 from functax.quad import gauss_legendre, sphere_gauss_legendre
 
 
+pytestmark = pytest.mark.integration
+
+
 SPECTRALDIFFX = np.load(
     Path(__file__).parent / "data" / "spectraldiffx_gauss_legendre.npz"
 )

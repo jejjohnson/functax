@@ -14,6 +14,9 @@ from _harness import assert_matches_oracle
 from functax.geometry import AffineGrid, slice_transform, to_pixel, window
 
 
+pytestmark = pytest.mark.integration
+
+
 NORTH_UP = np.array([20.0, 0.0, 600000.0, 0.0, -20.0, 3550000.0])
 
 

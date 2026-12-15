@@ -10,10 +10,14 @@ from itertools import pairwise
 
 import hypothesis.strategies as st
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 from hypothesis import given, settings
 
 from functax.geometry import icosphere, mesh_vertex_areas
+
+
+pytestmark = pytest.mark.slow
 
 
 class TestIcosphere:

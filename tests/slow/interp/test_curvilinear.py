@@ -32,6 +32,9 @@ from functax.geometry import (
 from functax.interp import Linear, Nearest, Policies, locate_curvilinear
 
 
+pytestmark = pytest.mark.slow
+
+
 AFFINE = AffineGrid([2.0, 0.6, 100.0, 0.4, -1.5, 50.0], (6, 7))
 
 

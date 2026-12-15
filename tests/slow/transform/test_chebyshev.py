@@ -18,6 +18,9 @@ from functax.geometry import chebyshev_nodes
 from functax.transform import ChebyshevTransform1D, ChebyshevTransform2D
 
 
+pytestmark = pytest.mark.slow
+
+
 def _chebyshev(k: int, x: jax.Array) -> jax.Array:
     """Tₖ(x) = cos(k arccos x), for x in [−1, 1]."""
     return jnp.cos(k * jnp.arccos(x))

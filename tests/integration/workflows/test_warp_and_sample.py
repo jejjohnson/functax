@@ -7,6 +7,7 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import (
     assert_matches_oracle,
 )
@@ -16,6 +17,9 @@ from functax.interp import (
     Linear,
     Plan,
 )
+
+
+pytestmark = pytest.mark.integration
 
 
 def _spectral_and_srf() -> tuple[Plan, Plan]:
