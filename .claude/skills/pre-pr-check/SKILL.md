@@ -16,7 +16,7 @@ uv run poe typecheck                            # ty on src/functax and scripts 
 uv run pytest --no-cov <the targeted tests>    # see "Which tests to run while you work" in AGENTS.md
 ```
 
-The targeted tests are the fast and slow test files of each module the diff changes, the module's doctests, the direct consumers of a changed shared primitive and the contract test whose pinned behaviour changed; pass `--no-cov`, since a subset never reaches the gate. `uv run poe test-fast` (`-m fast`) is the broadest run worth doing locally. The slow and integration tiers and `uv run poe test-cov` (every tier with the 90 % gate) run in CI; run them locally only when CI cannot tell you what you need.
+The targeted tests are the fast and slow test files of each module the diff changes, the module's doctests, the direct consumers of a changed shared primitive and the contract test whose pinned behaviour changed; `uv run poe test` (the unit tier) is the broadest run worth doing locally. The slow and integration tiers and the coverage gate run in CI; run them locally only when CI cannot tell you what you need.
 
 ## When the public API changed
 

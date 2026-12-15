@@ -23,6 +23,9 @@ from functax.geometry import Axis, Points, RectilinearGrid
 from functax.interp import InverseDistance
 
 
+pytestmark = pytest.mark.integration
+
+
 DATA = Path(__file__).parent / "data"
 XRTOOLZ = np.load(DATA / "xrtoolz_idw_to_grid.npz")
 

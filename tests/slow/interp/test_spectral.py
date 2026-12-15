@@ -124,6 +124,7 @@ def test_chebyshev_plan_passes_the_dot_product_test(
     assert_adjoint(plan, plan.adjoint, n_nodes, 11, key=key)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("kind", ["lobatto", "gauss"])
 def test_chebyshev_plan_and_interpolant_trace(kind: str) -> None:
     axis = _chebyshev_axis_on_0_2(9, kind)

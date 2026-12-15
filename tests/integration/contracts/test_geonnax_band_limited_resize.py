@@ -24,6 +24,9 @@ from functax.geometry import Axis
 from functax.interp import Fourier
 
 
+pytestmark = pytest.mark.integration
+
+
 DATA = np.load(Path(__file__).parent / "data" / "geonnax_band_limited_resize.npz")
 SIZES = sorted(
     tuple(int(size) for size in key.split("_")[1:])

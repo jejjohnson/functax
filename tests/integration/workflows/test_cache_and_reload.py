@@ -25,6 +25,9 @@ from functax.interp import (
 )
 
 
+pytestmark = pytest.mark.integration
+
+
 GRID = RectilinearGrid((Axis(jnp.arange(3.0)), Axis(jnp.linspace(0.0, 1.0, 5))))
 
 

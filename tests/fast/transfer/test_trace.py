@@ -41,6 +41,7 @@ def test_the_trace_of_a_linear_field_is_exact_on_an_oblique_line() -> None:
     np.testing.assert_allclose(traced, expected, rtol=1e-13)
 
 
+@pytest.mark.slow
 def test_the_trace_adjoint_passes_the_dot_product_test() -> None:
     grid = _rectangle()
     curve = polyline(jnp.array([[-0.9, 0.1], [2.9, 1.7], [0.0, 1.9]]), 11)

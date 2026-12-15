@@ -408,6 +408,7 @@ class TestCurvilinear:
 
 
 class TestSphere:
+    @pytest.mark.slow
     def test_a_lonlat_swath_conserves_on_the_sphere(self) -> None:
         # a rotated, warped 0.5° swath over Europe onto a 2° lon/lat grid
         swath = warped_swath(20, 24, scale=0.5, shift=(-5.0, 40.0))
@@ -426,6 +427,7 @@ class TestSphere:
         source_areas = source_cell_areas(swath, sphere=True, unit="degrees")
         assert_matches_oracle(remapped @ target_areas, field @ source_areas, rtol=1e-10)
 
+    @pytest.mark.slow
     def test_global_lonlat_grids_tile_the_sphere(self) -> None:
         source = RectilinearGrid(
             (Axis(jnp.arange(5.0, 360.0, 10.0)), Axis(jnp.arange(-85.0, 90.0, 10.0)))

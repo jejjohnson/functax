@@ -30,6 +30,7 @@ def _surface_divergence(field_fn, u):
     return jnp.trace(projector @ jac)
 
 
+@pytest.mark.slow
 def test_orthonormal_on_gauss_legendre_grid():
     l_max = 8
     with jax.enable_x64(True):
@@ -40,6 +41,7 @@ def test_orthonormal_on_gauss_legendre_grid():
     np.testing.assert_allclose(gram, np.eye(fields.shape[1]), atol=1e-10)
 
 
+@pytest.mark.slow
 def test_tangent_and_finite_at_poles():
     poles = jnp.array([[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]])
     points = jnp.concatenate([fibonacci_sphere(50)[0], poles])
@@ -50,6 +52,7 @@ def test_tangent_and_finite_at_poles():
         assert float(jnp.max(jnp.abs(radial))) < 1e-5
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("column", [0, 7])
 def test_divergence_identities(column):
     l_max = 2
@@ -76,6 +79,7 @@ def test_divergence_identities(column):
             assert abs(float(div_phi)) < 1e-8
 
 
+@pytest.mark.slow
 def test_enu_output_matches_projection():
     points, _ = fibonacci_sphere(30)
     psi, _, _ = vector_spherical_harmonics(points, 3)
@@ -102,6 +106,7 @@ def _random_rotation(seed: int) -> np.ndarray:
     return q if np.linalg.det(q) > 0 else -q
 
 
+@pytest.mark.slow
 def test_degree_one_and_the_zonal_degree_two_match_their_closed_forms() -> None:
     # Y_1m(r̂) = c a_m · r̂ with c = √(3/(4π)) and a_m a signed unit axis, so
     # Ψ_1m = c (a_m − (a_m · r̂) r̂)/√2; Y_20 = √(5/(16π)) (3z² − 1), so
@@ -170,6 +175,7 @@ def test_degree_kernels_rotate_with_the_points(seed: int) -> None:
     assert_matches_oracle(rotated, expected, rtol=0.0, atol=1e-12)
 
 
+@pytest.mark.slow
 def test_vector_harmonics_trace() -> None:
     # a batch of two: each eager call re-traces the inner Jacobian (~0.7 s)
     points = jnp.asarray(_random_units(8, seed=23).reshape(2, 4, 3))

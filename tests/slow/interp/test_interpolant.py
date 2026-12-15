@@ -70,6 +70,7 @@ class TestEquivalence:
         assert_matches_oracle(field(targets), expected, rtol=1e-14, atol=1e-15)
         assert_matches_oracle(field(Points(targets)), expected, rtol=1e-14, atol=1e-15)
 
+    @pytest.mark.slow
     def test_on_a_periodic_axis_and_an_affine_grid(self) -> None:
         longitude = Axis(jnp.arange(0.0, 360.0, 15.0), period=360.0)
         samples = jnp.sin(jnp.deg2rad(longitude.values))
@@ -89,6 +90,7 @@ class TestEquivalence:
             rtol=1e-14,
         )
 
+    @pytest.mark.slow
     def test_batched_coefficients(self) -> None:
         fields = jax.random.normal(jax.random.key(3), (2, 3, 72))
         targets = _targets(5, seed=4)
@@ -109,11 +111,13 @@ class TestEquivalence:
 
 
 class TestTraces:
+    @pytest.mark.slow
     def test_vmap_over_target_sets(self) -> None:
         field = BSpline(3).fit(GRID, FIELD)
         batches = jnp.stack([_targets(7, seed=s) for s in range(3)])
         assert_traces(lambda xy: field(xy), batches)
 
+    @pytest.mark.slow
     def test_gradient_in_the_positions_and_the_data(self) -> None:
         # differentiates the moving targets, then the samples through the fit
         # (the prefilter); offsets mid-cell, clear of the knots
@@ -165,6 +169,7 @@ class TestProperties:
 
 
 class TestDerivativesAndPolicies:
+    @pytest.mark.slow
     def test_derivative_interpolant_equals_the_derivative_plan(self) -> None:
         targets = _targets(9, seed=8)
         field = BSpline(3).fit(GRID, FIELD)
@@ -175,6 +180,7 @@ class TestDerivativesAndPolicies:
             slope.plan(Points(targets))(FIELD), expected, rtol=1e-12, atol=1e-13
         )
 
+    @pytest.mark.slow
     def test_fill_runs_at_the_fit(self) -> None:
         data = FIELD.at[10].set(jnp.nan)
         policies = Policies(missing="fill", fill_value=0.0)

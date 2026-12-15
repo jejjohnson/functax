@@ -23,6 +23,9 @@ from functax.geometry import Points
 from functax.interp import InverseDistance
 
 
+pytestmark = pytest.mark.integration
+
+
 DATA = np.load(Path(__file__).parent / "data" / "sklearn_haversine_idw.npz")
 
 

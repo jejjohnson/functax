@@ -11,6 +11,7 @@ import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_traces
 from hypothesis import given, settings
 
@@ -122,6 +123,7 @@ def test_gradient_matches_finite_differences() -> None:
     )
 
 
+@pytest.mark.slow
 def test_shell_basis_traces() -> None:
     xyz = jnp.stack([_shell_points(4, seed=6 + b) for b in range(3)])
     assert_traces(lambda p: shell_basis(p, 2, 2, r_inner=R0, r_outer=R1)[0], xyz)

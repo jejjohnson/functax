@@ -13,6 +13,7 @@ import jax
 import jax.numpy as jnp
 import jax.random as jr
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 from hypothesis import given, settings
 
@@ -67,6 +68,7 @@ def test_synthesis_is_the_harmonics_at_the_grid_points():
     )
 
 
+@pytest.mark.slow
 def test_gradients_flow_to_the_field_not_the_tables():
     sht = SphericalHarmonicTransform.init(5, 9, 3)
     field = jr.normal(KEY, (1, 5, 9))

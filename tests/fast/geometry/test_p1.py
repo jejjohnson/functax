@@ -65,6 +65,7 @@ class TestP1Matrices:
         assert isinstance(rows, np.ndarray) and isinstance(cols, np.ndarray)
         assert rows.shape == cols.shape == values.shape == (9,)
 
+    @pytest.mark.slow
     def test_the_icosphere_identities(self) -> None:
         vertices, triangles = icosphere(3)
         mass, rows, cols, values = p1_matrices(vertices, triangles)

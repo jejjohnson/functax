@@ -1,0 +1,66 @@
+name: Environments
+
+# What the NumPy-only base install does without JAX. ci.yml tests the whole library.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    uses: ./.github/workflows/stack-top.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  base-install:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Install the base distribution only
+        run: |
+          uv venv .venv-base
+          uv pip install --python .venv-base .
+      - name: JAX is absent and the base modules import
+        run: |
+          .venv-base/bin/python - <<'PY'
+          import importlib.util
+
+          extra = ("jax", "equinox", "lineax", "einx", "jaxtyping")
+          present = [name for name in extra if importlib.util.find_spec(name)]
+          assert not present, f"the base install pulled in {present}"
+
+          import numpy as np
+
+          import functax
+          import functax.geometry
+          import functax.geometry.affine
+          import functax.filter
+          import functax.transform
+          import functax.basis.eigen
+
+          north_up = np.array([1.0, 0.0, 0.0, 0.0, -1.0, 0.0])
+          rowcol = functax.geometry.to_pixel(north_up, np.zeros((1, 2)))
+          assert rowcol.tolist() == [[-0.5, -0.5]], rowcol
+          smooth = functax.filter.gaussian_filter(np.full((4, 4), 2.0), 1.0)
+          assert np.allclose(smooth, 2.0), smooth
+          w = functax.transform.cwt(np.ones(16), 1.0, [2.0, 4.0])
+          assert w.shape == (2, 16), w.shape
+          phi, _ = functax.basis.eigen.eof_basis(np.eye(4), 2, weights=np.ones(4))
+          assert phi.shape == (4, 2), phi.shape
+
+          print("functax", functax.__version__, "imports and runs without JAX")
+          PY

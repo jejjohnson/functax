@@ -308,6 +308,7 @@ class TestLocal:
         assert_adjoint(plan, plan.adjoint, 30, 20, key=jax.random.key(1), rtol=1e-12)
         assert_transpose_matches(plan, plan.adjoint, jnp.zeros(30))
 
+    @pytest.mark.slow
     def test_traced_coordinates_and_gradients(self) -> None:
         sources, targets, data = _scattered(seed=32, n_source=25, n_target=6)
 

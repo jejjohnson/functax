@@ -23,10 +23,14 @@ from pathlib import Path
 
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax.geometry import Axis, RectilinearGrid
 from functax.interp import Conservative, Policies, overlap_weights_1d
+
+
+pytestmark = pytest.mark.integration
 
 
 DATA = Path(__file__).parent / "data"

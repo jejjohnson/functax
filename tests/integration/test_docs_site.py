@@ -11,6 +11,9 @@ import pytest
 from _paths import REPO_ROOT
 
 
+pytestmark = pytest.mark.integration
+
+
 def _load() -> ModuleType:
     path = REPO_ROOT / "scripts" / "build_docs.py"
     spec = importlib.util.spec_from_file_location("build_docs", path)

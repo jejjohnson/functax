@@ -22,6 +22,9 @@ from functax.interp import (
 )
 
 
+pytestmark = pytest.mark.integration
+
+
 AFFINE = AffineGrid([10.0, 0.0, 500.0, 0.0, -10.0, 900.0], (4, 5))
 
 

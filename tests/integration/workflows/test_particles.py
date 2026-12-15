@@ -7,6 +7,7 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax.geometry import Axis, RectilinearGrid
@@ -15,6 +16,9 @@ from functax.interp import (
     Linear,
     Policies,
 )
+
+
+pytestmark = pytest.mark.integration
 
 
 GRID = RectilinearGrid(

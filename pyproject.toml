@@ -123,6 +123,7 @@ exclude = ["README.md", "docs/guide/quickstart.md", "docs/guide/methane.md"]
 python-version = "3.12"
 
 [tool.pytest.ini_options]
+xfail_strict = true
 # `src/functax` is a testpath so that --doctest-modules collects the
 # ``Examples:`` blocks in every Google-style docstring. They are executable
 # documentation: if an example in the docs goes stale, CI fails.
@@ -130,25 +131,29 @@ testpaths = ["tests", "src/functax"]
 # tests/ is importable from every test file, for the shared helpers in
 # tests/_harness.py ("Testing a scheme" in docs/contributing.md).
 pythonpath = ["tests"]
-# Test tiers are directories (see "Test tiers" in AGENTS.md): tests/fast,
-# tests/slow and tests/integration. conftest.py gives every test exactly one
-# tier marker from its path (doctests are fast unless listed in SLOW_DOCTESTS),
-# so `-m fast`, `-m slow` and `-m integration` select a tier. CI runs every tier.
+# Test tiers (see "Test tiers" in AGENTS.md): a test in tests/fast or tests/slow is
+# a unit test unless it carries `slow`, and every module in tests/integration
+# carries `integration`. ci.py selects a tier with -m.
 strict_markers = true
 markers = [
-    "fast: in tests/fast, or a doctest; under ~0.3 s each, for the edit-test loop",
-    "slow: in tests/slow, or a doctest in SLOW_DOCTESTS; sweeps, oracle, gradient and trace checks",
-    "integration: in tests/integration; subprocesses, other libraries' pinned outputs, workflows, the built site",
+    "docs: reads a README, a docs page, a notebook or a skill card",
+    "slow: correct but over the 5 s unit budget; runs after the merge",
+    "integration: an end-to-end workflow, or several stack libraries together; runs after the merge",
+    "validation: compares with a reference outside the repository; runs weekly",
 ]
 # The tiers mirror one another (tests/fast/interp/test_plan.py and
 # tests/slow/interp/test_plan.py), so modules are imported by path.
-addopts = """\
-    --import-mode=importlib \
-    --doctest-modules \
-    --cov=src/functax \
-    --cov-report=term-missing \
-    --cov-report=xml:coverage.xml\
-"""
+addopts = "--import-mode=importlib --doctest-modules"
+
+# What this repository's CI does differently from the rest of the stack; the
+# options are listed in .github/scripts/ci.py.
+[tool.geostack.ci]
+pytest = ["-n", "auto", "--dist", "loadfile"]
+
+# The unit tier is split over 3 runners, to keep a pull request under ten minutes.
+[[tool.geostack.ci.lanes]]
+name = "tests"
+shards = 3
 
 [tool.coverage.run]
 source = ["src/functax"]
@@ -243,28 +248,28 @@ cmd = "uv run --group typecheck ty check ${PKGROOT} ${TYPECHECK_EXTRA}"
 # --- Testing ----------------------------------------------------------------
 
 [tool.poe.tasks.test]
-help = "Run every tier + doctests (no coverage)"
-cmd = "uv run pytest -v -o addopts='--import-mode=importlib --doctest-modules'"
+help = "Run the unit tier: unmarked tests and doctests (no coverage)"
+cmd = "uv run --script .github/scripts/ci.py run unit"
 
-[tool.poe.tasks.test-fast]
-help = "Run the fast tier: tests/fast and the fast doctests (-m fast), no coverage"
-cmd = "uv run pytest -q -m fast -o addopts='--import-mode=importlib --doctest-modules' tests/fast src/functax"
+[tool.poe.tasks.test-docs]
+help = "Run the docs tier: tests that read a README, a page or a notebook"
+cmd = "uv run --script .github/scripts/ci.py run docs"
 
-[tool.poe.tasks.test-slow]
-help = "Run the slow tier: tests/slow and the slow doctests (-m slow)"
-cmd = "uv run pytest -v -m slow -o addopts='--import-mode=importlib --doctest-modules' tests/slow src/functax"
+[tool.poe.tasks.test-extended]
+help = "Run the slow and integration tests (CI runs them after the merge)"
+cmd = "uv run --script .github/scripts/ci.py run extended"
 
-[tool.poe.tasks.test-integration]
-help = "Run the integration tier (tests/integration)"
-cmd = "uv run pytest -v -m integration -o addopts=--import-mode=importlib tests/integration"
+[tool.poe.tasks.test-all]
+help = "Run every tier, validation included"
+cmd = "uv run --script .github/scripts/ci.py run all"
 
 [tool.poe.tasks.test-cov]
-help = "Run tests with coverage and the 90 % gate (what CI runs)"
-cmd = "uv run pytest -v"
+help = "Run every test with a coverage report"
+cmd = "uv run pytest --cov --cov-report=term-missing"
 
 [tool.poe.tasks.check]
-help = "Everything CI checks: lint, format-check, typecheck, test-cov"
-sequence = ["lint", "format-check", "typecheck", "test-cov"]
+help = "Everything a pull request checks: lint, format-check, typecheck, the unit tier"
+sequence = ["lint", "format-check", "typecheck", "test"]
 
 # --- Pre-commit -------------------------------------------------------------
 

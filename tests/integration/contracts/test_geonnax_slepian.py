@@ -12,6 +12,7 @@ from pathlib import Path
 
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import assert_matches_oracle
 
 from functax.basis.slepian import (
@@ -24,6 +25,9 @@ from functax.basis.slepian import (
     spherical_polygon_mask,
 )
 from functax.geometry import gauss_legendre_grid
+
+
+pytestmark = pytest.mark.integration
 
 
 GEONNAX = np.load(Path(__file__).parent / "data" / "geonnax_slepian.npz")
