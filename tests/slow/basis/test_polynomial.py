@@ -319,6 +319,7 @@ def test_legendre_polynomials_gradient_matches_finite_differences() -> None:
     )
 
 
+@pytest.mark.slow
 def test_legendre_tables_trace() -> None:
     t = jax.random.uniform(jax.random.key(4), (3, 5), minval=-1.0, maxval=1.0)
     assert_traces(lambda x: associated_legendre(x, 6), t)

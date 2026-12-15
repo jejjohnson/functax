@@ -10,6 +10,7 @@ import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 from _harness import (
     assert_adjoint,
     assert_grad_matches_fd,
@@ -42,6 +43,7 @@ def _as_raster(values: jax.Array) -> np.ndarray:
 
 
 class TestWindow:
+    @pytest.mark.slow
     def test_adjoint_is_the_full_adjoint_of_the_chip(self) -> None:
         warp = _warp()
         chip = warp[2:6, 1:5]

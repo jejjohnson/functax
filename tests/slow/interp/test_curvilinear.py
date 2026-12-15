@@ -304,6 +304,7 @@ class TestOutside:
 
 
 class TestAdjoint:
+    @pytest.mark.slow
     @pytest.mark.parametrize("scheme", [Linear(), Nearest()], ids=["linear", "nearest"])
     @pytest.mark.parametrize("outside", ["nan"])
     def test_dot_product(self, scheme, outside: str) -> None:  # type: ignore[no-untyped-def]
@@ -350,6 +351,7 @@ class TestTraces:
 
         assert_traces(read, batched)
 
+    @pytest.mark.slow
     def test_grad_in_the_target_positions(self) -> None:
         grid = _warped()
         field = jax.random.normal(jax.random.key(32), (72,))

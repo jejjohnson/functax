@@ -121,6 +121,7 @@ class TestOracles:
             plan(jnp.asarray(source_values)), expected, rtol=1e-12, atol=1e-12
         )
 
+    @pytest.mark.slow
     def test_batched_data(self) -> None:
         knots, _ = _axis_and_data(seed=5)
         data = jax.random.normal(jax.random.key(6), (3, 4, 11))
@@ -206,6 +207,7 @@ class TestMonotone:
             )(jnp.asarray(data))
             assert float(jnp.min(jnp.diff(values, axis=-1))) >= -1e-12
 
+    @pytest.mark.slow
     def test_gradients_are_finite_at_flat_segments(self) -> None:
         knots = jnp.arange(6.0)
         flat = jnp.array([0.0, 1.0, 1.0, 1.0, 2.0, 2.0])
@@ -528,6 +530,7 @@ SPLIT_IDS = ["pchip", "steffen", "akima", "not-a-knot", "natural", "clamped"]
 class TestRepeatedKnots:
     """A repeat splits the axis, and each piece is read as an axis of its own (#117)."""
 
+    @pytest.mark.slow
     @pytest.mark.parametrize("scheme", SPLIT_SCHEMES, ids=SPLIT_IDS)
     @pytest.mark.parametrize("descending", [False, True])
     def test_each_piece_equals_the_scheme_on_it_alone(
@@ -600,6 +603,7 @@ class TestRepeatedKnots:
         assert bool(jnp.all(jnp.isfinite(knots_gradient)))
         assert bool(jnp.all(jnp.isfinite(data_gradient)))
 
+    @pytest.mark.slow
     def test_cubic_spline_is_still_linear(self) -> None:
         knots, _ = _pieces((5, 2, 4), seed=103)
         axis = Axis(jnp.asarray(np.concatenate(knots)), repeats="allow")
@@ -696,6 +700,7 @@ class TestDerivatives:
         )
         assert field.derivative(order=4)(targets).tolist() == [0.0, 0.0, 0.0]
 
+    @pytest.mark.slow
     def test_a_held_repeated_end_has_zero_slope(self) -> None:
         axis = Axis(jnp.array([0.0, 1.0, 2.0, 3.0, 3.0]), repeats="allow")
         field = Pchip().fit(
@@ -747,6 +752,7 @@ class TestDerivatives:
             field.derivative()(targets[:, None]), autodiff, rtol=1e-12, atol=1e-12
         )
 
+    @pytest.mark.slow
     def test_jit_and_vmap_agree(self) -> None:
         knots, _ = _axis_and_data(seed=114)
         axis = Axis(jnp.asarray(knots))

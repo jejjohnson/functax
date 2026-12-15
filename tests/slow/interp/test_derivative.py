@@ -169,6 +169,7 @@ class TestOracle:
 
 
 class TestFiniteDifferences:
+    @pytest.mark.slow
     @pytest.mark.parametrize(
         "scheme",
         [Cubic(), BSpline(3)],
@@ -197,6 +198,7 @@ class TestFiniteDifferences:
                 plan.derivative(axis=axis)(field), central, rtol=1e-6, atol=1e-6
             )
 
+    @pytest.mark.slow
     def test_grad_through_traced_targets_equals_the_derivative_plan(self) -> None:
         grid = RectilinearGrid((Axis(jnp.arange(6.0)), Axis(jnp.arange(7.0))))
         field = jax.random.normal(jax.random.key(6), (42,))

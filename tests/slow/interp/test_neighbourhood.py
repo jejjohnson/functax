@@ -135,6 +135,7 @@ def test_the_chord_metric_searches_across_the_dateline() -> None:
     assert_matches_oracle(radians(jnp.asarray(values)), expected, rtol=1e-12)
 
 
+@pytest.mark.slow
 def test_onto_a_grid_keeps_its_shape() -> None:
     grid = RectilinearGrid(
         (Axis(jnp.linspace(0.0, 10.0, 4)), Axis(jnp.linspace(0.0, 10.0, 5)))

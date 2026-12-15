@@ -84,6 +84,7 @@ def _brownian_gp_posterior(
 
 
 class TestOracle:
+    @pytest.mark.slow
     @pytest.mark.parametrize(
         "descending", [False, True], ids=["ascending", "descending"]
     )
@@ -154,6 +155,7 @@ class TestBridge:
         assert_matches_oracle(plan.variance()[:3], expected, rtol=1e-12, atol=1e-12)
         assert plan.valid.tolist() == [True, True, True, False]
 
+    @pytest.mark.slow
     def test_float32_stays_float32(self) -> None:
         axis = Axis(jnp.arange(4.0, dtype=jnp.float32))
         targets = Points(jnp.array([[0.5], [2.25]], dtype=jnp.float32))
@@ -254,6 +256,7 @@ class TestPlan:
         again = plan.sample(self.data, key=jax.random.key(4))
         assert single.tolist() == again.tolist()
 
+    @pytest.mark.slow
     def test_monte_carlo_matches_the_variance(self) -> None:
         knots = _knots(6, seed=5)
         rng = np.random.default_rng(6)
@@ -314,6 +317,7 @@ class TestTraces:
 
         assert_traces(variance, jnp.asarray(targets))
 
+    @pytest.mark.slow
     def test_sample_under_jit_equals_eager(self) -> None:
         axis = Axis(jnp.asarray(self.knots))
         targets = _points(_targets(self.knots, 8, seed=10))

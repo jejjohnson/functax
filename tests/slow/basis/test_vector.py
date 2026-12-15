@@ -85,7 +85,6 @@ class TestDivFreeBasis:
                 np.testing.assert_allclose(div, 0.0, atol=1e-5)
 
     def test_eigenvalues_match_fourier(self):
-
         _, lam = divfree_basis(jnp.zeros((2, 2)), num_basis_per_dim=3, L=2.0)
         expected = fourier_eigenvalues(3, 2.0, 2, dtype=lam.dtype)
         np.testing.assert_allclose(lam, expected, atol=1e-6)

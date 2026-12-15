@@ -94,6 +94,7 @@ class TestSample:
 
 
 class TestTransforms:
+    @pytest.mark.slow
     def test_mean_traces_under_jit_and_vmap(self) -> None:
         sources, targets, data = _scattered(seed=12)
         plan = Kriging(_gaussian, nugget=0.01).plan(Points(sources), Points(targets))

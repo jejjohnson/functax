@@ -151,6 +151,7 @@ def test_cap_modes_concentrate_in_the_cap():
     )
 
 
+@pytest.mark.slow
 def test_rotation_uses_the_frame_of_rotation_to_pole():
     from functax.geometry import lonlat_to_unit, rotation_to_pole
 
