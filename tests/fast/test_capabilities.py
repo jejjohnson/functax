@@ -10,6 +10,9 @@ import pytest
 from _paths import REPO_ROOT
 
 
+pytestmark = pytest.mark.docs
+
+
 ROOT = REPO_ROOT
 
 
@@ -33,7 +36,6 @@ capabilities = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(capabilities)
 
 
-@pytest.mark.docs
 def test_capability_index_is_current() -> None:
     current = capabilities.INDEX.read_text(encoding="utf-8")
     assert not capabilities.stale(current, capabilities.render()), (
