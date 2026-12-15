@@ -8,13 +8,9 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 import numpy as np
-import pytest
 from _harness import assert_grad_matches_fd, assert_traces
 
 from functax.geometry import from_pixel, slice_transform, to_pixel
-
-
-pytestmark = pytest.mark.slow
 
 
 NORTH_UP = np.array([20.0, 0.0, 600000.0, 0.0, -20.0, 3550000.0])

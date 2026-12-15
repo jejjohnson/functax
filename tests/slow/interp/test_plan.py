@@ -30,9 +30,6 @@ from functax.geometry import AffineGrid, Axis, Points, RectilinearGrid
 from functax.interp import BSpline, Cubic, Linear, Nearest, Policies, Tensor
 
 
-pytestmark = pytest.mark.slow
-
-
 def _rectilinear(
     shape: tuple[int, ...], seed: int
 ) -> tuple[RectilinearGrid, list[np.ndarray]]:

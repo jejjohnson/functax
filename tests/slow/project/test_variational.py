@@ -10,7 +10,6 @@ import jax
 import jax.numpy as jnp
 import lineax as lx
 import numpy as np
-import pytest
 from _harness import (
     assert_adjoint,
     assert_grad_matches_fd,
@@ -22,9 +21,6 @@ from hypothesis import given, settings
 from functax.geometry import Axis, Points
 from functax.interp import Linear, Plan
 from functax.project import Variational
-
-
-pytestmark = pytest.mark.slow
 
 
 TIGHT = lx.CG(rtol=1e-13, atol=1e-13)

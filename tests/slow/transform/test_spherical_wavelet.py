@@ -22,9 +22,6 @@ from hypothesis import given, settings
 from functax.transform import SphericalHarmonicTransform, SphericalWaveletTransform
 
 
-pytestmark = pytest.mark.slow
-
-
 KEY = jr.PRNGKey(0)
 
 

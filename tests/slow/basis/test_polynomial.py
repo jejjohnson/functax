@@ -27,9 +27,6 @@ from functax.basis.polynomial import (
 from functax.quad import gauss_legendre
 
 
-pytestmark = pytest.mark.slow
-
-
 T = np.linspace(-1.0, 1.0, 41)
 
 

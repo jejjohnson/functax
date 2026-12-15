@@ -23,9 +23,6 @@ from functax._src.project._fill import mirror_laplacian, periodic_laplacian
 from functax.project import fill_gaps
 
 
-pytestmark = pytest.mark.slow
-
-
 TIGHT = lx.CG(rtol=1e-14, atol=1e-14)
 
 

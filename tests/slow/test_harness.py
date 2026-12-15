@@ -14,9 +14,6 @@ from _harness import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 N_SOURCE = 7
 
 

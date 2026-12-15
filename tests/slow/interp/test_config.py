@@ -10,14 +10,9 @@ import json
 import math
 from typing import Any
 
-import pytest
-
 from functax.interp import (
     Policies,
 )
-
-
-pytestmark = pytest.mark.slow
 
 
 def _through_json(config: dict[str, Any]) -> dict[str, Any]:

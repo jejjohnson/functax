@@ -7,13 +7,9 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 import numpy as np
-import pytest
 from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_traces
 
 from functax.transform import Mother, cwt, icwt, wavelet_scales
-
-
-pytestmark = pytest.mark.slow
 
 
 SCALES = wavelet_scales(1.0, 32, dj=0.5)

@@ -20,9 +20,6 @@ from functax.geometry import AffineGrid, Axis, RectilinearGrid
 from functax.quad import cell_area
 
 
-pytestmark = pytest.mark.slow
-
-
 EARTH_LIKE_RADIUS = 6.371e6
 
 

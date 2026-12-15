@@ -21,9 +21,6 @@ from functax._src.transform._nufft import _corner_slices
 from functax.transform import nonuniform_irfft, nonuniform_rfft
 
 
-pytestmark = pytest.mark.slow
-
-
 KEY = jr.PRNGKey(0)
 
 

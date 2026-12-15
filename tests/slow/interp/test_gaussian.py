@@ -28,9 +28,6 @@ from functax.interp import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 RATE = 2.5
 
 

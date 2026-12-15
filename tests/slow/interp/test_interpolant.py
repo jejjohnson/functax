@@ -27,9 +27,6 @@ from functax.interp import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 GRID = RectilinearGrid(
     (Axis(jnp.linspace(0.0, 5.0, 8)), Axis(jnp.linspace(-1.0, 2.0, 9)))
 )

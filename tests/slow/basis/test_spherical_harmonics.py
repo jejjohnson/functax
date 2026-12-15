@@ -22,9 +22,6 @@ from functax.basis.sphere import harmonic_degrees, real_spherical_harmonics
 from functax.quad import gauss_legendre
 
 
-pytestmark = pytest.mark.slow
-
-
 def _unit_points(n: int, seed: int = 0) -> np.ndarray:
     """``n`` random unit vectors plus both poles and an equator point."""
     rng = np.random.default_rng(seed)

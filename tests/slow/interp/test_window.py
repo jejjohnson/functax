@@ -10,7 +10,6 @@ import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
 import numpy as np
-import pytest
 from _harness import (
     assert_adjoint,
     assert_grad_matches_fd,
@@ -25,9 +24,6 @@ from functax.interp import (
     Plan,
     Policies,
 )
-
-
-pytestmark = pytest.mark.slow
 
 
 SOURCE = AffineGrid([1.0, 0.0, 0.0, 0.0, -1.0, 10.0], (10, 12))

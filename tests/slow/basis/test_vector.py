@@ -22,9 +22,6 @@ from functax.basis.vector import curlfree_basis, divfree_basis
 from functax.quad import gauss_legendre
 
 
-pytestmark = pytest.mark.slow
-
-
 BOUNDARIES = ["dirichlet", "neumann", "periodic"]
 
 

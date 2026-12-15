@@ -35,9 +35,6 @@ from functax.geometry import (
 from functax.interp import Conservative, Policies, overlap_weights_1d
 
 
-pytestmark = pytest.mark.slow
-
-
 def random_edges(rng: np.random.Generator, n: int, lo: float, hi: float) -> np.ndarray:
     inner = np.sort(rng.uniform(lo, hi, n - 1))
     return np.concatenate([[lo], inner, [hi]])

@@ -35,9 +35,6 @@ from functax.interp import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 PERIOD = 2.0 * np.pi
 
 

@@ -23,9 +23,6 @@ from functax.basis.sphere import (
 from functax.geometry import enu_basis, fibonacci_sphere, gauss_legendre_grid
 
 
-pytestmark = pytest.mark.slow
-
-
 def _surface_divergence(field_fn, u):
     """∇_S · F at u, for F a tangent field given on R³ by `field_fn`."""
     jac = jax.jacfwd(field_fn)(u)  # (3, 3): ∂F_i/∂x_j

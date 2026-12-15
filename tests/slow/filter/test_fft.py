@@ -13,9 +13,6 @@ from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_trace
 from functax.filter import BOUNDARIES, fft_filter
 
 
-pytestmark = pytest.mark.slow
-
-
 def _field(shape: tuple[int, ...], seed: int = 0) -> np.ndarray:
     return np.random.default_rng(seed).normal(size=shape)
 

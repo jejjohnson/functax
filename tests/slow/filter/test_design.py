@@ -7,13 +7,9 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 import numpy as np
-import pytest
 from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_traces
 
 from functax.filter import butterworth_sos, fir_filtfilt, fir_taps, sos_filtfilt
-
-
-pytestmark = pytest.mark.slow
 
 
 def _field(shape: tuple[int, ...], seed: int = 0) -> np.ndarray:

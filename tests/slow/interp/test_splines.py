@@ -39,9 +39,6 @@ from functax.interp import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 def _index_grid(shape: tuple[int, ...], *, period: bool = False) -> RectilinearGrid:
     """Nodes at the integers, so coordinates are index positions."""
     axes = tuple(

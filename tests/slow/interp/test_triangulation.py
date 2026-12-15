@@ -33,9 +33,6 @@ from functax.geometry import (
 from functax.interp import Delaunay
 
 
-pytestmark = pytest.mark.slow
-
-
 SQUARE = Points(jnp.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]))
 
 

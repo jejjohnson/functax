@@ -28,9 +28,6 @@ from functax.geometry import AffineGrid, Axis, Points, RectilinearGrid
 from functax.interp import InverseDistance, Policies
 
 
-pytestmark = pytest.mark.slow
-
-
 RNG = np.random.default_rng(35)
 
 

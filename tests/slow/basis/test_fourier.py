@@ -24,9 +24,6 @@ from functax.basis.fourier import (
 from functax.quad import gauss_legendre
 
 
-pytestmark = pytest.mark.slow
-
-
 BOUNDARIES = ["dirichlet", "neumann", "periodic"]
 
 

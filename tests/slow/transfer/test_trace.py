@@ -14,9 +14,6 @@ from functax.quad import polyline
 from functax.transfer import trace_plan
 
 
-pytestmark = pytest.mark.slow
-
-
 # Q = 1,000 kg h⁻¹ in kg s⁻¹, U = 3 m s⁻¹, σ_y(x) = 0.22 x^0.9 m, 20 m pixels
 _EMISSION = 1000.0 / 3600.0
 _WIND = 3.0

@@ -21,9 +21,6 @@ from functax.transfer import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 def _dense(fn, n: int) -> np.ndarray:
     """The (M, n) matrix of a linear map on ℝⁿ, column by column."""
     return np.asarray(jax.vmap(fn, out_axes=1)(jnp.eye(n)))

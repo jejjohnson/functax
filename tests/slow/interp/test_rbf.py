@@ -33,9 +33,6 @@ from functax.interp import (
 )
 
 
-pytestmark = pytest.mark.slow
-
-
 def _scattered(seed: int, n_source: int = 30, n_target: int = 20):
     """Random sources in the unit square, a smooth field on them, random targets."""
     rng = np.random.default_rng(seed)

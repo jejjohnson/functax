@@ -23,9 +23,6 @@ from functax.basis.eigen import (
 from functax.geometry import icosphere, mesh_vertex_areas
 
 
-pytestmark = pytest.mark.slow
-
-
 @pytest.fixture(scope="module")
 def sphere3() -> tuple[np.ndarray, ...]:
     vertices, triangles = icosphere(3)

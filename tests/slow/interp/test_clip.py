@@ -9,7 +9,6 @@ from __future__ import annotations
 import hypothesis.strategies as st
 import jax.numpy as jnp
 import numpy as np
-import pytest
 from _harness import assert_matches_oracle
 from hypothesis import given, settings
 
@@ -19,9 +18,6 @@ from functax._src.interp._clip import (
     planar_polygon_area,
 )
 from functax.geometry import lonlat_to_unit, spherical_polygon_area
-
-
-pytestmark = pytest.mark.slow
 
 
 UNIT_SQUARE = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
