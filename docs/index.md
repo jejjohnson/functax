@@ -15,7 +15,7 @@ The expansion and the five operations on it, one module each. The schematic is k
 functax sits at Core tier 0 of the GeoStack: it imports only JAX, Equinox, lineax, einx and jaxtyping, and every library above it may import it. The design is in the GeoStack [functax design page](https://github.com/jejjohnson/geostack/blob/main/docs/design/libraries/functax.md), and the backlog is tracked in waves under [geostack#129](https://github.com/jejjohnson/geostack/issues/129).
 
 :::{note} Status
-functax is in Wave 0: the package, its CI and the CRS-free geometry module. The interpolation plans arrive in Wave 2.
+functax is pre-alpha: all five operations are in place, and names can still change between releases. The rest of the stack is switching to it in Wave 5 ([#13](https://github.com/jejjohnson/functax/issues/13)).
 :::
 
 ## Installation
@@ -48,4 +48,5 @@ uv run poe install
 ## Next steps
 
 - [Quickstart](guide/quickstart.md): what each install gives you
+- [Tutorials](notebooks/tutorials.md): the contents of *Between the samples*, 36 notebooks from a field stored two ways to an emission rate
 - [API reference](https://jejjohnson.github.io/functax/reference/): every module and the capability index
