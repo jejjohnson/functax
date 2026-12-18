@@ -242,7 +242,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 - A plan: $\vect{y} = \mat{H} \mathcal{S}(\vect{x})$, and $\mathcal{S}^\top \mat{H}^\top \vect{r}$ back when the fit $\mathcal{S}$ is linear
 - The dot-product test: $\langle \mat{H} \vect{x}, \vect{r} \rangle = \langle \vect{x}, \mat{H}^\top \vect{r} \rangle$ for random $\vect{x}$ and $\vect{r}$
-- One scheme per axis: $\mat{H} = \mat{H}_1 \otimes \mat{H}_2 \otimes \ldots$, with $S = \prod_d S_d$ taps per target
+- One scheme per axis: row $k$ multiplies the weights of each axis, $H_{k, (j_1, j_2, \ldots)} = \prod_d (\mat{H}_d)_{k j_d}$, with $S = \prod_d S_d$ taps per target; only when the targets form a full grid of their own is this the Kronecker product $\mat{H}_1 \otimes \mat{H}_2 \otimes \ldots$
 - A gap: with mask $\vect{m}$, row $k$ reads $\sum_j H_{kj} m_j x_j / \sum_j H_{kj} m_j$
 - Two plans in a row: $(\mat{H}_2 \mat{H}_1)^\top = \mat{H}_1^\top \mat{H}_2^\top$
 
@@ -455,7 +455,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Key equations**
 
-- Synthesis and analysis: $\vect{x} = \gmat{\Phi} \vect{z}$ and $\vect{z} = \gmat{\Phi}^\top \mat{W} \vect{x}$, the adjoint of synthesis in the grid's weighted inner product
+- Synthesis and analysis: $\vect{x} = \gmat{\Phi} \vect{z}$ and $\vect{z} = (\gmat{\Phi}^\top \mat{W} \gmat{\Phi})^{-1} \gmat{\Phi}^\top \mat{W} \vect{x}$; the first factor is the identity when the basis is orthonormal under $\mat{W}$, as spherical harmonics are on their grid, and a diagonal of norms for Chebyshev polynomials with the Chebyshev quadrature weights on their nodes
 - A Chebyshev series: $x(t) = \sum_{k=0}^{K} z_k T_k(t)$ with $T_k(\cos \theta) = \cos k \theta$
 - The power at degree $\ell$: $C_\ell = \frac{1}{2 \ell + 1} \sum_{m=-\ell}^{\ell} z_{\ell m}^2$
 - An operator as a multiplier: $f(-\nabla^2) x = \sum_d f(\lambda_d) z_d \phi_d$, such as the smoother $f(\lambda) = (1 + \ell_s^2 \lambda)^{-1}$ with length $\ell_s$
