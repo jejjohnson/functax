@@ -41,6 +41,9 @@ project:
         - file: guide/gridding.md
         - file: guide/regridding.md
         - file: guide/quadrature.md
+    - title: Tutorials
+      children:
+        - file: notebooks/tutorials.md
     - title: Project
       children:
         - file: contributing.md
