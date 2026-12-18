@@ -17,7 +17,7 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Two ways through.** The 18 notebooks with a ★ are the core path, which goes from one field stored two ways to an emission rate from a satellite scene. It can be read alone and in order, and it needs no code that we don't have. If you only want regridding, Parts I, II and VI stand on their own.
 
-**Who does what.** functax holds the geometry, the plans that read a field and send residuals back, the bases, the fits, the transforms, the filters and the weights. integrix adds the weights up, gridax and spectraldiffx take derivatives on grids, kernellib owns the kernels that kriging borrows, and the data carriers (rasters, xarray) belong to geotoolz and xr_toolz. Each chapter has an *Under the hood* paragraph that says who does what in that chapter, and where another library already uses the same piece.
+**Who does what.** functax holds the geometry, the plans that read a field and send residuals back, the bases, the fits, the transforms, the filters and the weights. integrix adds the weights up, gridax and spectraldiffx take derivatives on grids, kernellib owns the kernels that kriging borrows, and the data carriers (rasters, xarray) belong to geotoolz. Each chapter has an *Under the hood* paragraph that says who does what in that chapter, and where another library already uses the same piece.
 
 **What the letters mean.** [One table](#fx-symbols) holds the symbols that every chapter shares, with their shapes, and each chapter adds its own before its equations.
 
@@ -284,7 +284,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 - Simple kriging: $\hat{x}(\vect{s}_*) = \vect{k}_*^\top (\mat{K} + \sigma_\varepsilon^2 \mat{I})^{-1} \vect{y}$
 - Its variance: $\sigma_*^2 = k(\vect{s}_*, \vect{s}_*) - \vect{k}_*^\top (\mat{K} + \sigma_\varepsilon^2 \mat{I})^{-1} \vect{k}_*$
 
-**Under the hood.** `Delaunay`, `InverseDistance` and `Binning` build their neighbours on the host with SciPy (the `scipy` extra) and apply under `jit`. `RBF` and `Kriging` solve their system with lineax, and a kriging plan is a `GaussianPlan` with `variance()` and `sample()`. kernellib passes its kernels to these plans ([kernellib geo](https://github.com/jejjohnson/kernellib/blob/main/docs/api/geo.md)), tracerax deposits particles with `Binning`, and xr_toolz fills gaps with `InverseDistance` and `RBF` ([xr_toolz interpolate](https://github.com/jejjohnson/xr_toolz/blob/main/docs/api/interpolate.md)).
+**Under the hood.** `Delaunay`, `InverseDistance` and `Binning` build their neighbours on the host with SciPy (the `scipy` extra) and apply under `jit`. `RBF` and `Kriging` solve their system with lineax, and a kriging plan is a `GaussianPlan` with `variance()` and `sample()`. kernellib passes its kernels to these plans ([kernellib geo](https://github.com/jejjohnson/kernellib/blob/main/docs/api/geo.md)), tracerax deposits particles with `Binning`, and geotoolz's xarray operators fill gaps with `InverseDistance` and `RBF` ([geotoolz interpolate](https://github.com/jejjohnson/geotoolz/blob/main/docs/xarray/api/interpolate.md)).
 
 **Read more.** functax: [gridding](../guide/gridding.md).
 
@@ -316,7 +316,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 - A slope read-out: $\partial_c \hat{x}(\vect{s}_*) = \mat{H}'_c \mathcal{S}(\vect{x})$, with $[\mat{H}'_c]_{kj} = \partial_c \phi_j(\vect{s}_{*k})$ on the same taps
 - Its adjoint: $\mathcal{S}^\top \mat{H}_c'^\top \vect{r}$
-- The current from the slope: $u = -(g / f) \partial_y \eta$ and $v = (g / f) \partial_x \eta$
+- The current from the slope: $u = -(g / f) \partial \eta / \partial s_2$ and $v = (g / f) \partial \eta / \partial s_1$, with $s_1$ east and $s_2$ north
 - On a function: $\nabla x$, $\nabla \cdot \vect{u}$, $\partial_1 u_2 - \partial_2 u_1$ and $\nabla^2 x$, by automatic differentiation
 - On the sphere: $\nabla_S x = (\mat{I} - \vect{s} \vect{s}^\top) \nabla x$
 
@@ -369,7 +369,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 - Least squares: $\hat{\vect{z}} = \mathrm{argmin}_{\vect{z}} \Vert \gmat{\Phi} \vect{z} - \vect{y} \Vert^2$, or with a ridge $(\gmat{\Phi}^\top \gmat{\Phi} + \alpha \mat{I}) \hat{\vect{z}} = \gmat{\Phi}^\top \vect{y}$
 - Galerkin projection: $\hat{\vect{z}} = (\gmat{\Phi}^\top \mat{W} \gmat{\Phi})^{-1} \gmat{\Phi}^\top \mat{W} \vect{y}$ with quadrature weights $\mat{W}$
 - Laplacian eigenfunctions on $[-L, L]$: $\phi_k(s) \propto \sin(k \pi (s + L) / 2L)$, zero at both ends (Dirichlet), or $\phi_k(s) \propto \cos(k \pi (s + L) / 2L)$, flat at both ends (Neumann)
-- A current with no divergence: $\vect{u} = (-\partial_y \psi, \partial_x \psi)$, so $\nabla \cdot \vect{u} = 0$ for every coefficient
+- A current with no divergence: $\vect{u} = (-\partial \psi / \partial s_2, \partial \psi / \partial s_1)$, so $\nabla \cdot \vect{u} = 0$ for every coefficient
 - Random Fourier features: $\phi_d(\vect{s}) = \sqrt{2 / D_z} \cos(\gvect{\omega}_d^\top \vect{s} + b_d)$, with $\gvect{\omega}_d$ drawn from the kernel's spectral density
 
 **Under the hood.** `functax.basis` returns the design matrix $\gmat{\Phi}$ and, where there is one, its eigenvalues; `functax.project` fits it. sesmax builds its forcing from these bases, Fourier, Gabor, radial and divergence-free in space and seasonal in time ([sesmax parameter design](https://github.com/jejjohnson/sesmax/blob/main/docs/design/sesmax_param.md)), diagnostix computes EOFs with `eof_basis` ([diagnostix EOFs](https://github.com/jejjohnson/diagnostix/blob/main/docs/api/eofs.md)), and geonnax builds Slepian bases for methane on the sphere ([geonnax methane](https://github.com/jejjohnson/geonnax/blob/main/docs/guides/methane.md)).
@@ -409,7 +409,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 - The derivative in the weight: $\partial \hat{\vect{x}} / \partial \beta = -\mat{A}^{-1} \mat{L}^\top \mat{L} \hat{\vect{x}}$, one more solve
 - Filling a hole: $\nabla^2 x = 0$ (harmonic) or $\nabla^4 x = 0$ (biharmonic) on the missing pixels, with the observed pixels held fixed
 
-**Under the hood.** `Variational` takes the plan and the roughness as lineax operators and solves by CG, and JAX differentiates the solve implicitly. `fill_gaps` solves on the hole only, with mirror edges or with an axis that wraps (`periodic=`). geotoolz and xr_toolz fill raster and cube gaps with it ([xr_toolz interpolate](https://github.com/jejjohnson/xr_toolz/blob/main/docs/api/interpolate.md)), although xr_toolz still keeps its own solver for global grids.
+**Under the hood.** `Variational` takes the plan and the roughness as lineax operators and solves by CG, and JAX differentiates the solve implicitly. `fill_gaps` solves on the hole only, with mirror edges or with an axis that wraps (`periodic=`). geotoolz fills raster and cube gaps with it ([geotoolz interpolate](https://github.com/jejjohnson/geotoolz/blob/main/docs/xarray/api/interpolate.md)), although its xarray operators still keep their own solver for global grids ([geotoolz#938](https://github.com/jejjohnson/geotoolz/issues/938)).
 
 **Read more.** functax: [methane, stage 2](../guide/methane.md), the [project API](https://jejjohnson.github.io/functax/reference/project/).
 
@@ -745,7 +745,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Key equations**
 
-- The current: $u = -(g / f) \partial_y \eta$ and $v = (g / f) \partial_x \eta$
+- The current: $u = -(g / f) \partial \eta / \partial s_2$ and $v = (g / f) \partial \eta / \partial s_1$, with $s_1$ east and $s_2$ north
 - The map: the fit of [chapter 6](#fx-ch6) with $\mat{H}$ the read-out at the tracks
 
 **Under the hood.** The read-out and the fit are those of chapters 2 and 6, the slope that of chapter 4, and the smoothing that of chapter 8. sesmax's altimetry experiment builds the same read-out, with land handled by `missing="renormalise"` ([sesmax experiment design](https://github.com/jejjohnson/sesmax/blob/main/docs/design/sesmax_experiment.md)).
@@ -780,7 +780,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 - The catchment's total: $\sum_n \vert C_n \vert m_n \hat{x}_n$, with $m_n$ the share of cell $n$ inside the outline
 - Its area error: $(\hat{A} - A) / A$, with $\hat{A} = \sum_n \vert C_n \vert m_n$
 
-**Under the hood.** Kriging from chapter 3, the conservative remap from chapter 9, cell areas from chapter 10 and the outline's mask and area from chapter 11. A mask by cell centres is a 0 or a 1; the share of a cell inside a polygon needs a polygon cover, which functax keeps private today ([the build list](#fx-build-list)).
+**Under the hood.** Kriging from chapter 3, the conservative remap from chapter 9, cell areas from chapter 10 and the outline's mask and area from chapter 11. A mask by cell centres is a 0 or a 1; the share of a cell inside a polygon needs a polygon cover, which functax keeps private today ([functax#231](https://github.com/jejjohnson/functax/issues/231)).
 
 **Read more.** functax: [gridding](../guide/gridding.md), [regridding](../guide/regridding.md).
 
@@ -798,7 +798,7 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 - **Kernels, spectral densities and variograms** belong to kernellib; functax takes a kernel as a callable.
 - **Priors on the coefficients and Bayesian regression on features** are the start of the Bayesian neural network series, which picks up the bases of Part III.
 - **Learned bases and neural operators** belong to geonnax.
-- **The CRS, reprojection and the data carriers** (rasters, xarray) belong to geotoolz and xr_toolz; functax's geometry has no CRS.
+- **The CRS, reprojection and the data carriers** (rasters, xarray) belong to geotoolz; functax's geometry has no CRS.
 - **Optimal interpolation and 3DVar with a prior covariance** belong to vardax; Part III's fit puts a roughness where they put a covariance.
 
 (fx-build-list)=
@@ -811,8 +811,8 @@ Two notebooks need code that functax doesn't have yet.
 
 The notebooks also meet these, and say so where they do:
 
-- **Known bugs.** Cubic and B-spline plans from an `AffineGrid` raise `IndexError` ([functax#178](https://github.com/jejjohnson/functax/issues/178)), so 1.2 and 2.2 build rasters as a `RectilinearGrid`. Spherical conservative remapping builds its cells in single precision unless 64-bit is on ([functax#177](https://github.com/jejjohnson/functax/issues/177)), so every notebook turns it on first. `cell_area` accepts a grid with its axes swapped (chapter 10), and `InverseDistance` fails on an empty set of targets; both are filed with this page.
-- **Not in functax.** A hat basis in time ([functax#179](https://github.com/jejjohnson/functax/issues/179)), a public polygon cover for the share of a cell inside a region (chapter 14), a per-cell variance from binning, second-order conservative remapping, conservative remapping between unstructured cells, a fast spherical-harmonic transform on grids other than Gauss–Legendre, and a vector spherical-harmonic transform.
+- **Known bugs.** Cubic and B-spline plans from an `AffineGrid` raise `IndexError` ([functax#178](https://github.com/jejjohnson/functax/issues/178)), so 1.2 and 2.2 build rasters as a `RectilinearGrid`. Spherical conservative remapping builds its cells in single precision unless 64-bit is on ([functax#177](https://github.com/jejjohnson/functax/issues/177)), so every notebook turns it on first. `cell_area` accepts a grid with its axes swapped (chapter 10, [functax#229](https://github.com/jejjohnson/functax/issues/229)), and `InverseDistance` fails on an empty set of targets ([functax#230](https://github.com/jejjohnson/functax/issues/230)).
+- **Not in functax.** A hat basis in time ([functax#179](https://github.com/jejjohnson/functax/issues/179)), a public polygon cover for the share of a cell inside a region (chapter 14, [functax#231](https://github.com/jejjohnson/functax/issues/231)), a per-cell variance from binning ([functax#232](https://github.com/jejjohnson/functax/issues/232)), second-order conservative remapping, conservative remapping between unstructured cells, a fast spherical-harmonic transform on grids other than Gauss–Legendre, and a vector spherical-harmonic transform.
 
 (fx-written)=
 ## Where the written pages go
