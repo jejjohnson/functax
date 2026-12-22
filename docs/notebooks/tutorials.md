@@ -25,72 +25,104 @@ A chapter is one subject and a notebook is one sitting with one idea. Each chapt
 
 **Status.** *New* means the notebook has not been written. *Rework* means that a guide in these docs already does part of it, and moves into the series. A ⚒ marks a notebook that needs code we don't have yet, and [the list at the end](#fx-build-list) says what is missing. Every number under *Where it breaks* was measured with functax 0.0.18, on a small version of the system it names.
 
+(fx-levels-roles)=
+## Levels and roles
+
+The whole series is one sentence: **hold a field as samples or as coefficients, and read it, fit it, transform it, smooth it, move it or add it up with a matrix you never write down.** Every chapter opens one word of that sentence, and every notebook opens one word of its chapter. So each entry in the contents carries a level and a role, and a notebook also says what you call in it.
+
+**The level is how deep you have opened the method.** Level 1 runs all of it on one problem, which is what the applications of Part IX do. Level 2 opens one piece, and level 3 opens one piece of that.
+
+**The role is the job a piece does for the entry above it**, named as a part of speech after GeoStack's [role ladder](https://github.com/jejjohnson/geostack/blob/main/plugins/geostack/skills/role-ladder/SKILL.md).
+
+| Role | It answers | Chapters | Example |
+| --- | --- | --- | --- |
+| noun | what is it about? | [1](#fx-ch1), [5](#fx-ch5), [10](#fx-ch10), [11](#fx-ch11) | a grid of sea surface temperature, a basis, a set of weights |
+| verb | what is done? | [2](#fx-ch2) to [4](#fx-ch4), [6](#fx-ch6) to [9](#fx-ch9) | read, fit, transform, smooth, move |
+| sentence | what does the whole thing do? | [12](#fx-ch12) to [14](#fx-ch14) | from altimeter tracks to a map of the currents |
+
+Almost every chapter is a verb, because functax is a library of operations on one noun, a field on a grid. The adjectives sit inside the chapters, at the places where nature sets a rule: an ocean current that is divergence-free ([5.3](#fx-ch5)), or a methane inventory whose total must be kept ([9.1](#fx-ch9)).
+
+**What you call is the main object you import, and its rung on the same ladder.** The two can differ because a role looks up at the chapter above it, whereas a rung stays with the object wherever it is used. [2.1](#fx-ch2) is a noun (a plan), but what you call is `Linear`, a scheme that says how to read and builds the plan for you.
+
+| Rung | What it is | Same word as |
+| --- | --- | --- |
+| structure | what the calls act on, such as a grid, a plan or a transform | noun |
+| primitive | one call on it | verb |
+| strategy | settings that say how to compute | adverb |
+| model | an object that holds meaning and state | noun phrase |
+| algorithm | a method over models, as one function | sentence |
+| setup | builds a structure or a model's state once, beside the ladder | none |
+
+A dash means that the notebook needs new code (⚒). Where a notebook uses several objects, the column gives the one that carries its idea.
+
 (fx-contents)=
 ## Contents
 
 The name in brackets is the [system](#fx-systems) the notebook runs on.
 
+The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists, ○ it is still to be written.
+
 ```text
-Between the samples (36)        ★ = core path, ⚒ = needs new code
-├── I · A field is a function (4): what do the numbers stand for?
-│   └── 1  Samples and coefficients
-│       ├── ★ 1.1  The ocean has a temperature everywhere, the satellite saw 10,000 pixels: samples, the function behind them, and two ways to store it  [sea surface temperature]
-│       ├── ★ 1.2  Where do the pixels sit? Axes, rasters, and a weather model's curved grid, with no CRS  [WRF winds]
-│       ├──   1.3  Floats that drift, stations that don't: point sets, distances, padding and triangle meshes  [Argo floats]
-│       └──   1.4  A current has a direction: east-north-up frames and tangent vectors on a round planet  [ocean drifters]
-├── II · Read it anywhere (9): what is the field between the samples?
-│   ├── 2  Plans
-│   │   ├── ★ 2.1  Read once, apply a thousand times: a plan, its adjoint, and the dot-product test  [sea-surface height beside a coast]
-│   │   ├── ★ 2.2  Off the edge and over the gap: policies, splines, and cubics that overshoot  [humidity profile]
-│   │   ├──   2.3  Targets that move: an interpolant inside the time loop, composed and windowed plans, and your own scheme  [ocean drifters]
-│   │   ├──   2.4  Read it backwards: which water level gives this discharge?  ⚒  [river rating curve]
-│   │   └──   2.5  Over the pole, and no new highs: reads that cross the pole and a limiter  ⚒  [Arctic sea ice]
-│   ├── 3  Scattered data
-│   │   ├── ★ 3.1  Particles to a map: triangles, inverse distance, and binning as the adjoint of sampling  [particles to a concentration]
-│   │   └── ★ 3.2  A map with error bars: radial bases, kriging, and a plan read as a Gaussian  [rain gauges]
-│   └── 4  Slopes
-│       ├──   4.1  The slope of the sea surface is the current: derivative plans and their adjoints  [sea-surface height]
-│       └── ★ 4.2  Gradient, divergence and curl of a field you can call, and an exact Laplacian against a stencil  [winds]
-├── III · Fit it (6): what are the coefficients?
-│   ├── 5  Bases
-│   │   ├── ★ 5.1  How many basis functions? Least squares, Galerkin projection and ringing  [CO₂ seasonal cycle]
-│   │   ├──   5.2  Bases for a round planet and from the data: harmonics, needlets, Slepian, EOFs, graph and mesh modes  [sea surface temperature]
-│   │   ├──   5.3  A current that cannot pile up water: divergence-free and curl-free bases  [ocean currents]
-│   │   └──   5.4  Bases with knobs: random Fourier, seasonal, radial and Gabor features  [wind forcing an ocean model]
-│   └── 6  A fit is an operator
-│       ├── ★ 6.1  Tracks to a map: a plan, a roughness penalty, and a solve that never builds a matrix  [along-track sea level]
-│       └──   6.2  How smooth? Choosing the weight by its gradient, and filling the gaps a cloud left, round the globe  [sea surface temperature]
-├── IV · Change the coordinates (4): what does the field look like as coefficients?
-│   └── 7  Transforms
-│       ├── ★ 7.1  Analysis and synthesis: Chebyshev and Fourier transforms, and a series read as a plan  [temperature profile]
-│       ├── ★ 7.2  A spectrum of the whole planet: spherical harmonics, band limits, and operators that turn diagonal  [surface temperature]
-│       ├──   7.3  A tide gauge with gaps: the Fourier transform of scattered samples  [tide gauge]
-│       └──   7.4  When does El Niño ring? Wavelets in time and on a field  [Niño 3.4]
-├── V · Smooth it (3): how do you blur without bleeding onto land?
-│   └── 8  Filters
-│       ├── ★ 8.1  Smoothing up to a coast: Gaussian and box filters as normalised convolution  [sea surface temperature]
-│       ├── ★ 8.2  The instrument blurs the scene: a filter plan, its adjoint, and a gradient through both  [methane point-spread function]
-│       └──   8.3  Wide, banded, zero-phase or robust: Fourier, time and nonlinear filters  [sea level]
-├── VI · Move it (2): how do you change grids without losing water?
-│   └── 9  Transfer
-│       ├── ★ 9.1  Emissions live in cells, not at points: conservative remapping, up to a coast and off a swath  [methane emission inventory]
-│       └──   9.2  Coarse and fine together: prolongation, restriction, and a two-grid solve  [streamfunction from vorticity]
-├── VII · Add it up (2): how much is in there?
-│   └── 10 Weights as data
-│       ├──   10.1 functax builds the weights, others sum them: rules on an interval and a sensor's band  [a sensor's spectral band]
-│       └── ★ 10.2 Cells, transects and boundaries: areas no one should work out by hand, and the flux through a strait  [ocean strait]
-├── VIII · On a round planet (2): what changes on the sphere?
-│   └── 11 The sphere
-│       ├── ★ 11.1 Which points, which weights? Point sets on the sphere, and kernels by chord distance  [Argo floats]
-│       └──   11.2 A region, not the globe: polygons, masks, areas and Slepian bases  [Greenland ice]
-└── IX · Put it to work (4): does it hold up on a real problem?
-    ├── 12 Atmosphere
-    │   ├── ★ 12.1 Map the methane from one overpass: plan, adjoint, variational fit and integral  [methane plume]
-    │   └── ★ 12.2 An emission rate from transects at any angle to the grid  [methane plume]
-    ├── 13 Ocean
-    │   └──   13.1 From altimeter tracks to a map of sea level, and on to the currents  [along-track sea level]
-    └── 14 Land
-        └──   14.1 From rain gauges to a catchment's total: kriging, a model grid, and a basin mask  [rain gauges]
+L1    sentence                Between the samples (36)        ★ = core path, ⚒ = needs new code
+                              ├── I · A field is a function (4): what do the numbers stand for?
+L2    noun                    │   └── 1  Samples and coefficients
+L3  ◐ noun         structure  │       ├── ★ 1.1  The ocean has a temperature everywhere, the satellite saw 10,000 pixels: samples, the function behind them, and two ways to store it  [sea surface temperature]
+L3  ○ noun         structure  │       ├── ★ 1.2  Where do the pixels sit? Axes, rasters, and a weather model's curved grid, with no CRS  [WRF winds]
+L3  ○ noun         structure  │       ├──   1.3  Floats that drift, stations that don't: point sets, distances, padding and triangle meshes  [Argo floats]
+L3  ○ noun         primitive  │       └──   1.4  A current has a direction: east-north-up frames and tangent vectors on a round planet  [ocean drifters]
+                              ├── II · Read it anywhere (9): what is the field between the samples?
+L2    verb                    │   ├── 2  Plans
+L3  ◐ noun         strategy   │   │   ├── ★ 2.1  Read once, apply a thousand times: a plan, its adjoint, and the dot-product test  [sea-surface height beside a coast]
+L3  ◐ adverb       strategy   │   │   ├── ★ 2.2  Off the edge and over the gap: policies, splines, and cubics that overshoot  [humidity profile]
+L3  ◐ adverb       structure  │   │   ├──   2.3  Targets that move: an interpolant inside the time loop, composed and windowed plans, and your own scheme  [ocean drifters]
+L3  ○ verb                    │   │   ├──   2.4  Read it backwards: which water level gives this discharge?  ⚒  [river rating curve]
+L3  ○ adjective               │   │   └──   2.5  Over the pole, and no new highs: reads that cross the pole and a limiter  ⚒  [Arctic sea ice]
+L2    verb                    │   ├── 3  Scattered data
+L3  ◐ adverb       strategy   │   │   ├── ★ 3.1  Particles to a map: triangles, inverse distance, and binning as the adjoint of sampling  [particles to a concentration]
+L3  ◐ noun phrase  strategy   │   │   └── ★ 3.2  A map with error bars: radial bases, kriging, and a plan read as a Gaussian  [rain gauges]
+L2    verb                    │   └── 4  Slopes
+L3  ○ noun         structure  │       ├──   4.1  The slope of the sea surface is the current: derivative plans and their adjoints  [sea-surface height]
+L3  ○ verb         primitive  │       └── ★ 4.2  Gradient, divergence and curl of a field you can call, and an exact Laplacian against a stencil  [winds]
+                              ├── III · Fit it (6): what are the coefficients?
+L2    noun                    │   ├── 5  Bases
+L3  ○ verb         primitive  │   │   ├── ★ 5.1  How many basis functions? Least squares, Galerkin projection and ringing  [CO₂ seasonal cycle]
+L3  ○ noun         setup      │   │   ├──   5.2  Bases for a round planet and from the data: harmonics, needlets, Slepian, EOFs, graph and mesh modes  [sea surface temperature]
+L3  ○ adjective    setup      │   │   ├──   5.3  A current that cannot pile up water: divergence-free and curl-free bases  [ocean currents]
+L3  ○ noun         setup      │   │   └──   5.4  Bases with knobs: random Fourier, seasonal, radial and Gabor features  [wind forcing an ocean model]
+L2    verb                    │   └── 6  A fit is an operator
+L3  ◐ adverb       strategy   │       ├── ★ 6.1  Tracks to a map: a plan, a roughness penalty, and a solve that never builds a matrix  [along-track sea level]
+L3  ○ verb         primitive  │       └──   6.2  How smooth? Choosing the weight by its gradient, and filling the gaps a cloud left, round the globe  [sea surface temperature]
+                              ├── IV · Change the coordinates (4): what does the field look like as coefficients?
+L2    verb                    │   └── 7  Transforms
+L3  ○ verb         structure  │       ├── ★ 7.1  Analysis and synthesis: Chebyshev and Fourier transforms, and a series read as a plan  [temperature profile]
+L3  ○ noun         structure  │       ├── ★ 7.2  A spectrum of the whole planet: spherical harmonics, band limits, and operators that turn diagonal  [surface temperature]
+L3  ○ adjective    primitive  │       ├──   7.3  A tide gauge with gaps: the Fourier transform of scattered samples  [tide gauge]
+L3  ○ noun         primitive  │       └──   7.4  When does El Niño ring? Wavelets in time and on a field  [Niño 3.4]
+                              ├── V · Smooth it (3): how do you blur without bleeding onto land?
+L2    verb                    │   └── 8  Filters
+L3  ○ verb         primitive  │       ├── ★ 8.1  Smoothing up to a coast: Gaussian and box filters as normalised convolution  [sea surface temperature]
+L3  ○ noun         structure  │       ├── ★ 8.2  The instrument blurs the scene: a filter plan, its adjoint, and a gradient through both  [methane point-spread function]
+L3  ○ adverb       primitive  │       └──   8.3  Wide, banded, zero-phase or robust: Fourier, time and nonlinear filters  [sea level]
+                              ├── VI · Move it (2): how do you change grids without losing water?
+L2    verb                    │   └── 9  Transfer
+L3  ◐ adjective    strategy   │       ├── ★ 9.1  Emissions live in cells, not at points: conservative remapping, up to a coast and off a swath  [methane emission inventory]
+L3  ○ verb         setup      │       └──   9.2  Coarse and fine together: prolongation, restriction, and a two-grid solve  [streamfunction from vorticity]
+                              ├── VII · Add it up (2): how much is in there?
+L2    noun                    │   └── 10 Weights as data
+L3  ◐ noun         setup      │       ├──   10.1 functax builds the weights, others sum them: rules on an interval and a sensor's band  [a sensor's spectral band]
+L3  ◐ noun         primitive  │       └── ★ 10.2 Cells, transects and boundaries: areas no one should work out by hand, and the flux through a strait  [ocean strait]
+                              ├── VIII · On a round planet (2): what changes on the sphere?
+L2    noun                    │   └── 11 The sphere
+L3  ◐ noun         primitive  │       ├── ★ 11.1 Which points, which weights? Point sets on the sphere, and kernels by chord distance  [Argo floats]
+L3  ○ noun         setup      │       └──   11.2 A region, not the globe: polygons, masks, areas and Slepian bases  [Greenland ice]
+                              └── IX · Put it to work (4): does it hold up on a real problem?
+L1    sentence                    ├── 12 Atmosphere
+L1  ◐ sentence     strategy       │   ├── ★ 12.1 Map the methane from one overpass: plan, adjoint, variational fit and integral  [methane plume]
+L1  ○ sentence     setup          │   └── ★ 12.2 An emission rate from transects at any angle to the grid  [methane plume]
+L1    sentence                    ├── 13 Ocean
+L1  ○ sentence     strategy       │   └──   13.1 From altimeter tracks to a map of sea level, and on to the currents  [along-track sea level]
+L1    sentence                    └── 14 Land
+L1  ○ sentence     strategy           └──   14.1 From rain gauges to a catchment's total: kriging, a model grid, and a basin mask  [rain gauges]
 ```
 
 (fx-systems)=
@@ -168,6 +200,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 (fx-ch1)=
 ### 1 · Samples and coefficients
 
+**Level 2 · noun.** The samples, and the grid or points they sit on.
+
 **ELI5.** A weather satellite takes a picture of the sea, but the picture is only a grid of little squares, each with one number. The sea doesn't stop between the squares. If you want the temperature at a ship, you have to know where each square sits on the Earth, and how to guess what lies between them. Some maps are not even squares: a weather model's grid bends to follow the Earth, and floats drift wherever the water takes them.
 
 **What it is.** The first notebook holds one sea-surface-temperature field two ways, as samples on a grid and as coefficients of smooth functions, and moves between them. The second builds the places the samples sit: axes that wrap round in longitude, rasters given by six numbers, and the curved grid of a weather model, where a point is found by a search and a few Newton steps. The third does the same for points that don't sit on any grid, with distances in the plane and on the sphere and a triangle mesh. The fourth turns a current given as east and north into a vector in space, so that it can be added and differentiated anywhere on the globe.
@@ -197,12 +231,12 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take a raster in UTM coordinates, five million metres north, and store it in single precision. `to_pixel` then puts a point up to 0.25 m from where it is, whatever the pixel size: 2.5% of a 10 m pixel, and half of a 0.5 m pixel.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 1.1 ★ | The ocean has a temperature everywhere, the satellite saw 10,000 pixels: samples, the function behind them, and two ways to store it | sea surface temperature | samples against coefficients, one field two ways, what each costs | rework, [quickstart](../guide/quickstart.md) |
-| 1.2 ★ | Where do the pixels sit? Axes, rasters, and a weather model's curved grid, with no CRS | WRF winds | axes that wrap, a raster in six numbers, a curved grid found by search and Newton steps, no CRS | new |
-| 1.3 | Floats that drift, stations that don't: point sets, distances, padding and triangle meshes | Argo floats | points with padding, distances in the plane and on the sphere, a triangle mesh | new |
-| 1.4 | A current has a direction: east-north-up frames and tangent vectors on a round planet | ocean drifters | east, north and up, vectors in space, a current on the globe | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | The ocean has a temperature everywhere, the satellite saw 10,000 pixels: samples, the function behind them, and two ways to store it | noun | `RectilinearGrid` (structure) | sea surface temperature | samples against coefficients, one field two ways, what each costs | rework, [quickstart](../guide/quickstart.md) |
+| 1.2 ★ | Where do the pixels sit? Axes, rasters, and a weather model's curved grid, with no CRS | noun | `CurvilinearGrid` (structure) | WRF winds | axes that wrap, a raster in six numbers, a curved grid found by search and Newton steps, no CRS | new |
+| 1.3 | Floats that drift, stations that don't: point sets, distances, padding and triangle meshes | noun | `Points` (structure) | Argo floats | points with padding, distances in the plane and on the sphere, a triangle mesh | new |
+| 1.4 | A current has a direction: east-north-up frames and tangent vectors on a round planet | noun | `enu_basis` (primitive) | ocean drifters | east, north and up, vectors in space, a current on the globe | new |
 
 (fx-part-2)=
 ## Part II · Read it anywhere
@@ -222,6 +256,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch2)=
 ### 2 · Plans
+
+**Level 2 · verb.** Read the field anywhere, and send the misfit home.
 
 **ELI5.** You have a temperature map, and a hundred buoys that say what the temperature really is. To compare them, you look up the map at each buoy: a little of this square, a little of that one. If the map is wrong, you want to know which squares to blame, so you send each buoy's complaint back to the squares it looked at, in the same shares. Doing the looking-up once and reusing it for every map saves a lot of time.
 
@@ -252,16 +288,18 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take a humidity profile that drops from 10.8 to 1.0 g/kg across the top of the boundary layer at 1 km. A cubic spline through the ten levels goes down to −0.27 g/kg near 2.5 km, which is negative water. `Pchip` and `Linear` both stay above 0.1 g/kg.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 2.1 ★ | Read once, apply a thousand times: a plan, its adjoint, and the dot-product test | sea-surface height beside a coast | build once and apply many times, H and its transpose, the dot-product test, land by renormalising | rework, [interpolation](../guide/interpolation.md) |
-| 2.2 ★ | Off the edge and over the gap: policies, splines, and cubics that overshoot | humidity profile | off the edge, over a gap, splines that overshoot, monotone cubics | rework, [interpolation](../guide/interpolation.md) |
-| 2.3 | Targets that move: an interpolant inside the time loop, composed and windowed plans, and your own scheme | ocean drifters | an interpolant inside the loop, plans in a row, a window, a scheme of your own | rework, [interpolation](../guide/interpolation.md) |
-| 2.4 | Read it backwards: which water level gives this discharge? | river rating curve | a monotone curve read backwards, from flow to level | new ⚒ |
-| 2.5 | Over the pole, and no new highs: reads that cross the pole and a limiter | Arctic sea ice | across the pole of a lon-lat grid, a limiter, no new extremes | new ⚒ |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | Read once, apply a thousand times: a plan, its adjoint, and the dot-product test | noun | `Linear` (strategy) | sea-surface height beside a coast | build once and apply many times, H and its transpose, the dot-product test, land by renormalising | rework, [interpolation](../guide/interpolation.md) |
+| 2.2 ★ | Off the edge and over the gap: policies, splines, and cubics that overshoot | adverb | `Policies` (strategy) | humidity profile | off the edge, over a gap, splines that overshoot, monotone cubics | rework, [interpolation](../guide/interpolation.md) |
+| 2.3 | Targets that move: an interpolant inside the time loop, composed and windowed plans, and your own scheme | adverb | `Interpolant` (structure) | ocean drifters | an interpolant inside the loop, plans in a row, a window, a scheme of your own | rework, [interpolation](../guide/interpolation.md) |
+| 2.4 | Read it backwards: which water level gives this discharge? | verb | — | river rating curve | a monotone curve read backwards, from flow to level | new ⚒ |
+| 2.5 | Over the pole, and no new highs: reads that cross the pole and a limiter | adjective | — | Arctic sea ice | across the pole of a lon-lat grid, a limiter, no new extremes | new ⚒ |
 
 (fx-ch3)=
 ### 3 · Scattered data
+
+**Level 2 · verb.** Grid scattered data, and say how far to trust the map.
 
 **ELI5.** Rain gauges don't sit on a grid: they sit wherever someone put them. To draw a rain map you have to guess between them, and the guess should be less sure far from any gauge. Particles in a model are the other way round: thousands of dots that you want to turn into a map of how much stuff is in each square.
 
@@ -290,13 +328,15 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take 60 rain gauges, each with an error of 2 mm/day, and krige them with no nugget. The map passes through every noisy gauge and swings between them: its error is 12 mm/day, and the truth falls inside its ±2σ band at only 9% of places. With the nugget set to the gauges' error, the map is off by 1.2 mm/day and the band holds the truth at 99% of places.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 3.1 ★ | Particles to a map: triangles, inverse distance, and binning as the adjoint of sampling | particles to a concentration | triangles, inverse distance, bins, gridding as the transpose of sampling | rework, [gridding](../guide/gridding.md) |
-| 3.2 ★ | A map with error bars: radial bases, kriging, and a plan read as a Gaussian | rain gauges | radial bases, kriging, the nugget, a variance and samples from the map | rework, [gridding](../guide/gridding.md) |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | Particles to a map: triangles, inverse distance, and binning as the adjoint of sampling | adverb | `Binning` (strategy) | particles to a concentration | triangles, inverse distance, bins, gridding as the transpose of sampling | rework, [gridding](../guide/gridding.md) |
+| 3.2 ★ | A map with error bars: radial bases, kriging, and a plan read as a Gaussian | noun phrase | `Kriging` (strategy) | rain gauges | radial bases, kriging, the nugget, a variance and samples from the map | rework, [gridding](../guide/gridding.md) |
 
 (fx-ch4)=
 ### 4 · Slopes
+
+**Level 2 · verb.** Take the slope of a field.
 
 **ELI5.** The sea surface isn't flat: it is a few tens of centimetres higher in some places than others, and the water flows round the bumps. To know the current you need the slope of the sea surface, not its height. A slope is easy to get wrong, because a small wobble in a map becomes a big wobble in its slope.
 
@@ -326,10 +366,10 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take an eddy 0.3 m high and 30 km wide on a 10 km grid, and read its slope at 3,000 points. A linear plan's slope jumps at every cell edge and is off by up to 25% of the largest slope. A cubic plan's slope is off by 3.6% at worst.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 4.1 | The slope of the sea surface is the current: derivative plans and their adjoints | sea-surface height | the slope as a plan, its adjoint, currents from sea level | new |
-| 4.2 ★ | Gradient, divergence and curl of a field you can call, and an exact Laplacian against a stencil | winds | gradient, divergence, curl and Laplacian of a callable, on the plane and the sphere, a stencil checked | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1 | The slope of the sea surface is the current: derivative plans and their adjoints | noun | `DerivativePlan` (structure) | sea-surface height | the slope as a plan, its adjoint, currents from sea level | new |
+| 4.2 ★ | Gradient, divergence and curl of a field you can call, and an exact Laplacian against a stencil | verb | `laplacian` (primitive) | winds | gradient, divergence, curl and Laplacian of a callable, on the plane and the sphere, a stencil checked | new |
 
 (fx-part-3)=
 ## Part III · Fit it
@@ -348,6 +388,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch5)=
 ### 5 · Bases
+
+**Level 2 · noun.** The functions a field is made of.
 
 **ELI5.** A song can be written as a mix of pure notes, and a map can be written as a mix of simple patterns: waves, bumps and ripples. Pick the right patterns and a handful of numbers describe the whole map. Pick the wrong ones and you need hundreds, and the map wobbles where it should be flat.
 
@@ -378,15 +420,17 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Fit ten years of monthly CO₂, which rises 24 ppm with a 3 ppm seasonal cycle, with 40 sine waves that are zero at both ends. The basis can't follow the trend to the end of the record, and misses the last month by 7.9 ppm. Cosines, which are flat at the ends, miss by 0.45 ppm with the same 40 functions.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 5.1 ★ | How many basis functions? Least squares, Galerkin projection and ringing | CO₂ seasonal cycle | least squares, Galerkin projection, how many functions, ringing at the ends | new |
-| 5.2 | Bases for a round planet and from the data: harmonics, needlets, Slepian, EOFs, graph and mesh modes | sea surface temperature | harmonics, needlets, Slepian functions, EOFs, the modes of a graph or a mesh | new |
-| 5.3 | A current that cannot pile up water: divergence-free and curl-free bases | ocean currents | a streamfunction basis, currents with no divergence, a constraint built in | new |
-| 5.4 | Bases with knobs: random Fourier, seasonal, radial and Gabor features | wind forcing an ocean model | random Fourier features, seasonal harmonics, bumps and Gabor atoms with knobs | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | How many basis functions? Least squares, Galerkin projection and ringing | verb | `least_squares` (primitive) | CO₂ seasonal cycle | least squares, Galerkin projection, how many functions, ringing at the ends | new |
+| 5.2 | Bases for a round planet and from the data: harmonics, needlets, Slepian, EOFs, graph and mesh modes | noun | `real_spherical_harmonics` (setup) | sea surface temperature | harmonics, needlets, Slepian functions, EOFs, the modes of a graph or a mesh | new |
+| 5.3 | A current that cannot pile up water: divergence-free and curl-free bases | adjective | `divfree_basis` (setup) | ocean currents | a streamfunction basis, currents with no divergence, a constraint built in | new |
+| 5.4 | Bases with knobs: random Fourier, seasonal, radial and Gabor features | noun | `rff_forward` (setup) | wind forcing an ocean model | random Fourier features, seasonal harmonics, bumps and Gabor atoms with knobs | new |
 
 (fx-ch6)=
 ### 6 · A fit is an operator
+
+**Level 2 · verb.** Fit the smoothest field that agrees with the data.
 
 **ELI5.** An altimeter flies along thin tracks, and you want a whole map. You could join the dots any way you like, so you ask for the smoothest map that stays close to the tracks. How smooth is a choice: too little and the map is noisy, too much and the eddies vanish. A cloud leaves a hole in a picture, and you fill it the same way: the smoothest patch that joins the edges of the hole.
 
@@ -415,10 +459,10 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take a global sea-surface-temperature map with a cloud from 348°E to 12°E, across the dateline, and fill it with the edges left open. Each half of the hole sees only its own side, and the fill is off by 0.85 °C at worst. With the longitude axis wrapped, the worst error drops to 0.55 °C.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 6.1 ★ | Tracks to a map: a plan, a roughness penalty, and a solve that never builds a matrix | along-track sea level | a plan and a roughness, conjugate gradients, nothing built as a matrix | rework, [methane, stage 2](../guide/methane.md) |
-| 6.2 | How smooth? Choosing the weight by its gradient, and filling the gaps a cloud left, round the globe | sea surface temperature | the weight chosen by its gradient, harmonic and biharmonic fills, a grid that wraps | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | Tracks to a map: a plan, a roughness penalty, and a solve that never builds a matrix | adverb | `Variational` (strategy) | along-track sea level | a plan and a roughness, conjugate gradients, nothing built as a matrix | rework, [methane, stage 2](../guide/methane.md) |
+| 6.2 | How smooth? Choosing the weight by its gradient, and filling the gaps a cloud left, round the globe | verb | `fill_gaps` (primitive) | sea surface temperature | the weight chosen by its gradient, harmonic and biharmonic fills, a grid that wraps | new |
 
 (fx-part-4)=
 ## Part IV · Change the coordinates
@@ -437,6 +481,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch7)=
 ### 7 · Transforms
+
+**Level 2 · verb.** Change to the coordinates where the operator is simple.
 
 **ELI5.** A chord on a piano is a few notes played together, and you can hear which notes they are. A map of the whole planet can be split the same way, into a few big patterns and many small ones. Once you know how much of each pattern there is, smoothing the map is easy: turn the small ones down. And a rhythm that comes and goes, like El Niño, needs a way to say not just which notes, but when.
 
@@ -467,12 +513,12 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Analyse a field that holds one mode of degree 30 and one of degree 4, on a Gauss–Legendre grid built for $\ell_\mathrm{max} = 20$. The degree-30 mode doesn't vanish: it folds into the low degrees, adding false power equal to half that of the real degree-4 mode, and moves one coefficient by 0.35 when the true one is 0.5. The degree-4 mode alone comes back to $4 \times 10^{-16}$.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 7.1 ★ | Analysis and synthesis: Chebyshev and Fourier transforms, and a series read as a plan | temperature profile | synthesis and analysis, Lobatto and Gauss nodes, a series as a plan | new |
-| 7.2 ★ | A spectrum of the whole planet: spherical harmonics, band limits, and operators that turn diagonal | surface temperature | analysis as a weighted transpose, the band limit, power by degree, smoothing as a multiplier, needlets | new |
-| 7.3 | A tide gauge with gaps: the Fourier transform of scattered samples | tide gauge | weights at irregular samples, gaps, truncation | new |
-| 7.4 | When does El Niño ring? Wavelets in time and on a field | Niño 3.4 | mother wavelets, scale against period, the cone of influence, a field in scale and angle | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ | Analysis and synthesis: Chebyshev and Fourier transforms, and a series read as a plan | verb | `ChebyshevTransform1D` (structure) | temperature profile | synthesis and analysis, Lobatto and Gauss nodes, a series as a plan | new |
+| 7.2 ★ | A spectrum of the whole planet: spherical harmonics, band limits, and operators that turn diagonal | noun | `SphericalHarmonicTransform` (structure) | surface temperature | analysis as a weighted transpose, the band limit, power by degree, smoothing as a multiplier, needlets | new |
+| 7.3 | A tide gauge with gaps: the Fourier transform of scattered samples | adjective | `nonuniform_rfft` (primitive) | tide gauge | weights at irregular samples, gaps, truncation | new |
+| 7.4 | When does El Niño ring? Wavelets in time and on a field | noun | `cwt` (primitive) | Niño 3.4 | mother wavelets, scale against period, the cone of influence, a field in scale and angle | new |
 
 (fx-part-5)=
 ## Part V · Smooth it
@@ -491,6 +537,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch8)=
 ### 8 · Filters
+
+**Level 2 · verb.** Smooth, with weights that know about the coast.
 
 **ELI5.** If you smudge a picture of the sea with your thumb, the land next to it gets smudged in too, and the sea near the coast turns the colour of land. A good smudge only mixes sea with sea. A camera blurs a scene in a known way, so if you know the blur you can ask which sharp scene would blur into the picture you got.
 
@@ -520,11 +568,11 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Smooth a sea-surface-temperature map by 3 cells with land set to 0 °C. The first ocean cell, truly at 19.0 °C, reads 10.8 °C, and the worst cell is off by 8.2 °C. With land as a mask the same cell reads 19.1 °C, and the worst error over the ocean is 0.10 °C.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 8.1 ★ | Smoothing up to a coast: Gaussian and box filters as normalised convolution | sea surface temperature | Gaussian and box filters, SciPy parity, normalised convolution, a coast kept sharp | new |
-| 8.2 ★ | The instrument blurs the scene: a filter plan, its adjoint, and a gradient through both | methane point-spread function | a filter as a plan, edges and masks break symmetry, a gradient through the adjoint | new |
-| 8.3 | Wide, banded, zero-phase or robust: Fourier, time and nonlinear filters | sea level | FFT filters, band-pass by wavenumber, zero phase in time, median and bilateral | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8.1 ★ | Smoothing up to a coast: Gaussian and box filters as normalised convolution | verb | `gaussian_filter` (primitive) | sea surface temperature | Gaussian and box filters, SciPy parity, normalised convolution, a coast kept sharp | new |
+| 8.2 ★ | The instrument blurs the scene: a filter plan, its adjoint, and a gradient through both | noun | `GaussianFilter` (structure) | methane point-spread function | a filter as a plan, edges and masks break symmetry, a gradient through the adjoint | new |
+| 8.3 | Wide, banded, zero-phase or robust: Fourier, time and nonlinear filters | adverb | `band_pass` (primitive) | sea level | FFT filters, band-pass by wavenumber, zero phase in time, median and bilateral | new |
 
 (fx-part-6)=
 ## Part VI · Move it
@@ -543,6 +591,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch9)=
 ### 9 · Transfer
+
+**Level 2 · verb.** Move a density from one set of cells to another.
 
 **ELI5.** An emissions map says how much gas comes out of each small square. To put it in a model with big squares, you can't just look at the middle of each big square: you would miss every chimney that isn't in the middle. You have to add up everything in the small squares that fall inside each big one. Going the other way, from big to small, and back again, should not create or lose any gas.
 
@@ -571,10 +621,10 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Move an inventory of 40 point sources from 0.1° to 1° cells by reading each 1° cell at its centre with a linear plan. Most chimneys sit away from the centres, and 77% of the emissions vanish. The conservative remap keeps the total to $10^{-15}$.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 9.1 ★ | Emissions live in cells, not at points: conservative remapping, up to a coast and off a swath | methane emission inventory | overlaps of cells, totals kept, a coastal mean, a swath onto a lon-lat grid | rework, [regridding](../guide/regridding.md) |
-| 9.2 | Coarse and fine together: prolongation, restriction, and a two-grid solve | streamfunction from vorticity | nested grids, restriction as the adjoint of prolongation, a coarse-grid correction | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | Emissions live in cells, not at points: conservative remapping, up to a coast and off a swath | adjective | `Conservative` (strategy) | methane emission inventory | overlaps of cells, totals kept, a coastal mean, a swath onto a lon-lat grid | rework, [regridding](../guide/regridding.md) |
+| 9.2 | Coarse and fine together: prolongation, restriction, and a two-grid solve | verb | `conservative_transfer` (setup) | streamfunction from vorticity | nested grids, restriction as the adjoint of prolongation, a coarse-grid correction | new |
 
 (fx-part-7)=
 ## Part VII · Add it up
@@ -593,6 +643,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch10)=
 ### 10 · Weights as data
+
+**Level 2 · noun.** The weights that turn samples into a total.
 
 **ELI5.** On a map of the world, the squares near the poles look as big as the ones at the equator, but they are tiny. If you average the temperature by counting each square once, the cold, tiny squares get far too much say. A section across a strait works the same way: each piece of the line counts for its length, and only the water crossing the line counts, not the water running along it.
 
@@ -621,10 +673,10 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take the area-weighted mean of a 1° global temperature map, whose true value is 8.56 °C. With the grid built as (latitude, longitude) instead of (longitude, latitude), `cell_area` reads the longitudes as latitudes and clips every one past 90° to the pole. It raises no error: three quarters of the cells get no area, the areas add up to a quarter of the sphere, and the mean comes out at 4.10 °C, the same as counting every cell once. In the right order the mean is 8.56 °C.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 10.1 | functax builds the weights, others sum them: rules on an interval and a sensor's band | a sensor's spectral band | Gauss–Legendre, Clenshaw–Curtis, trapezoid and Simpson, what each gets exactly right, weights handed on | rework, [quadrature](../guide/quadrature.md) |
-| 10.2 ★ | Cells, transects and boundaries: areas no one should work out by hand, and the flux through a strait | ocean strait | cell areas in the plane and on the sphere, axes in the right order, lengths and normals on a curve | rework, [quadrature](../guide/quadrature.md) |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10.1 | functax builds the weights, others sum them: rules on an interval and a sensor's band | noun | `gauss_legendre` (setup) | a sensor's spectral band | Gauss–Legendre, Clenshaw–Curtis, trapezoid and Simpson, what each gets exactly right, weights handed on | rework, [quadrature](../guide/quadrature.md) |
+| 10.2 ★ | Cells, transects and boundaries: areas no one should work out by hand, and the flux through a strait | noun | `cell_area` (primitive) | ocean strait | cell areas in the plane and on the sphere, axes in the right order, lengths and normals on a curve | rework, [quadrature](../guide/quadrature.md) |
 
 (fx-part-8)=
 ## Part VIII · On a round planet
@@ -643,6 +695,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch11)=
 ### 11 · The sphere
+
+**Level 2 · noun.** A round planet, or a region of it.
 
 **ELI5.** You can't flatten an orange peel without tearing it, so a map of the Earth always cheats somewhere. If you measure the distance between two floats along the surface, the maths of maps that people use on flat ground can break and give nonsense. And a region like Greenland is not a rectangle on any map, so you need its true outline to know how big it is.
 
@@ -671,10 +725,10 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Build a Gaussian kernel of great-circle distance on 400 points spread over the sphere. With a length of 2 radians its smallest eigenvalue is −3.19, and at 1 radian it is −0.013, so it is not a covariance at all and a Cholesky solve fails. The same kernel of chord distance has no eigenvalue below $-4 \times 10^{-14}$, which is round-off.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 11.1 ★ | Which points, which weights? Point sets on the sphere, and kernels by chord distance | Argo floats | Gauss–Legendre, HEALPix, Fibonacci and the icosphere, chord against great circle, kriging on the sphere | rework, [quadrature](../guide/quadrature.md) |
-| 11.2 | A region, not the globe: polygons, masks, areas and Slepian bases | Greenland ice | an outline as a mask and an area, concentration in a region, the Shannon number | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11.1 ★ | Which points, which weights? Point sets on the sphere, and kernels by chord distance | noun | `chord_distance` (primitive) | Argo floats | Gauss–Legendre, HEALPix, Fibonacci and the icosphere, chord against great circle, kriging on the sphere | rework, [quadrature](../guide/quadrature.md) |
+| 11.2 | A region, not the globe: polygons, masks, areas and Slepian bases | noun | `slepian_region_basis` (setup) | Greenland ice | an outline as a mask and an area, concentration in a region, the Shannon number | new |
 
 (fx-part-9)=
 ## Part IX · Put it to work
@@ -693,6 +747,8 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 (fx-ch12)=
 ### 12 · Atmosphere
+
+**Level 1 · sentence.** From one methane overpass to a mass and an emission rate.
 
 **ELI5.** A satellite flies over a leak and sees a smudge of methane, with holes where clouds were. To say how much is leaking, you first draw the smudge properly, then add up how much gas crosses a line downwind of the leak each second. The line has to cross the plume square-on, or you count the same gas twice.
 
@@ -721,13 +777,15 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Put a steady plume of 1 kg/s in a 5 m/s wind, 45 m wide on 30 m pixels, and take the flux 1 km downwind. functax's trace gets 1.0000 kg/s with the wind along the grid and at 30° to it. A column of pixels times the wind speed gets 1.0000 at 0° but 1.1547 at 30°, 15% too high, because only the part of the wind that crosses the column carries gas across it. Walk the trace the wrong way and it gets −1.0000, because its normal points to the left.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 12.1 ★ | Map the methane from one overpass: plan, adjoint, variational fit and integral | methane plume | cloud-free pixels, the adjoint test, the map and its mass | rework, [methane](../guide/methane.md) |
-| 12.2 ★ | An emission rate from transects at any angle to the grid | methane plume | transects at any angle, normals downwind, which way the trace walks | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12.1 ★ | Map the methane from one overpass: plan, adjoint, variational fit and integral | sentence | `Variational` (strategy) | methane plume | cloud-free pixels, the adjoint test, the map and its mass | rework, [methane](../guide/methane.md) |
+| 12.2 ★ | An emission rate from transects at any angle to the grid | sentence | `trace_plan` (setup) | methane plume | transects at any angle, normals downwind, which way the trace walks | new |
 
 (fx-ch13)=
 ### 13 · Ocean
+
+**Level 1 · sentence.** From altimeter tracks to a map of sea level, and on to the currents.
 
 **ELI5.** An altimeter measures the height of the sea along thin tracks, and the currents follow the slopes of that surface. So you draw a map of the height between the tracks, then read its slopes. A noisy map has noisy slopes, so you smooth it first, but not so much that the eddies disappear.
 
@@ -754,12 +812,14 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take an eddy 0.4 m high on a 10 km map with 2 cm of noise, whose current peaks at 0.40 m/s. Read the current straight from the noisy map and it is off by 0.14 m/s on average. Smooth by 2 cells first and the error drops to 0.023 m/s; smooth by 4 cells and it rises again to 0.062 m/s, because the eddy itself is being smoothed away.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 13.1 | From altimeter tracks to a map of sea level, and on to the currents | along-track sea level | tracks to a map, slopes to currents, smoothing for the derivative | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13.1 | From altimeter tracks to a map of sea level, and on to the currents | sentence | `Variational` (strategy) | along-track sea level | tracks to a map, slopes to currents, smoothing for the derivative | new |
 
 (fx-ch14)=
 ### 14 · Land
+
+**Level 1 · sentence.** From rain gauges to a catchment's total.
 
 **ELI5.** Rain gauges are scattered across the hills, and a river collects the rain from its whole catchment. To know how much water is coming, you draw a rain map from the gauges, put it on the model's grid without losing any rain, and add up only the part that falls inside the catchment's outline.
 
@@ -786,9 +846,9 @@ $\langle \vect{a}, \vect{b} \rangle = \vect{a}^\top \vect{b}$ is the dot product
 
 **Where it breaks.** Take a catchment of 2,418 km² on a 0.25° grid and count the cells whose centres fall inside it. Depending on where the grid falls, the area comes out 9.6% too small or 35.6% too large. For a catchment of 38,700 km² the same count is off by 1.7%, so the smaller the basin, the more a mask by centres costs.
 
-| # | Tutorial | Runs on | Key concepts | Status |
-| --- | --- | --- | --- | --- |
-| 14.1 | From rain gauges to a catchment's total: kriging, a model grid, and a basin mask | rain gauges | gauges to a map with an error bar, a model grid, a catchment by its outline | new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14.1 | From rain gauges to a catchment's total: kriging, a model grid, and a basin mask | sentence | `Kriging` (strategy) | rain gauges | gauges to a map with an error bar, a model grid, a catchment by its outline | new |
 
 (fx-left-out)=
 ## What this page leaves out
