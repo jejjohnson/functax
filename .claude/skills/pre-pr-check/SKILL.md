@@ -5,7 +5,7 @@ description: Run the repository's full pre-PR verification — ruff lint and for
 
 # Pre-PR check
 
-Run from the repo root and fix what fails before committing. Report results honestly: what ran, what passed, what was skipped and why.
+Run from the repo root once, before the pull request, and fix what fails. While you fix it, re-run only what failed; do not repeat a check that passed on the same files. Report results honestly: what ran, what passed, what was skipped and why.
 
 ## Always
 
@@ -13,7 +13,7 @@ Run from the repo root and fix what fails before committing. Report results hone
 uv run --group lint ruff check .          # entire repo: tests/, scripts/, notebook cells
 uv run --group lint ruff format --check .
 uv run poe typecheck                            # ty on src/functax and scripts (what CI runs)
-uv run pytest --no-cov <the targeted tests>    # see "Which tests to run while you work" in AGENTS.md
+uv run pytest --no-cov <the targeted tests>    # see "Which tests to run while you work" in .claude/rules/tests.md
 ```
 
 The targeted tests are the fast and slow test files of each module the diff changes, the module's doctests, the direct consumers of a changed shared primitive and the contract test whose pinned behaviour changed; `uv run poe test` (the unit tier) is the broadest run worth doing locally. The slow and integration tiers and the coverage gate run in CI; run them locally only when CI cannot tell you what you need.

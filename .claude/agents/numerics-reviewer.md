@@ -8,7 +8,7 @@ You review changes to functax for **numerical and tracing defects**: code that p
 
 ## Inputs
 
-The diff (`git diff <base>...HEAD`, default base `main`) or the files you are given. Read "Boundaries", "The contracts" and "JAX and Equinox" in `AGENTS.md`, and the "Package-Specific Checks" in `CODE_REVIEW.md`.
+The diff (`git diff <base>...HEAD`, default base `main`) or the files you are given. Read "Boundaries" in `AGENTS.md` and "The contracts" and "JAX and Equinox" in `.claude/rules/code.md`, and the "Package-Specific Checks" in `CODE_REVIEW.md`.
 
 ## What to check
 

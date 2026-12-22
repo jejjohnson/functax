@@ -5,11 +5,11 @@ description: Add an interpolation scheme, a basis, a quadrature rule, a transfor
 
 # Add a scheme, basis, rule, transform or geometry type
 
-Read "The contracts", "JAX and Equinox" and "Boundaries" in `AGENTS.md` first; this is the step-by-step. Then read the live issue (`gh issue view <N>`): it names the oracle, the tolerance and the gate, and it is newer than the design page.
+Read "The contracts" and "JAX and Equinox" in `.claude/rules/code.md` and "Boundaries" in `AGENTS.md` first; this is the step-by-step. Then read the live issue (`gh issue view <N>`): it names the oracle, the tolerance and the gate, and it is newer than the design page.
 
 ## 1. Make sure it does not exist yet
 
-- Search `docs/api/capabilities.md` (functax and the upstream sections for JAX, Equinox, lineax and einx) and the "Reuse before you write" table in `AGENTS.md`.
+- Search `docs/api/capabilities.md` (functax and the upstream sections for JAX, Equinox, lineax and einx) and the "Reuse before you write" table in `.claude/rules/code.md`.
 - Code moving in from another stack library (geonnax, spectraldiffx, kernellib) is moved, not rewritten: keep its behaviour and add the parity test its wave's gate names (G1-parity: equal to the source at its pinned commit to 1e-12 relative in float64).
 
 ## 2. Pick its home
@@ -46,7 +46,7 @@ One concept per file: a protocol and its implementations share a file. The first
 
 ## 5. Tests
 
-In `tests/fast/<area>/test_<name>.py`, and in `tests/slow/<area>/test_<name>.py` for any test that takes over a second (the oracle sweeps across orders and policies, gradient and trace checks; "Test tiers" in `AGENTS.md`), with x64 on (from `conftest.py`), using the helpers in `tests/_harness.py` ("Testing a scheme" in `docs/contributing.md`):
+In `tests/fast/<area>/test_<name>.py`, and in `tests/slow/<area>/test_<name>.py` for any test that takes over a second (the oracle sweeps across orders and policies, gradient and trace checks; "Test tiers" in `.claude/rules/tests.md`), with x64 on (from `conftest.py`), using the helpers in `tests/_harness.py` ("Testing a scheme" in `docs/contributing.md`):
 
 - **Oracle** (`assert_matches_oracle`): equal to the SciPy reference the issue names (`scipy.ndimage.map_coordinates`, `scipy.interpolate.RegularGridInterpolator`, `scipy.integrate`, …) at the stated tolerance, 1e-12 relative in float64 unless the issue says otherwise, on interior targets.
 - **Properties** with hypothesis: reproduces constants (and linear fields, for linear and higher schemes), weights sum to one, a rule integrates its exact degree.

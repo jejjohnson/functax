@@ -1,6 +1,6 @@
 # Code Review Agent Instructions
 
-Standing instructions for **all** agents performing code reviews on this repository. Read "Reuse before you write", "The contracts" and "What enforces them" in [`AGENTS.md`](AGENTS.md) first; this file is the checklist and the report format. Most defects worth finding are a contract broken in a way the tests cannot see (a gather that silently clamps targets outside the grid, a `where` whose untaken branch poisons the gradient, a silent dtype cast, an adjoint that is not the transpose, a docstring that promises what the code does not do) or a re-implementation of something the package already has, not style.
+Standing instructions for **all** agents performing code reviews on this repository. Read "Reuse before you write" in [`AGENTS.md`](AGENTS.md), "The contracts" in [`.claude/rules/code.md`](.claude/rules/code.md) and "What enforces them" in [`.claude/rules/tests.md`](.claude/rules/tests.md) first; this file is the checklist and the report format. Most defects worth finding are a contract broken in a way the tests cannot see (a gather that silently clamps targets outside the grid, a `where` whose untaken branch poisons the gradient, a silent dtype cast, an adjoint that is not the transpose, a docstring that promises what the code does not do) or a re-implementation of something the package already has, not style.
 
 ---
 
@@ -10,13 +10,13 @@ Use the following command to get the diff for review:
 
 ```bash
 BASE_BRANCH="$(git rev-parse --verify main >/dev/null 2>&1 && echo main || echo master)"
-git --no-pager diff --no-prefix --unified=100000 --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
+git --no-pager diff --no-prefix --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
 ```
 
 If that fails (e.g. detached HEAD, shallow clone), fall back to:
 
 ```bash
-git --no-pager diff --no-prefix --unified=100000 --minimal "$BASE_BRANCH"...HEAD
+git --no-pager diff --no-prefix --minimal "$BASE_BRANCH"...HEAD
 ```
 
 ### Reading the diff
@@ -38,7 +38,7 @@ Skip anything ruff, ty or the tests already enforce (formatting, import order, `
 
 - Every function, class or module the diff **adds** has been checked against [`docs/api/capabilities.md`](docs/api/capabilities.md) and the private helpers in "Reuse before you write" in `AGENTS.md`. A re-implemented sampler, locate, basis, quadrature rule, adjoint or backend check is a **High** finding, with the existing name to use.
 - No new runtime dependency without discussion; an optional one sits behind an extra and an in-function import that names the extra. `uv.lock` is updated with any dependency change.
-- Imports keep pointing one way (the module table in `AGENTS.md`). functax is Core tier 0: an import of pipekit, kernellib, gaussx, finitevolX, geoarray, interpax, orthax or any other stack library is a **Critical** finding.
+- Imports keep pointing one way (the module table in `.claude/rules/code.md`). functax is Core tier 0: an import of pipekit, kernellib, gaussx, finitevolX, geoarray, interpax, orthax or any other stack library is a **Critical** finding.
 - The NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`) imports nothing from the `jax` extra at module level; every other module calls `require_jax(__name__)` before its first JAX import.
 - A rename or removal of a public name keeps the old name working with a `DeprecationWarning` for at least one release.
 
@@ -64,14 +64,14 @@ Skip anything ruff, ty or the tests already enforce (formatting, import order, `
 - Each behaviour is checked against a closed form, a hand computation or a published value; edge cases (targets on the boundary and outside it, a single cell, a descending axis, float32 inputs, invalid arguments) have their own tests. A public forward function has the four `python-style` tests: oracle, hypothesis properties, gradient check, transform invariance.
 - New code is covered (the 90 % gate is global, so a well-covered package can hide an untested module: look at the diff, not the total).
 - Randomness, if any, is seeded; a statistical assertion is bounded by the statistic's own sampling distribution, with the bound's source in a comment.
-- Tier markers right: unmarked under ~1 s, `slow` above, `integration` for end-to-end workflows and optional dependencies.
+- Tier markers right: unmarked at most 5 s, `docs` for a test that reads a README, a page or a notebook, `slow` above 5 s, `integration` for end-to-end workflows and optional dependencies.
 
 ### 5. Modern Python and dependencies
 
 - `from __future__ import annotations`; type hints on every public function; `X | None`, built-in generics, PEP 695 `type` aliases.
 - `eqx.Module` for anything holding arrays (arrays as leaves, configuration as static fields); frozen dataclasses for host-side records that are never traced; `Enum` / `StrEnum` for fixed sets of options; `pathlib`; f-strings; context managers for resources.
 - Specific exceptions, chained with `raise … from …`; guard clauses over deep nesting.
-- `python-style` comments and naming: comments above the line, never beside it; a Unicode equation above each mathematical line; descriptive names, with the symbol only in the comment; one operation per line. Its JAX rules too ("JAX and Equinox" in `AGENTS.md`): jaxtyping dims, einx, lineax, `eqx.error_if`, `key` keyword-only and last.
+- `python-style` comments and naming: comments above the line, never beside it; a Unicode equation above each mathematical line; descriptive names, with the symbol only in the comment; one operation per line. Its JAX rules too ("JAX and Equinox" in `.claude/rules/code.md`): jaxtyping dims, einx, lineax, `eqx.error_if`, `key` keyword-only and last.
 - New CLIs and scripts use `cyclopts` and `loguru`, not argparse, click, typer, `print` progress or stdlib `logging`.
 - A dependency, when one is justified, follows the preferences in `.github/instructions/python-coding.instructions.md`.
 
