@@ -107,6 +107,6 @@ Open the one the task needs; do not read them all.
 
 Nothing else in the stack: this is a base skill.
 
-Used by (pointers, not skills to load): diagnostix, gauss_flows, geonnax, geotoolz, integrix, kernellib, plumax, pyrox, radtrax, sesmax, spectraldiffx, tracerax, vardax.
+Used by (pointers, not skills to load): diagnostix, gauss_flows, geonnax, geotoolz, integrix, kernellib, meshax, plumax, pyrox, radtrax, sesmax, spectraldiffx, tracerax, vardax.
 
 <!-- skill-tree:end -->
