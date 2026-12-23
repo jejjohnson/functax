@@ -31,7 +31,7 @@ Claude Code loads a rule file when it opens a matching file. With any other agen
 |---|---|---|
 | `src/**`, `scripts/**` | [`.claude/rules/code.md`](.claude/rules/code.md) | Module map, What it is built on, Reuse before you write, The contracts, House style: Python, House style: JAX and Equinox |
 | `src/**`, `scripts/**`, `docs/**`, `README.md`, `mkdocs.yml` | [`.claude/rules/maths.md`](.claude/rules/maths.md) | Maths notation |
-| `tests/**`, `conftest.py` | [`.claude/rules/tests.md`](.claude/rules/tests.md) | What enforces them, Test tiers, Which tests to run while you work, Tests that assert on random draws |
+| `tests/**`, `lean/**`, `conftest.py` | [`.claude/rules/tests.md`](.claude/rules/tests.md) | What enforces them, Test tiers, Which tests to run while you work, Proofs, Tests that assert on random draws |
 | `docs/**`, `README.md`, `mkdocs.yml` | [`.claude/rules/docs.md`](.claude/rules/docs.md) | Prose and diagrams, Documentation |
 
 ## Reuse before you write
@@ -61,7 +61,8 @@ uv run poe install          # uv sync --all-groups + pre-commit hooks
 uv run poe test             # the unit tier: unmarked tests and doctests, no coverage (the quick loop)
 uv run poe test-docs        # the docs tier: tests that read a README, a page or a notebook
 uv run poe test-extended    # the slow and integration tiers (CI runs them after the merge)
-uv run poe test-all         # every tier
+uv run poe test-all         # every tier but the proofs
+uv run poe test-proofs      # the Lean proofs in tests/proofs (needs elan)
 uv run poe lint             # ruff check .   (entire repo)
 uv run poe format           # ruff format . && ruff check --fix .
 uv run poe typecheck        # ty check src/functax scripts (what CI runs)

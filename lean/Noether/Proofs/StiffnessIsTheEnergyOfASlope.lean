@@ -1,0 +1,42 @@
+import Noether
+import Noether.Generated.StiffnessIsTheEnergyOfASlope
+
+/-!
+Hand-written proofs for obligations that `noether_auto` could not discharge.
+
+**Noether never overwrites this file.**  If the corresponding Python changes,
+the recorded `stmt-hash` below stops matching and Noether reports the proof as
+STALE rather than silently reporting a pass.
+-/
+
+open Noether Noether.Tensor
+
+namespace Noether.Generated
+
+-- noether: stiffness_is_the_energy_of_a_slope_is_zero stmt-hash=ee6c237099fc
+theorem stiffness_is_the_energy_of_a_slope_is_zero (corners0 : ℝ) (corners1 : ℝ) (corners2 : ℝ) (corners3 : ℝ) (corners4 : ℝ) (corners5 : ℝ) (slope0 : ℝ) (slope1 : ℝ) (hdom0 : (((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))) ≠ 0) (hdom1 : ((((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ)))) ≥ 0) (hdom2 : ((3 : ℝ)) ≠ 0) :
+    (((((((((corners0 * slope0) + (corners1 * slope1)) * ((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ)))))))) + (((corners2 * slope0) + (corners3 * slope1)) * ((((corners0 - corners4) * (corners4 - corners2)) + ((corners1 - corners5) * (corners5 - corners3))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))))) + (((corners4 * slope0) + (corners5 * slope1)) * ((((corners2 - corners0) * (corners4 - corners2)) + ((corners3 - corners1) * (corners5 - corners3))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))))) * ((corners0 * slope0) + (corners1 * slope1))) + ((((((corners0 * slope0) + (corners1 * slope1)) * ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ)))))))) + (((corners2 * slope0) + (corners3 * slope1)) * ((((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))))) + (((corners4 * slope0) + (corners5 * slope1)) * ((((corners2 - corners0) * (corners0 - corners4)) + ((corners3 - corners1) * (corners1 - corners5))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))))) * ((corners2 * slope0) + (corners3 * slope1)))) + ((((((corners0 * slope0) + (corners1 * slope1)) * ((((corners4 - corners2) * (corners2 - corners0)) + ((corners5 - corners3) * (corners3 - corners1))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ)))))))) + (((corners2 * slope0) + (corners3 * slope1)) * ((((corners0 - corners4) * (corners2 - corners0)) + ((corners1 - corners5) * (corners3 - corners1))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))))) + (((corners4 * slope0) + (corners5 * slope1)) * ((((corners2 - corners0) * (corners2 - corners0)) + ((corners3 - corners1) * (corners3 - corners1))) / ((4 : ℝ) * ((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))))))) * ((corners4 * slope0) + (corners5 * slope1)))) - (((((0 : ℝ) + (((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))) / (3 : ℝ))) + ((0 : ℝ) + (((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))) / (3 : ℝ)))) + ((0 : ℝ) + (((0.5 : ℝ) * (Real.sqrt (((((corners4 - corners2) * (corners4 - corners2)) + ((corners5 - corners3) * (corners5 - corners3))) * (((corners0 - corners4) * (corners0 - corners4)) + ((corners1 - corners5) * (corners1 - corners5)))) - ((((corners4 - corners2) * (corners0 - corners4)) + ((corners5 - corners3) * (corners1 - corners5))) ^ (2 : ℕ))))) / (3 : ℝ)))) * ((slope0 ^ (2 : ℕ)) + (slope1 ^ (2 : ℕ))))) = (0 : ℝ) := by
+  have root := Real.sq_sqrt hdom1
+  generalize √_ = q at root hdom0 ⊢
+  have hq : q ≠ 0 := by
+    rintro rfl
+    simp at hdom0
+  field_simp
+  first
+  | linear_combination (-3) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-6) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-4) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-2) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-12) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-0.5) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-0.25) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (3) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (1) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (2) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-1.5) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-0.75) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-8) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-16) * (slope0 ^ 2 + slope1 ^ 2) * root
+  | linear_combination (-24) * (slope0 ^ 2 + slope1 ^ 2) * root
+
+end Noether.Generated
