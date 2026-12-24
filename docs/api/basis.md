@@ -24,7 +24,7 @@ whose inner products $\vect{\phi}(\vect{x})^\top \vect{\phi}(\vect{x}')$ approxi
 
 ## Local and multiscale bases
 
-`functax.basis.local` holds bases whose columns are placed where the caller wants them. `rbf_basis` evaluates $\varphi_a(\vect{x}) = K(\lVert \vect{x} - \vect{c}_a \rVert / \ell_a)$ with a Gaussian or a compactly supported Wendland kernel, and `spherical_rbf_basis` does the same in geodesic distance on the sphere. `gabor_frame` multiplies a Gaussian envelope by an oscillation, radial or directional, and `gabor_frame_grid` lays out a dyadic, redundant frame over a box. `wavelet_basis_1d` and `wavelet_basis_2d` are the orthonormal, critically sampled counterpart: the periodic Haar, db2 or db4 DWT, with $\mat{\Phi}^\top \mat{\Phi} = \mat{I}$.
+`functax.basis.local` holds bases whose columns are placed where the caller wants them. `rbf_basis` evaluates $\varphi_a(\vect{x}) = K(\lVert \vect{x} - \vect{c}_a \rVert / \ell_a)$ with a Gaussian or a compactly supported Wendland kernel, and `spherical_rbf_basis` does the same in geodesic distance on the sphere. `gabor_frame` multiplies a Gaussian envelope by an oscillation, radial or directional, and `gabor_frame_grid` lays out a dyadic, redundant frame over a box. `wave_packets` puts a plane wave of any direction under the taper $\cos^2(\pi r / 2)$ of `raised_cosine`, which is exactly zero past the half width of the packet. `wavelet_basis_1d` and `wavelet_basis_2d` are the orthonormal, critically sampled counterpart: the periodic Haar, db2 or db4 DWT, with $\mat{\Phi}^\top \mat{\Phi} = \mat{I}$.
 
 ::: functax.basis.local
 
