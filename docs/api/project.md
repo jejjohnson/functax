@@ -31,7 +31,7 @@ Take a sea-surface temperature image with cloud gaps. If you fill it once, befor
 | | `fill_gaps_direct` | `fill_gaps` |
 | --- | --- | --- |
 | Runs on | SciPy, the `functax[scipy]` extra | JAX, the `functax[jax]` extra |
-| Solver | sparse direct factorisation, to rounding | conjugate gradients, to a tolerance |
+| Solver | sparse direct factorisation, no tolerance to set | conjugate gradients, to a tolerance |
 | `jit`, `vmap`, `grad` | no | yes |
 | Several fields with one mask | leading axes of `image`, one factorisation | `jax.vmap` |
 | Laplace, 720 × 1440 with 40% cloud-shaped gaps | 2.5 s | 4.7 s |

@@ -64,8 +64,10 @@ def fill_gaps_direct(
     """The image with its holes filled by a sparse direct solve on SciPy.
 
     It solves the equations of `fill_gaps`, ∇²x = 0 (Laplace) or ∇⁴x = 0
-    (biharmonic) in the holes with the observed pixels fixed, to rounding
-    instead of to a tolerance. Use it for a fill that runs once per field: it
+    (biharmonic) in the holes with the observed pixels fixed, by one
+    factorisation instead of an iteration to a tolerance. The biharmonic system
+    is worse conditioned, so it loses digits in a very wide hole: 200 × 200
+    pixels filled from one corner come back to about 1e-8 relative. Use it for a fill that runs once per field: it
     needs the ``functax[scipy]`` extra and not JAX. Use `fill_gaps` inside a
     compiled function, or where a gradient must pass through the fill. Hole
     values in ``image`` (NaN or not) are never read.
