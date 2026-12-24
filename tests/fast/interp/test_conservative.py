@@ -150,6 +150,45 @@ class TestGeometries:
             Conservative().plan(grid, Axis(jnp.arange(3.0)))
 
 
+@pytest.mark.slow
+def test_sphere_float32_small_cells() -> None:
+    # 0.1° cells onto 4 × 4 cells of 0.05° turned by 10°, well inside them
+    lon_edges = np.arange(-103.4, -102.45, 0.1)
+    lat_edges = np.arange(31.2, 31.95, 0.1)
+    row, col = np.meshgrid(np.arange(4.0), np.arange(4.0), indexing="ij")
+    cos, sin = np.cos(np.deg2rad(10.0)), np.sin(np.deg2rad(10.0))
+    lon = -103.0 + 0.05 * (cos * col - sin * row)
+    lat = 31.5 + 0.05 * (sin * col + cos * row)
+    with jax.enable_x64(False):
+        source = RectilinearGrid(
+            tuple(
+                Axis(jnp.asarray(0.5 * (edges[:-1] + edges[1:])), edges=edges)
+                for edges in (jnp.asarray(lon_edges), jnp.asarray(lat_edges))
+            )
+        )
+        target = CurvilinearGrid(x=jnp.asarray(lon), y=jnp.asarray(lat))
+        scheme = Conservative(sphere=True, unit="degrees")
+        plan = scheme.plan(source, target, policies=Policies(outside="raise"))
+        assert plan.read.weights.dtype == jnp.float32
+        assert bool(plan.valid.all())
+        sums = np.asarray(plan.read.weights, np.float64).sum(axis=-1)
+    np.testing.assert_allclose(sums, 1.0, atol=1e-6)
+
+
+def test_polygon_weights_keep_the_dtype_of_float32_coordinates() -> None:
+    # x64 is on, as in the whole suite; the plane takes the same path
+    edges = jnp.linspace(0.0, 1.0, 12, dtype=jnp.float32)
+    source = RectilinearGrid((Axis(0.5 * (edges[:-1] + edges[1:]), edges=edges),) * 2)
+    row, col = np.meshgrid(np.arange(3.0), np.arange(3.0), indexing="ij")
+    x = jnp.asarray(0.4 + 0.07 * col - 0.01 * row, jnp.float32)
+    y = jnp.asarray(0.4 + 0.07 * row + 0.01 * col, jnp.float32)
+    plan = Conservative().plan(
+        source, CurvilinearGrid(x=x, y=y), policies=Policies(outside="raise")
+    )
+    assert plan.read.weights.dtype == jnp.float32
+    np.testing.assert_allclose(plan.read.weights.sum(axis=-1), 1.0, atol=1e-6)
+
+
 def test_config_round_trips() -> None:
     text = json.dumps(Conservative().get_config(), allow_nan=False)
     assert Scheme.from_config(json.loads(text)) == Conservative()

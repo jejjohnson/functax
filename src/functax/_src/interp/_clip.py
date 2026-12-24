@@ -23,6 +23,7 @@ require_jax(__name__)
 import dataclasses
 
 import einx
+import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Float, Int
@@ -372,10 +373,13 @@ def _spherical_areas(
         )
     if polygons.shape[1] < 3:
         return np.zeros(polygons.shape[0], polygons.dtype)
-    device_polygons = jnp.asarray(polygons)
-    signed_areas = spherical_polygon_area(device_polygons)
-    # |A|
-    areas = np.abs(np.asarray(signed_areas))
+    # float64 polygons keep their dtype when JAX's 64-bit mode is off: a cell
+    # 0.05° wide has a triple product near 1e-6, a few float32 digits
+    with jax.enable_x64(True):
+        device_polygons = jnp.asarray(polygons)
+        signed_areas = spherical_polygon_area(device_polygons)
+        # |A|
+        areas = np.abs(np.asarray(signed_areas))
     if counts is not None:
         is_polygon = counts >= 3
         areas = np.where(is_polygon, areas, 0.0)
