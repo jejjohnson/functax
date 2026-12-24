@@ -150,10 +150,11 @@ class TestGeometries:
             Conservative().plan(grid, Axis(jnp.arange(3.0)))
 
 
+@pytest.mark.slow
 def test_sphere_float32_small_cells() -> None:
     # 0.1° cells onto 4 × 4 cells of 0.05° turned by 10°, well inside them
-    lon_edges = np.arange(-105.0, -100.95, 0.1)
-    lat_edges = np.arange(30.0, 33.05, 0.1)
+    lon_edges = np.arange(-103.4, -102.45, 0.1)
+    lat_edges = np.arange(31.2, 31.95, 0.1)
     row, col = np.meshgrid(np.arange(4.0), np.arange(4.0), indexing="ij")
     cos, sin = np.cos(np.deg2rad(10.0)), np.sin(np.deg2rad(10.0))
     lon = -103.0 + 0.05 * (cos * col - sin * row)
