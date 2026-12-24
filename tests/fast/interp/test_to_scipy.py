@@ -18,11 +18,13 @@ from functax.interp import (
     BSpline,
     Conservative,
     Cubic,
+    Identity,
     Linear,
     Plan,
     Policies,
     Polyharmonic,
     Scheme,
+    Stencil,
 )
 
 
@@ -113,3 +115,10 @@ def test_a_traced_plan_says_to_leave_jit() -> None:
 
     with pytest.raises(ValidationError, match="outside jit"):
         jax.jit(export)(jnp.array([[0.5]]))
+
+
+@pytest.mark.parametrize("dtype", [jnp.float16, jnp.bfloat16])
+def test_half_precision_weights_are_refused(dtype) -> None:  # type: ignore[no-untyped-def]
+    stencil = Stencil(jnp.array([[1, 1]]), jnp.ones((1, 2), dtype), n_source=2)
+    with pytest.raises(ValidationError, match="float32 or float64"):
+        Plan(Identity(), stencil).to_scipy()

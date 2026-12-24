@@ -183,7 +183,8 @@ class Plan(eqx.Module):
             PolicyError: If the plan is not local (identity fit, stencil
                 read-out), so its weights are not sparse, or they depend on the
                 data (``missing="renormalise"``).
-            ValidationError: If the plan is traced: export it outside ``jit``.
+            ValidationError: If the plan is traced (export it outside ``jit``),
+                or its weights are not float32 or float64.
             MissingExtraError: If SciPy (the ``functax[scipy]`` extra) is
                 missing.
 
@@ -206,6 +207,12 @@ class Plan(eqx.Module):
         leaves = (stencil.indices, stencil.weights, stencil.valid)
         if any(is_tracer(leaf) for leaf in leaves):
             msg = "to_scipy() needs a concrete plan; export it outside jit"
+            raise ValidationError(msg)
+        if stencil.weights.dtype not in (jnp.float32, jnp.float64):
+            msg = (
+                "to_scipy() needs float32 or float64 weights, which SciPy's sparse "
+                f"matrices support, got {stencil.weights.dtype}"
+            )
             raise ValidationError(msg)
         sparse = import_scipy("sparse", needed_by="Plan.to_scipy")
         valid = np.array(stencil.valid)
