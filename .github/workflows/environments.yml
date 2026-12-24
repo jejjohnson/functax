@@ -51,6 +51,7 @@ jobs:
           import functax.filter
           import functax.transform
           import functax.basis.eigen
+          import functax.project
 
           north_up = np.array([1.0, 0.0, 0.0, 0.0, -1.0, 0.0])
           rowcol = functax.geometry.to_pixel(north_up, np.zeros((1, 2)))

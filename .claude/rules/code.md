@@ -18,7 +18,7 @@ paths:
 | `diffops` | derivatives of continuous fields | Wave 1 (#22) |
 | `transform` | spherical-harmonic transform, NUFFT, Chebyshev transforms; the continuous wavelet transforms on NumPy or JAX, in the NumPy-only base | Waves 1 and 4 (#23, #46), #197 |
 | `interp` | `Stencil`, `Scheme`, `Plan` and every interpolation scheme | Waves 2 and 3 |
-| `project` | least-squares, Galerkin and variational fits, and gap fill | Wave 3 (#42) |
+| `project` | least-squares, Galerkin and variational fits, and gap fill; the gap fill on SciPy, `fill_gaps_direct`, in the base install (it needs the `scipy` extra when it runs) | Wave 3 (#42), #240 |
 | `quad` | quadrature rules on intervals and the sphere | Waves 1 and 4 (#20, #44, #45) |
 | `transfer` | grid transfer between nested grids: the coarse grid, prolongation P with the restriction R = M_H⁻¹ Pᵀ M_h, Galerkin coarse operators; the trace onto a curve rule and the boundary curve of a grid | #212, #213 |
 | `filter` | discrete filters on grids (separable smoothing, windowed statistics), on NumPy or JAX, with SciPy's boundary names and the masked-gap rule; in the NumPy-only base; filter plans with a hand-written adjoint, loaded lazily with the `jax` extra | #184 (#185 to #189), #211 |
@@ -86,7 +86,7 @@ Each foundation brings a rule. Breaking one runs fine on your example and fails 
 | Simple, ordinary or universal kriging, a GP posterior mean and variance on scattered sources, a dense posterior covariance with samples | `Kriging` (a `GaussianPlan` with a `KernelCovariance`, `functax.interp`) |
 | `np.linalg.lstsq` onto a basis, a ridge regression, a projection with quadrature weights | `least_squares`, `galerkin` (`functax.project`) |
 | A hand-rolled 3D-Var / DIVA-style smoothing solve, (HᵀR⁻¹H + λLᵀL)x = HᵀR⁻¹y, with H, R⁻¹ and L as operators | `Variational` (`functax.project`), a `Fit` that sits in a `Plan` |
-| A Jacobi or SOR loop that fills NaN holes, a Laplace or biharmonic inpaint | `fill_gaps` (`functax.project`) |
+| A Jacobi or SOR loop that fills NaN holes, a Laplace or biharmonic inpaint | `fill_gaps_direct` for a fill done once per field (SciPy, no JAX), `fill_gaps` inside a compiled function or under a gradient (`functax.project`) |
 | `scipy.signal.resample`, an FFT zero-padding to upsample a periodic signal, geonnax `band_limited_resize` on one axis | `Fourier` and its `Plan` (`functax.interp`), with an adjoint |
 | `scipy.ndimage.gaussian_filter`, `uniform_filter`, `correlate1d` or `correlate` on a grid, `fftconvolve` with a disc, `median_filter`, `percentile_filter` or `generic_filter`, a hand-built stack of shifted windows, `cv2.bilateralFilter` or an edge-preserving smoother, a hand-written moving average, zero padding before smoothing, a local mean and variance for despeckling | `gaussian_filter`, `box_filter`, `correlate1d`, `local_moments`, `fft_filter` for a wide or non-separable kernel, `median_filter`, `percentile_filter`, `window_map` for windowed statistics, `bilateral_filter` for edges (`functax.filter`): NumPy or JAX, SciPy's boundary names, `mask=` for gaps |
 | The transpose of a blur or a point-spread function for a gradient, the forward filter used as its own adjoint, a masked normalised convolution inside a retrieval | `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter` and their `FilterPlan` (`functax.filter`): `plan.adjoint`, `plan.operator()`, `self_adjoint`; they need the `functax[jax]` extra and load lazily |
@@ -107,7 +107,7 @@ Everything composes because it keeps these contracts; the tests in "What enforce
 
 ### 2. The two installs
 
-- A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax.filter`, `functax.transform`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`, `functax._src.filter`, `functax._src.transform._wavelet`, `functax._src.transform._wavelet_2d`, `functax.basis` (its `__init__`), `functax.basis.eigen`, `functax._src.basis._eof`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
+- A module in the NumPy-only base (`functax`, `functax.geometry`, `functax.geometry.affine`, `functax.filter`, `functax.transform`, `functax._src._backend`, `functax._src.geometry._affine`, `functax._src.geometry._transform`, `functax._src.filter`, `functax._src.transform._wavelet`, `functax._src.transform._wavelet_2d`, `functax.project`, `functax._src.project._fill_direct`, `functax.basis` (its `__init__`), `functax.basis.eigen`, `functax._src.basis._eof`) imports nothing from the `jax` extra at module level. A JAX type it needs to re-export is reached lazily, through a module `__getattr__`.
 - Every other module calls `require_jax(__name__)` before its first JAX import.
 - A module that joins the base adds itself to `BASE_MODULES` in `tests/integration/test_install.py` and to the imports in the `base-install` job of `environments.yml`.
 

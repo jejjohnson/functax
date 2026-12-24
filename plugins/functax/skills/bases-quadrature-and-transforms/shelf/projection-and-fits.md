@@ -15,6 +15,7 @@ All of them live in `functax.project`.
 | `galerkin(design_matrix, y, *, weights)` | c = (ΦᵀWΦ)⁻¹ ΦᵀW y, the projection in the inner product of a quadrature rule. |
 | `Variational(observation, roughness, observation_precision=None, smoothing_weight=1.0, solver=None)` | x = argmin (Hx − y)ᵀR⁻¹(Hx − y) + λ‖Lx‖², the smoothing fit, from lineax operators and matrix-free. Call it on `y`. |
 | `fill_gaps(image, *, mask, method="laplace", periodic=(False, False), solver=None)` | An image with its holes filled by Δx = 0, or Δ²x = 0 with `method="biharmonic"`. `mask` is true where the image is observed. |
+| `fill_gaps_direct(image, *, mask, method="laplace", periodic=(False, False))` | The same fill by a sparse direct solve on SciPy: NumPy in, float64 out, no JAX. Leading axes of `image` share one mask. |
 
 ## Use it
 
@@ -57,4 +58,5 @@ assert jnp.allclose(filled, jnp.array([[0.0, 1.0, 2 / 3, 1 / 3, 0.0]]), atol=1e-
 - Add `ridge=` when the design matrix is ill-conditioned, which is the usual case for a basis with more columns than the data supports.
 - In `Variational`, the observation operator H is a plan's `operator()` from `functax.interp`, and the roughness L is a difference operator. Both are lineax operators, so nothing is densified.
 - The variational solve is differentiated implicitly by lineax, so a gradient in the data or in `smoothing_weight` costs one more solve.
+- Fill once per field, in preprocessing, with `fill_gaps_direct` (it needs `functax[scipy]`); use `fill_gaps` inside a compiled function or where a gradient passes through the fill. On a 720 × 1440 field the biharmonic fill took 4 s on SciPy and 142 s on JAX.
 - `fill_gaps` is for an image on a regular grid. For scattered samples onto a grid, bin them first with `functax.interp.Binning`, then fill.

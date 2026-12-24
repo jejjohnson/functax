@@ -25,20 +25,16 @@ import lineax as lx
 from jaxtyping import Array, ArrayLike, Bool, Float
 
 from functax._src._checks import check_values, require_floating
+from functax._src.project._fill_direct import check_fill_options
 from functax._src.project._variational import default_solver
 from functax.exceptions import ValidationError
 
 
 __all__ = [
-    "FILL_METHODS",
     "fill_gaps",
     "mirror_laplacian",
     "periodic_laplacian",
 ]
-
-
-FILL_METHODS: tuple[str, ...] = ("laplace", "biharmonic")
-"""The gap fills: ∇²x = 0 or ∇⁴x = 0 in the holes."""
 
 
 def mirror_laplacian(image: Float[Array, "row col"]) -> Float[Array, "row col"]:
@@ -169,7 +165,9 @@ def fill_gaps(
     symmetric positive definite when every connected hole touches an observed
     pixel, so CG solves it matrix-free. The holes then satisfy ∇²x = 0 or
     ∇⁴x = 0, the two named cases of `Variational` as the observation error
-    goes to zero. Hole values in ``image`` (NaN or not) are never read.
+    goes to zero. Hole values in ``image`` (NaN or not) are never read. For a
+    fill that runs once per field, outside any compiled function,
+    `fill_gaps_direct` solves the same system on SciPy without JAX.
 
     Algorithm:
         1. y₀ = Py, the observed pixels with the holes zeroed.
@@ -227,13 +225,7 @@ def fill_gaps(
             f"{mask.dtype} {mask.shape}"
         )
         raise ValidationError(msg)
-    if method not in FILL_METHODS:
-        msg = f"'method' must be one of {FILL_METHODS}, got {method!r}"
-        raise ValidationError(msg)
-    periodic = tuple(periodic)
-    if len(periodic) != 2 or not all(isinstance(wraps, bool) for wraps in periodic):
-        msg = f"'periodic' must be two booleans (row, col), got {periodic!r}"
-        raise ValidationError(msg)
+    periodic = check_fill_options(method, periodic)
     # P = 0: no observed pixel to fill from
     any_observed = einx.any("[row col]", mask)
     none_observed = ~any_observed

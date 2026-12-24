@@ -351,9 +351,10 @@ title = "Projection and gap filling"
 role = "algorithm"
 unit = "project"
 skill = "bases-quadrature-and-transforms"
-covers = "ridge least squares, Galerkin projection, the variational smoothing fit and Laplace gap filling"
+covers = "ridge least squares, Galerkin projection, the variational smoothing fit, and Laplace and biharmonic gap filling on JAX or SciPy"
 names = [
     "functax.project.Variational", "functax.project.fill_gaps",
+    "functax.project.fill_gaps_direct",
     "functax.project.galerkin", "functax.project.least_squares",
 ]
 
