@@ -265,6 +265,7 @@ covers = "Laplacian eigenfunctions, Fourier and seasonal features, Legendre func
 names = [
     "functax.basis.features.fourier_features",
     "functax.basis.features.gaussian_window_features",
+    "functax.basis.features.hat_features",
     "functax.basis.features.rff_cosine_forward", "functax.basis.features.rff_forward",
     "functax.basis.features.seasonal_features",
     "functax.basis.features.seasonal_frequencies",

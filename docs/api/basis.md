@@ -10,7 +10,7 @@ $$
 \vect{\phi}(\vect{x}) = F^{-1/2} [\cos(\vect{x}^\top \mat{W} / \ell), \sin(\vect{x}^\top \mat{W} / \ell)],
 $$
 
-whose inner products $\vect{\phi}(\vect{x})^\top \vect{\phi}(\vect{x}')$ approximate the stationary kernel that $\mat{W}$ was drawn from. Drawing $\mat{W}$ is sampling, so it stays with the library that owns the kernel (kernellib or geonnax); no function here takes a PRNG key. `rff_cosine_forward` is the single-cosine form with random phases, `fourier_features` the cosines and sines at dyadic frequencies $2\pi 2^d$, `seasonal_features` those at the harmonics of given periods, and `gaussian_window_features` Gaussian windows in time. The names and signatures are geonnax's, and the outputs equal geonnax `be5537d` to $10^{-12}$ relative in float64.
+whose inner products $\vect{\phi}(\vect{x})^\top \vect{\phi}(\vect{x}')$ approximate the stationary kernel that $\mat{W}$ was drawn from. Drawing $\mat{W}$ is sampling, so it stays with the library that owns the kernel (kernellib or geonnax); no function here takes a PRNG key. `rff_cosine_forward` is the single-cosine form with random phases, `fourier_features` the cosines and sines at dyadic frequencies $2\pi 2^d$, `seasonal_features` those at the harmonics of given periods, `gaussian_window_features` Gaussian windows in time, and `hat_features` the piecewise-linear windows on given knots, whose coefficients are the values at the knots. Apart from `hat_features`, the names and signatures are geonnax's, and the outputs equal geonnax `be5537d` to $10^{-12}$ relative in float64.
 
 ::: functax.basis.features
 

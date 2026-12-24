@@ -17,9 +17,11 @@ require_jax(__name__)
 from collections.abc import Sequence
 
 import einx
+import jax
 import jax.numpy as jnp
 from jaxtyping import Array, Float, Real
 
+from functax._src._checks import check_values
 from functax._src._dtypes import promote_integers
 from functax.exceptions import ValidationError
 
@@ -27,6 +29,7 @@ from functax.exceptions import ValidationError
 __all__ = [
     "fourier_features",
     "gaussian_window_features",
+    "hat_features",
     "rff_cosine_forward",
     "rff_forward",
     "seasonal_features",
@@ -357,3 +360,76 @@ def gaussian_window_features(
     exponent = -0.5 * scaled**2
     # χ_a = exp(−(t − t_a)²/(2T_a²))
     return jnp.exp(exponent)
+
+
+def hat_features(
+    t: Float[Array, " sample"],
+    knots: Float[Array, " feature"],
+) -> Float[Array, "sample feature"]:
+    """Piecewise-linear windows on knots in time, so coefficients are knot values.
+
+    χ_a(t) = max(0, min((t − t_{a−1})/(t_a − t_{a−1}), (t_{a+1} − t)/(t_{a+1} − t_a))):
+    the hat on the knot t_a, 1 there, 0 at the neighbouring knots and linear in
+    between. The first and the last hat hold the value 1 outside the knots, as
+    `jax.numpy.interp` does, so the rows sum to 1 at every time and ∑_a w_a χ_a(t)
+    is the linear interpolant of the values w_a.
+
+    Each hat has a kink at its knots. An ODE solver that steps across a knot
+    loses order, so pass the knots as step times; the gradient with respect to
+    ``t`` at a knot is one-sided.
+
+    Args:
+        t: The time at each sample.
+        knots: The knots t_a, strictly increasing and not necessarily evenly
+            spaced.
+
+    Returns:
+        χ_a(t), one column per knot.
+
+    Raises:
+        ValidationError: If ``knots`` is empty, not one-dimensional or not
+            strictly increasing. The order of traced knots is checked when the
+            compiled code runs.
+
+    Examples:
+        Halfway between two knots each carries half of the weight, and past the
+        last knot its value is held:
+
+        >>> import jax.numpy as jnp
+        >>> from functax.basis.features import hat_features
+        >>> knots = jnp.array([0.0, 1.0, 3.0])
+        >>> hat_features(jnp.array([0.5, 10.0]), knots).tolist()
+        [[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]]
+
+        The expansion is the linear interpolant of its coefficients:
+
+        >>> t = jnp.linspace(-1.0, 4.0, 11)
+        >>> values = jnp.array([1.0, 2.0, 4.0])
+        >>> expansion = hat_features(t, knots) @ values
+        >>> bool(jnp.allclose(expansion, jnp.interp(t, knots, values)))
+        True
+
+        Knots that do not increase are rejected:
+
+        >>> hat_features(
+        ...     t, jnp.array([0.0, 0.0])
+        ... )  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        ValidationError: 'knots' must be strictly increasing, got array([0., 0.])
+    """
+    if knots.ndim != 1 or knots.size == 0:
+        msg = f"'knots' must be one-dimensional and non-empty, got shape {knots.shape}"
+        raise ValidationError(msg)
+    knots = promote_integers(knots)
+    # written so that a NaN knot fails too
+    unordered = ~jnp.all(jnp.diff(knots) > 0)
+    knots = check_values(knots, unordered, "'knots' must be strictly increasing")
+    # e_a, the values that are 1 at t_a and 0 at every other knot
+    unit_values = jnp.eye(knots.size, dtype=knots.dtype)
+
+    def hat(values: Float[Array, " feature"]) -> Float[Array, " sample"]:
+        # χ_a(t), the linear interpolant of e_a
+        return jnp.interp(t, knots, values)
+
+    return jax.vmap(hat, out_axes=1)(unit_values)

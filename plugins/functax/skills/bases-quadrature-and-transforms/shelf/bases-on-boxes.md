@@ -16,6 +16,7 @@ Each family lives in its own submodule of `functax.basis`.
 | `functax.basis.features` | `fourier_features(x, max_degree)` | Cosines and sines of a coordinate at dyadic frequencies. |
 | | `seasonal_features(x, periods, harmonics)`, `seasonal_frequencies(periods, harmonics)` | Cosines and sines of a time at the harmonics of given periods, and those frequencies. |
 | | `gaussian_window_features(t, centers, widths)` | Gaussian windows in time. |
+| | `hat_features(t, knots)` | Piecewise-linear windows on knots in time, so the coefficients are the values at the knots. |
 | | `rff_forward(W, lengthscale, n_features, x)`, `rff_cosine_forward(W, b, lengthscale, n_features, x)` | Random Fourier features at given frequencies, for one point `x`. |
 | `functax.basis.polynomial` | `legendre_polynomials(t, l_max)`, `legendre_series(x, coeffs)` | The Legendre polynomials, and a Legendre series evaluated elementwise. |
 | | `associated_legendre(t, l_max)`, `associated_legendre_indices(l_max)` | The associated Legendre functions and the `(l, m)` of each column. |

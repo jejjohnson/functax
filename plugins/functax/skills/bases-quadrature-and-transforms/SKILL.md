@@ -95,7 +95,7 @@ Open the one the task needs; do not read them all.
 <!-- shelf:begin -->
 | Role | Entry | Covers | Names |
 |---|---|---|---|
-| ① primitive | [Bases on lines and boxes](shelf/bases-on-boxes.md) | Laplacian eigenfunctions, Fourier and seasonal features, Legendre functions, radial bases, Gabor frames, wave packets, wavelets and vector atoms | 26 |
+| ① primitive | [Bases on lines and boxes](shelf/bases-on-boxes.md) | Laplacian eigenfunctions, Fourier and seasonal features, Legendre functions, radial bases, Gabor frames, wave packets, wavelets and vector atoms | 27 |
 | ① primitive | [Bases on the sphere](shelf/bases-on-the-sphere.md) | real and vector spherical harmonics, needlets, shell bases and Slepian functions of a cap or a region | 15 |
 | ① primitive | [Bases from data, graphs and meshes](shelf/data-driven-bases.md) | empirical orthogonal functions and the eigenpairs of a graph or a mesh Laplacian | 3 |
 | ⓪ structure | [Quadrature rules](shelf/quadrature.md) | rules as data on an interval, a sphere, a curve and the cells of a grid | 13 |
