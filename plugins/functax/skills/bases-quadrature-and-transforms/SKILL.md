@@ -35,7 +35,8 @@ The geometry these take is in `functax:function-approximation-with-functax`.
 | A flux across a transect | `functax.quad.polyline` and its normals |
 | ∇f, ∇ · u, Δf of a callable field | `functax.diffops.gradient`, `divergence`, `laplacian` |
 | Grid values to coefficients, repeatedly | a class of `functax.transform` |
-| Holes in an image | `functax.project.fill_gaps` |
+| Holes in an image, filled once | `functax.project.fill_gaps_direct` (SciPy, no JAX) |
+| Holes in an image, inside a compiled function | `functax.project.fill_gaps` |
 
 ## Worked example
 
@@ -84,7 +85,7 @@ assert jnp.allclose(laplace_beltrami(lambda m: m[0])(n), -2.0 * n[0], atol=1e-5)
 | An SVD of a data matrix for PCA modes | `eof_basis(data, n_modes)` |
 | `jax.jacfwd` and a trace for a divergence | `divergence(u)` |
 | A DCT for Chebyshev coefficients | `ChebyshevTransform1D(n).to_spectral(u)` |
-| A Jacobi iteration to inpaint an image | `fill_gaps(image, mask=...)` |
+| A Jacobi iteration to inpaint an image | `fill_gaps_direct(image, mask=...)`, or `fill_gaps` under `jit` |
 
 ## The shelf
 
@@ -99,7 +100,7 @@ Open the one the task needs; do not read them all.
 | ① primitive | [Bases from data, graphs and meshes](shelf/data-driven-bases.md) | empirical orthogonal functions and the eigenpairs of a graph or a mesh Laplacian | 3 |
 | ⓪ structure | [Quadrature rules](shelf/quadrature.md) | rules as data on an interval, a sphere, a curve and the cells of a grid | 13 |
 | ① primitive | [Derivatives of fields](shelf/derivatives.md) | gradient, divergence, curl, Laplacian and Jacobian of a callable field, and the surface operators on the sphere | 8 |
-| ④ algorithm | [Projection and gap filling](shelf/projection-and-fits.md) | ridge least squares, Galerkin projection, the variational smoothing fit and Laplace gap filling | 4 |
+| ④ algorithm | [Projection and gap filling](shelf/projection-and-fits.md) | ridge least squares, Galerkin projection, the variational smoothing fit, and Laplace and biharmonic gap filling on JAX or SciPy | 5 |
 | ① primitive | [Filters on grids](shelf/grid-filters.md) | Gaussian and box smoothing, 1-D correlation, wide kernels through the FFT, local mean and variance, sliding-window median, percentiles and reductions, the (joint) bilateral filter, a radial band-pass in Fourier space, and FIR and Butterworth design with zero-phase application, on NumPy or JAX, with SciPy's boundary modes and masked gaps | 18 |
 | ② strategy | [Filters as plans with an adjoint](shelf/filter-plans.md) | a linear filter frozen against a grid and a mask, with its transpose written by hand, a lineax view and a self_adjoint flag, for gradients through a blur or a point-spread function | 7 |
 | setup | [Transforms](shelf/transforms.md) | Chebyshev, spherical-harmonic and spherical-wavelet transforms, non-uniform Fourier transforms, and the 1-D and directional 2-D continuous wavelet transforms on NumPy or JAX | 16 |

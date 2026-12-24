@@ -1,6 +1,6 @@
 # Projection
 
-A projection is a fit from data to coefficients, $\vect{c} = \mathcal{S}(\vect{y})$. Each fit here is linear in $\vect{y}$ and solves through lineax, so it traces under `jit`, `vmap` and `grad`, and its gradients come from lineax's implicit differentiation of the solve.
+A projection is a fit from data to coefficients, $\vect{c} = \mathcal{S}(\vect{y})$. Each fit here is linear in $\vect{y}$ and solves through lineax, so it traces under `jit`, `vmap` and `grad`, and its gradients come from lineax's implicit differentiation of the solve. The one exception is `fill_gaps_direct`, which runs on SciPy, outside JAX.
 
 ## Least squares and Galerkin
 
@@ -23,5 +23,22 @@ The three operators arrive as lineax operators (a plan's `operator()`, a diagona
 `periodic=(row, col)` wraps an axis instead, so on a periodic axis of length $n$ the neighbours of index $j$ are $j \pm 1 \bmod n$, and a hole can reach observed pixels across the seam. `periodic=(False, True)` joins the east and west edges of a global longitude grid, as xrtoolz's `fillnan_laplacian(boundary="wrap")` does. On a ring of four, $[0, ?, 3, ?]$ fills to $[0, 1.5, 3, 1.5]$, where mirror edges give $[0, 1.5, 3, 3]$.
 
 The Laplace fill equals xrtoolz's `fillnan_laplacian` with `boundary="reflect"` run to convergence: its red/black Gauss–Seidel sweeps have the same discrete equation as their fixed point, and a pinned test checks the two to $10^{-12}$ relative to the image scale.
+
+### Which gap fill
+
+Take a sea-surface temperature image with cloud gaps. If you fill it once, before anything is compiled, use `fill_gaps_direct`. If the fill sits inside a compiled function, or a gradient must pass through it, use `fill_gaps`. Both solve the same equations.
+
+| | `fill_gaps_direct` | `fill_gaps` |
+| --- | --- | --- |
+| Runs on | SciPy, the `functax[scipy]` extra | JAX, the `functax[jax]` extra |
+| Solver | sparse direct factorisation, no tolerance to set | conjugate gradients, to a tolerance |
+| `jit`, `vmap`, `grad` | no | yes |
+| Several fields with one mask | leading axes of `image`, one factorisation | `jax.vmap` |
+| Laplace, 720 × 1440 with 40% cloud-shaped gaps | 2.5 s | 4.7 s |
+| Biharmonic, the same field | 4.1 s | 142 s |
+
+The times are from one run each on 4 CPU cores without a GPU, in float64, with periodic longitudes. The JAX Laplace time leaves out compilation, and the biharmonic one includes it.
+
+The cost of the direct solve follows the holes and not the image, so a field that is almost entirely missing needs the most time and memory.
 
 ::: functax.project

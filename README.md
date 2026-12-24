@@ -75,7 +75,7 @@ Each operation has its own module, and each reads or writes the expansion above.
 | Interpolate | $`\mathbf{y} = \mathbf{H} \mathbf{x}`$, and $`\mathbf{H}^\top \mathbf{r}`$ back | `functax.interp` | `Plan`, `Linear`, `Cubic`, `BSpline`, `Conservative`, `RBF`, `Kriging` |
 | Differentiate | $`\nabla x`$, $`\nabla \cdot \mathbf{u}`$, $`\nabla^2 x`$, and $`\nabla_S x`$, $`\Delta_S x`$ on the sphere | `functax.diffops` | `gradient`, `divergence`, `laplacian`, `surface_grad`, `laplace_beltrami` |
 | Integrate | $`\int_\Omega x(\mathbf{s}) \mathrm{d}\mathbf{s} \approx \sum_n w_n x(\mathbf{s}_n)`$ | `functax.quad` | `Rule`, `gauss_legendre`, `clenshaw_curtis`, `SphereRule`, `cell_area` |
-| Project | $`\hat{\mathbf{z}} = \mathrm{argmin}_{\mathbf{z}} \Vert \boldsymbol{\Phi} \mathbf{z} - \mathbf{y} \Vert^2 + \alpha \Vert \mathbf{z} \Vert^2`$ | `functax.project` | `least_squares`, `galerkin`, `Variational`, `fill_gaps` |
+| Project | $`\hat{\mathbf{z}} = \mathrm{argmin}_{\mathbf{z}} \Vert \boldsymbol{\Phi} \mathbf{z} - \mathbf{y} \Vert^2 + \alpha \Vert \mathbf{z} \Vert^2`$ | `functax.project` | `least_squares`, `galerkin`, `Variational`, `fill_gaps`, `fill_gaps_direct` |
 | Transform | $`\mathbf{x} = \boldsymbol{\Phi} \mathbf{z}`$ and $`\mathbf{z} = \boldsymbol{\Phi}^\top \mathbf{W} \mathbf{x}`$ | `functax.transform` | `SphericalHarmonicTransform`, `SphericalWaveletTransform`, `nonuniform_rfft`, `ChebyshevTransform1D` |
 
 A plan first fits the samples and then reads the fit out, so it applies $`\mathbf{H} \mathcal{S}(\mathbf{x})`$ with a fit $`\mathcal{S}`$ and, when $`\mathcal{S}`$ is linear, its adjoint is $`\mathcal{S}^\top \mathbf{H}^\top`$. For `Nearest`, `Linear` and `Cubic` the fit is the identity, while `BSpline` prefilters and `RBF` and `Kriging` solve a kernel system. `Pchip`, `Akima` and `Steffen` fit slopes that depend on the data, so their plans have no fixed adjoint, and `plan.linearize(y)` gives one at $`\mathbf{y}`$. Derivatives are taken by autodiff of the expansion at one point, while derivatives on grids belong to gridax, finitevolX and spectraldiffx. The transform's analysis line is the spherical-harmonic one, where $`\mathbf{W}`$ holds the weights of a quadrature rule on the grid. The [guides](https://jejjohnson.github.io/functax/) derive each of these and say where they stop holding.
@@ -88,7 +88,7 @@ functax is not on PyPI yet, so install it from GitHub with [uv](https://docs.ast
 uv add "functax @ git+https://github.com/jejjohnson/functax.git"
 ```
 
-The base install depends on NumPy alone and holds the affine raster kernels in `functax.geometry.affine`, so NumPy-only libraries such as geoarray can use them without JAX. The `jax` extra brings in JAX, Equinox, lineax, einx and jaxtyping for every other module, and the `scipy` extra brings `scipy.spatial`, which the `InverseDistance`, `Conservative` and `Delaunay` plans build with. Without the extra a module needs, its import (or the plan build) raises a `MissingExtraError` that names it.
+The base install depends on NumPy alone and holds the affine raster kernels in `functax.geometry.affine`, so NumPy-only libraries such as geoarray can use them without JAX. The `jax` extra brings in JAX, Equinox, lineax, einx and jaxtyping for every other module, and the `scipy` extra brings `scipy.spatial`, which the `InverseDistance`, `Conservative` and `Delaunay` plans build with, and the sparse solver of `fill_gaps_direct`. Without the extra a module needs, its import (or the plan build) raises a `MissingExtraError` that names it.
 
 ```bash
 uv add "functax[jax] @ git+https://github.com/jejjohnson/functax.git"
@@ -183,7 +183,7 @@ Each module links to its API page, and the [capabilities page](https://jejjohnso
 | [`interp`](https://jejjohnson.github.io/functax/reference/interp/) | `Plan`; `Nearest`, `Linear`, `Cubic`, `BSpline`, `Tensor`; `CubicSpline`, `Pchip`, `Akima`, `Steffen`; `InverseDistance`, `Delaunay`, `Binning`, `Conservative`; `RBF`, `Kriging`; `Fourier`, `Chebyshev`; `Policies`, `compose` | a scheme is settings, and `scheme.plan(source, target)` freezes it into a plan |
 | [`diffops`](https://jejjohnson.github.io/functax/reference/diffops/) | `gradient`, `divergence`, `curl2d`, `laplacian`, `jacobian_field`, `surface_grad`, `surface_grad_enu`, `laplace_beltrami` | by autodiff at one point; batch with `jax.vmap` |
 | [`quad`](https://jejjohnson.github.io/functax/reference/quad/) | `Rule`, `SphereRule`, `CurveRule`; `gauss_legendre`, `clenshaw_curtis`, `trapezoid`, `simpson`; `sphere_gauss_legendre`, `sphere_latlon`, `sphere_healpix`, `sphere_fibonacci`; `cell_area`, `polyline` | a rule is data (nodes and weights); integrix sums it |
-| [`project`](https://jejjohnson.github.io/functax/reference/project/) | `least_squares`, `galerkin`, `Variational`, `fill_gaps` | fits from data to coefficients |
+| [`project`](https://jejjohnson.github.io/functax/reference/project/) | `least_squares`, `galerkin`, `Variational`, `fill_gaps`, `fill_gaps_direct` | fits from data to coefficients; `fill_gaps_direct` runs on SciPy without JAX |
 | [`transform`](https://jejjohnson.github.io/functax/reference/transform/) | `SphericalHarmonicTransform`, `SphericalWaveletTransform`, `nonuniform_rfft`, `nonuniform_irfft`, `ChebyshevTransform1D`, `ChebyshevTransform2D` | between values and coefficients |
 
 ## 🖼️ Gallery
