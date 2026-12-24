@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.22](https://github.com/jejjohnson/functax/compare/v0.0.21...v0.0.22) (2026-12-24)
+
+
+### Bug Fixes
+
+* **geometry:** keep the digits of the area of a small spherical polygon ([#250](https://github.com/jejjohnson/functax/issues/250)) ([6685362](https://github.com/jejjohnson/functax/commit/6685362f96ab7b98f2ed8e4b98d9b6b9d47520b3))
+
 ## [0.0.21](https://github.com/jejjohnson/functax/compare/v0.0.20...v0.0.21) (2026-12-24)
 
 
