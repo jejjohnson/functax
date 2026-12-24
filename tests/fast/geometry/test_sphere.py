@@ -143,22 +143,18 @@ class TestSphericalPolygonArea:
 
 
 def test_the_area_of_a_small_cell_keeps_its_digits() -> None:
-    # a 100 m square on the Earth: the sum over a 4 × 4 split of it
-    side = 100.0 / 6.371e6
-    ticks = side * np.linspace(-0.5, 0.5, 5)
-    x, y = np.meshgrid(ticks, ticks, indexing="ij")
-    # the gnomonic plane about (0.6, 0, 0.8), where great circles are straight
-    points = (
-        np.array([0.6, 0.0, 0.8])
-        + x[..., None] * np.array([0.0, 1.0, 0.0])
-        + y[..., None] * np.array([-0.8, 0.0, 0.6])
+    # cells 0.001° (110 m) wide, against Δλ (sin φ₁ − sin φ₀); their sides are great
+    # circles, not parallels, which matters below 1e-10 at this size
+    step = 1e-3
+    lon, lat = np.random.default_rng(0).uniform([-180, -60], [180, 60], (50, 2)).T
+    corners = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    lonlat = np.stack(
+        [np.stack([lon + a * step, lat + b * step], -1) for a, b in corners], 1
     )
-    points = points / np.linalg.norm(points, axis=-1, keepdims=True)
-
-    def cells(nodes: np.ndarray) -> np.ndarray:
-        corners = nodes[:-1, :-1], nodes[1:, :-1], nodes[1:, 1:], nodes[:-1, 1:]
-        return np.stack(corners, axis=2).reshape(-1, 4, 3)
-
-    whole = spherical_polygon_area(jnp.asarray(cells(points[::4, ::4])))
-    parts = spherical_polygon_area(jnp.asarray(cells(points)))
-    np.testing.assert_allclose(parts.sum(), whole[0], rtol=1e-9)
+    vertices = lonlat_to_unit(jnp.asarray(lonlat.reshape(-1, 2)), unit="degrees")
+    area = spherical_polygon_area(vertices.reshape(-1, 4, 3))
+    width = np.deg2rad(step)
+    # sin φ₁ − sin φ₀ = 2 cos((φ₀ + φ₁)/2) sin(Δφ/2)
+    middle = np.deg2rad(lat + step / 2)
+    expected = width * 2.0 * np.cos(middle) * np.sin(width / 2)
+    np.testing.assert_allclose(area, expected, rtol=1e-9)

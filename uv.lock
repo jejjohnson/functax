@@ -526,7 +526,7 @@ wheels = [
 
 [[package]]
 name = "functax"
-version = "0.0.21"
+version = "0.0.18"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
