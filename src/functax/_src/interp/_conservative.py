@@ -27,6 +27,7 @@ from typing import Any
 
 import einx
 import equinox as eqx
+import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Bool, Float, Int
@@ -256,30 +257,50 @@ def _corner_cells(
     )
 
 
+def _host_unit_vectors(
+    lonlat: Float[np.ndarray, "row col 2"], unit: str
+) -> Float[np.ndarray, "row col 3"]:
+    """`lonlat_to_unit` on the host, in float64 whether JAX's 64-bit mode is on or not.
+
+    A float32 unit vector is off by 6e-8, which is 1e-4 of a cell 0.05° wide.
+    """
+    with jax.enable_x64(True):
+        device_lonlat = jnp.asarray(lonlat)
+        unit_vectors = lonlat_to_unit(device_lonlat, unit=unit)
+        return np.asarray(unit_vectors)
+
+
+def _coordinate_dtype(geometry: CurvilinearGrid | RectilinearGrid) -> np.dtype:
+    """The dtype of a grid's coordinates, which the remapping weights keep."""
+    if isinstance(geometry, CurvilinearGrid):
+        return np.result_type(geometry.x.dtype, geometry.y.dtype)
+    return np.result_type(*(axis.values.dtype for axis in geometry.axes))
+
+
 def _polygon_cells(
     geometry: Any, name: str, unit: str | None
 ) -> Float[np.ndarray, "cell 4 dim"]:
     """The quadrilateral cells of a 2-D grid: (``x``, ``y``) corners, or unit vectors.
 
     ``unit`` is that of the longitude and latitude (λ, φ) on the sphere, and
-    ``None`` in the plane.
+    ``None`` in the plane. The corners are in float64 for any input dtype.
 
     A `CurvilinearGrid` gives its cells by `_node_corners`; a 2-D
     `RectilinearGrid` has its axes in (``x``, ``y``) order, (λ, φ) on the
     sphere, as a target read on a curvilinear source does.
     """
     if isinstance(geometry, CurvilinearGrid):
-        node_x = np.asarray(geometry.x)
-        node_y = np.asarray(geometry.y)
+        node_x = np.asarray(geometry.x, dtype=np.float64)
+        node_y = np.asarray(geometry.y, dtype=np.float64)
         nodes = einx.id("row col, row col -> row col (1 + 1)", node_x, node_y)
         if unit is not None:
-            device_nodes = jnp.asarray(nodes)
-            unit_nodes = lonlat_to_unit(device_nodes, unit=unit)
-            nodes = np.asarray(unit_nodes)
+            nodes = _host_unit_vectors(nodes, unit)
         corners = _node_corners(nodes, sphere=unit is not None)
         return _corner_cells(corners)
     if isinstance(geometry, RectilinearGrid) and len(geometry.axes) == 2:
-        x_edges, y_edges = (np.asarray(axis.cell_edges()) for axis in geometry.axes)
+        x_edges, y_edges = (
+            np.asarray(axis.cell_edges(), dtype=np.float64) for axis in geometry.axes
+        )
         if unit is not None:
             # a latitude edge past the pole would wrap over it
             pole = 90.0 if unit == "degrees" else math.pi / 2
@@ -287,9 +308,7 @@ def _polygon_cells(
         x, y = np.meshgrid(x_edges, y_edges, indexing="ij")
         corners = einx.id("row col, row col -> row col (1 + 1)", x, y)
         if unit is not None:
-            device_corners = jnp.asarray(corners)
-            unit_corners = lonlat_to_unit(device_corners, unit=unit)
-            corners = np.asarray(unit_corners)
+            corners = _host_unit_vectors(corners, unit)
         return _corner_cells(corners)
     msg = (
         f"'{name}' must be a CurvilinearGrid or a 2-D RectilinearGrid for "
@@ -366,6 +385,9 @@ def polygon_stencil_of_cells(
         weights = einx.divide(
             "target tap, target -> target tap", weights, safe_fraction
         )
+    # coverage is judged in float64; the weights keep the coordinates' dtype
+    dtype = np.result_type(_coordinate_dtype(source), _coordinate_dtype(target))
+    weights = weights.astype(dtype)
     n_source = source_cells.shape[0]
     return _policy_stencil(indices, weights, covered, touched, n_source, policies)
 
@@ -399,7 +421,9 @@ class Conservative(Scheme):
     cell, and areas are spherical excesses (`spherical_polygon_area`). A 2-D
     `RectilinearGrid` on this path has its axes in (``x``, ``y``) order, as when it is
     a target read on a curvilinear source; a target cell is covered when its
-    overlaps sum to its area to 1e-9 relative.
+    overlaps sum to its area to 1e-9 relative. This path computes in float64
+    for any coordinate dtype, with JAX's 64-bit mode on or off, and only the
+    final weights are cast to the coordinates' dtype.
 
     The policies act on cells. Under ``outside="nan"`` a target cell not
     inside the source cells is invalid; ``"raise"`` raises instead;

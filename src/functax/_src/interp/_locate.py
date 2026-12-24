@@ -172,7 +172,8 @@ def require_no_repeats(source: Any, reader: str, *, axes: Any = None) -> None:
     plan is built, so it is refused.
 
     Args:
-        source: The geometry: an `Axis` or a grid with ``axes``.
+        source: The geometry: an `Axis` or a grid with ``axes``; other grids
+            have no axis to repeat a node and pass.
         reader: The scheme's name, for the message.
         axes: The indices of the axes to check; every axis when ``None``.
 
@@ -183,6 +184,8 @@ def require_no_repeats(source: Any, reader: str, *, axes: Any = None) -> None:
     all_axes = (source,) if isinstance(source, Axis) else getattr(source, "axes", ())
     indices = range(len(all_axes)) if axes is None else axes
     for index in indices:
+        if index >= len(all_axes):
+            continue
         axis = all_axes[index]
         if axis.repeats != "allow" or axis.values.shape[0] == 1:
             continue

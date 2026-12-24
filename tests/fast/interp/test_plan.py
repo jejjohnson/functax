@@ -14,6 +14,7 @@ from _harness import assert_matches_oracle
 from functax import GeometryError, OutsideDomainError, PolicyError, ValidationError
 from functax.geometry import AffineGrid, Axis, Points, RectilinearGrid
 from functax.interp import (
+    BSpline,
     Conservative,
     Cubic,
     Fit,
@@ -21,6 +22,7 @@ from functax.interp import (
     Nearest,
     Plan,
     Policies,
+    Scheme,
     Tensor,
 )
 
@@ -56,6 +58,21 @@ class TestSchemes:
             Linear().plan(Points(jnp.zeros((2, 2))), Points(jnp.zeros((2, 2))))
         with pytest.raises(GeometryError, match="'target' must be Points"):
             Linear().plan(grid, AffineGrid([1.0, 0.0, 0.0, 0.0, -1.0, 0.0], (2, 2)))
+
+
+@pytest.mark.parametrize("scheme", [Cubic(), BSpline(order=3)])
+def test_a_wide_basis_reads_an_affine_grid_as_its_index_space(scheme: Scheme) -> None:
+    # x = 60 j, y = 3600 − 60 i at pixel edge (i, j); pixel centres at + ½
+    raster = AffineGrid([60.0, 0.0, 0.0, 0.0, -60.0, 3600.0], (60, 80))
+    index_grid = RectilinearGrid((Axis(jnp.arange(60.0)), Axis(jnp.arange(80.0))))
+    x_y = jnp.array([[100.0, 200.0], [300.0, 555.0], [2410.0, 1810.0]])
+    row = (3600.0 - x_y[:, 1]) / 60.0 - 0.5
+    col = x_y[:, 0] / 60.0 - 0.5
+    plan = scheme.plan(raster, Points(x_y))
+    np.testing.assert_allclose(plan(jnp.ones(60 * 80)), 1.0, rtol=1e-14)
+    field = jnp.asarray(np.random.default_rng(0).normal(size=60 * 80))
+    expected = scheme.plan(index_grid, Points(jnp.stack([row, col], axis=-1)))(field)
+    np.testing.assert_allclose(plan(field), expected, rtol=1e-11)
 
 
 class TestOutside:
