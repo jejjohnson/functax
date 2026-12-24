@@ -63,6 +63,16 @@ A plan on a grid target keeps the grid's shape, and `plan[window]` takes one sli
 
 `plan.to_gaussx()` returns the indices and weights of a local plan in gaussx's row layout, with invalid rows zeroed, which is what `InterpolatedOperator(base_operator, interp_indices, interp_values)` takes for $\mat{W} \mat{K} \mat{W}^\top$; functax imports nothing from gaussx.
 
+`plan.to_scipy()` returns $\mat{H}$ as a `scipy.sparse.csr_array` and the mask of its valid rows, so weights built once apply to NumPy fields without JAX. Take a long record of sea-surface temperature maps on one grid, regridded onto another:
+
+```python
+H, valid = plan.to_scipy()  # (M, N) weights and (M,) booleans
+regridded = H @ maps.reshape(n_time, -1).T  # (M, n_time)
+regridded[~valid] = np.nan
+```
+
+$\mat{H}^\top$ is `H.T`, the plan's adjoint. A plan whose weights are not a sparse matrix (a B-spline or a global kernel, whose fit solves a system, or `missing="renormalise"`) raises a `PolicyError`. For 20 fields on a 720 × 1440 grid read bilinearly at 500,000 points, `H @ fields` took 0.16 s with one field per column and 0.21 s with one per row and a transpose, and the compiled plan took 0.40 s (medians of 7 runs on 4 CPU cores without a GPU, in float64).
+
 ## 1-D series schemes
 
 `CubicSpline`, `Pchip`, `Akima` and `Steffen` read one `Axis` (increasing or decreasing) with a cubic Hermite read-out: on cell $[x_i, x_{i+1}]$ of width $h_i$ at offset $t$,
@@ -116,6 +126,8 @@ $$
 Its plan has a `KernelSolve` fit, which projects onto the null space $\mat{Q}_2$ of $\mat{P}^\top$ (from the complete QR $\mat{P} = \mat{Q} \mat{R}$) and factorises $\mat{Q}_2^\top (\mat{K} + \lambda \mat{I}) \mat{Q}_2$ once with the lineax solver (Cholesky, or LU when `degree` is below the kernel's `min_degree`), and a dense `KernelReadout` $\mat{H} = [\mat{K}_* \mat{P}_*]$, whose adjoint is $\mat{H}^\top \vect{r}$. The fit maps $N$ samples to $N + P$ coefficients, and the saddle matrix is symmetric, so its adjoint $\mathcal{S}^\top$ is the same solve restricted to the data block. The [gridding guide](../gridding/) walks through gridding stations with it.
 
 `RBF(..., neighbors=Q)` is the local RBF of SciPy's `RBFInterpolator(neighbors=Q)`. Each target $i$ solves the same system on its $Q$ nearest sources $\mathcal{N}_i$ only, with the tail scaled to their bounding box. The read-out is still linear in $\vect{y}$, $\hat{f}(\vect{x}_{*i}) = \vect{w}_i^\top \vect{y}_{\mathcal{N}_i}$ with $\vect{w}_i = \mathcal{S}_i^\top [\vect{k}_{*i}; \vect{p}_{*i}]$, so the plan is a `Stencil` of $Q$ taps per target with the identity fit and its own adjoint. It costs $O(M (Q + P)^3)$ to build and $O(MQ)$ per field to apply, where the global solve costs $O(N^3)$, so it scales to large gap-fill images. The neighbours come from the same search as `InverseDistance`. Each target needs more neighbours than the tail has terms.
+
+The small solves run in one compiled function, on blocks of targets of one shape, so you can plan a whole image at once. On a 0.25° global field (720 × 1440) with about 104,000 holes and 32 neighbours, the plan and one apply take 4.1 s after the first call, where SciPy takes 5.1 s (one run on 4 CPU cores without a GPU, in float64). Plans on the same `Points` source also share one search tree.
 
 `Kriging(kernel, drift, nugget)` reads the same system as a Gaussian process: $\mat{K}$ is a covariance, $\lambda = \tau^2$ the nugget and $\mat{P} = \mat{F}$ the drift (`None` for simple kriging, `"constant"` for ordinary, a degree or a callable $F(\vect{x})$ for universal). Its plan is a `GaussianPlan` whose `KernelCovariance` is $\gmat{\Sigma}_*(\vect{x}, \vect{x}') = k(\vect{x}, \vect{x}') - \vect{h}(\vect{x})^\top \mat{A}^{-1} \vect{h}(\vect{x}')$, with $\mat{A}$ the saddle matrix and $\vect{h}(\vect{x}) = [k(\mat{X}, \vect{x}); \vect{f}(\vect{x})]$ a row of the read-out, so its diagonal is the kriging variance
 

@@ -11,7 +11,7 @@ All of them live in `functax.interp`. A plan freezes a scheme for one source and
 
 | Name | What it is |
 |---|---|
-| `Plan` | The frozen scheme. `plan(field)` reads, `plan.adjoint(residual)` applies 𝒮ᵀ Hᵀ, `plan.operator()` is the `(M, N)` lineax operator, `plan.valid` marks the readable targets, `plan.to_gaussx()` exports the stencil, and `plan.serialize()` / `Plan.deserialize(data, like=plan)` store it as bytes. |
+| `Plan` | The frozen scheme. `plan(field)` reads, `plan.adjoint(residual)` applies 𝒮ᵀ Hᵀ, `plan.operator()` is the `(M, N)` lineax operator, `plan.valid` marks the readable targets, `plan.to_gaussx()` exports the stencil, `plan.to_scipy()` returns it as a SciPy sparse matrix with the valid rows, and `plan.serialize()` / `Plan.deserialize(data, like=plan)` store it as bytes. |
 | `DerivativePlan` | `plan.derivative(axis, order=1)`: the read-out of ∂ᵐf̂/∂x_cᵐ at the same targets. |
 | `WindowedPlan` | `plan[window]`: the rows of a grid target inside a window, with the sources unchanged. |
 | `ComposedPlan` | `outer @ inner`: two plans as one, with the product stencil. |

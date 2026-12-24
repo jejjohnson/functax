@@ -10,7 +10,7 @@ its Q nearest sources instead, and the plan is a sparse `Stencil` of Q taps.
 
 from __future__ import annotations
 
-from functax._src._backend import require_jax
+from functax._src._backend import is_tracer, require_jax
 
 
 require_jax(__name__)
@@ -25,11 +25,17 @@ import equinox as eqx
 import jax
 import jax.numpy as jnp
 import lineax as lx
+import numpy as np
 from jaxtyping import Array, Bool, Float, Int
 
 from functax._src.geometry._types import Points, RectilinearGrid
 from functax._src.interp._fit import Identity, KernelSolve
-from functax._src.interp._kernels import Kernel, kernel_matrix
+from functax._src.interp._kernels import (
+    Kernel,
+    Polyharmonic,
+    Wendland,
+    kernel_matrix,
+)
 from functax._src.interp._neighbourhood import nearest_sources
 from functax._src.interp._plan import Plan
 from functax._src.interp._policies import Policies
@@ -358,6 +364,149 @@ def kernel_system(
     return KernelSystem(fit, read, coordinates, target_shape)
 
 
+# entries of one block's (B, Q, Q) systems: 8 MiB each in float64
+_BLOCK_ENTRIES = 2**20
+
+
+def _tap_weights(
+    kernel: Kernel,
+    solver: lx.AbstractLinearSolver | None,
+    point: Float[Array, " dim"],
+    neighbours: Float[Array, "tap dim"],
+    smoothing: Float[Array, ""] | None,
+    degree: int,
+    positive_definite: bool,
+) -> Float[Array, " tap"]:
+    """wᵢ = 𝒮ᵢᵀ [k_{*,i}; p_{*,i}] on the neighbourhood 𝒩ᵢ of one target."""
+    point_row = einx.id("dim -> 1 dim", point)
+    # --- the system on 𝒩ᵢ: K̃ = K_𝒩ᵢ𝒩ᵢ + βI and P_𝒩ᵢ, scaled to its box ---
+    # K_𝒩ᵢ𝒩ᵢ
+    gram = kernel_matrix(kernel, neighbours, neighbours)
+    if smoothing is not None:
+        identity = jnp.eye(gram.shape[0], dtype=gram.dtype)
+        # K̃ = K_𝒩ᵢ𝒩ᵢ + βI
+        gram = gram + smoothing * identity
+    # k_{*,i}ᵀ, one row
+    cross = kernel_matrix(kernel, point_row, neighbours)
+    terms = None
+    if degree >= 0:
+        tail = PolynomialTail.from_sources(neighbours, degree)
+        # P_𝒩ᵢ
+        terms = tail(neighbours)
+        # p_{*,i}ᵀ
+        point_terms = tail(point_row)
+        # [k_{*,i}ᵀ p_{*,i}ᵀ]
+        cross = einx.id("1 a, 1 b -> 1 (a + b)", cross, point_terms)
+    fit = KernelSolve(gram, terms, solver=solver, positive_definite=positive_definite)
+    read_row = einx.id("1 coefficient -> coefficient", cross)
+    # f̂(x_{*,i}) = [k_{*,i}ᵀ p_{*,i}ᵀ] 𝒮ᵢ(y_𝒩ᵢ), so wᵢ = 𝒮ᵢᵀ [k_{*,i}; p_{*,i}]
+    return fit.apply_adjoint(read_row)
+
+
+def _block_weights(
+    kernel: Kernel,
+    solver: lx.AbstractLinearSolver | None,
+    points: Float[Array, "target dim"],
+    neighbours: Float[Array, "target tap dim"],
+    smoothing: Float[Array, ""] | None,
+    degree: int,
+    positive_definite: bool,
+) -> Float[Array, "target tap"]:
+    """The weights wᵢ of a block of targets, one local system each."""
+
+    def one_target(
+        point: Float[Array, " dim"], near: Float[Array, "tap dim"]
+    ) -> Float[Array, " tap"]:
+        return _tap_weights(
+            kernel, solver, point, near, smoothing, degree, positive_definite
+        )
+
+    return jax.vmap(one_target)(points, neighbours)
+
+
+# One compiled function for every plan with a functax kernel. Its cache is keyed
+# by the kernel's class, the block shape and the dtype, not by the values of the
+# kernel's settings or the numbers of sources and targets.
+_shared_block_weights = eqx.filter_jit(_block_weights)
+
+# functax's own kernels: everything their value depends on is in their fields
+_SHARED_KERNELS = (Polyharmonic, Wendland)
+
+
+def _as_weak_array(leaf: Any) -> Any:
+    """A Python float as a weakly typed scalar array, any other leaf unchanged."""
+    return jnp.asarray(leaf) if type(leaf) is float else leaf
+
+
+def _local_weights(
+    kernel: Kernel,
+    solver: lx.AbstractLinearSolver | None,
+    sources: Float[Array, "source dim"],
+    targets: Float[Array, "target dim"],
+    indices: Int[Array, "target tap"],
+    *,
+    smoothing: float | int,
+    degree: int,
+    positive_definite: bool,
+) -> Float[Array, "target tap"]:
+    """The weights wᵢ of every target, solved in blocks of one shape.
+
+    Run eagerly, the M small solves would dispatch hundreds of operations and
+    compile each one, so they run in one compiled function, on blocks of B
+    targets, which bounds the memory and compiles once per block shape. B is a
+    power of two, no larger than M rounded up and than the size that keeps the B
+    systems of Q × Q near `_BLOCK_ENTRIES` entries, and the last block is padded.
+
+    functax's own kernels share the compiled function between plans. A caller's
+    kernel (or solver) may read a variable that changes between two plans,
+    which a shared function would not see, so it gets a function of its own,
+    compiled when the targets fill more than one block. A plan of one block, and
+    traced coordinates (inside the caller's own trace), run as they are.
+    """
+    n_target, n_taps = indices.shape
+    # a Python float would be a constant of the compiled function: one
+    # compilation per value in a sweep over β or a kernel's width
+    ridge = jnp.asarray(float(smoothing)) if smoothing else None
+    traced = is_tracer(sources) or is_tracer(targets)
+    largest = max(1, _BLOCK_ENTRIES // n_taps**2)
+    largest = 2 ** (largest.bit_length() - 1)
+
+    if type(kernel) in _SHARED_KERNELS and solver is None:
+        settings = jax.tree.map(_as_weak_array, kernel)
+
+        def compiled(
+            points: Float[Array, "target dim"], near: Float[Array, "target tap dim"]
+        ) -> Float[Array, "target tap"]:
+            return _shared_block_weights(
+                settings, None, points, near, ridge, degree, positive_definite
+            )
+
+        if traced:
+            return compiled(targets, sources[indices])
+    else:
+
+        def solve(
+            points: Float[Array, "target dim"], near: Float[Array, "target tap dim"]
+        ) -> Float[Array, "target tap"]:
+            return _block_weights(
+                kernel, solver, points, near, ridge, degree, positive_definite
+            )
+
+        if traced or n_target <= largest:
+            return solve(targets, sources[indices])
+        compiled = eqx.filter_jit(solve)
+    # the power of two at or above M, or the largest block
+    block_size = min(largest, 2 ** (n_target - 1).bit_length())
+    blocks = []
+    for start in range(0, n_target, block_size):
+        # the last block repeats its last target, whose weights are dropped
+        rows = np.minimum(np.arange(start, start + block_size), n_target - 1)
+        block = compiled(targets[rows], sources[indices[rows]])
+        blocks.append(block)
+    padded = jnp.concatenate(blocks)
+    return padded[:n_target]
+
+
 def _check_policies(policies: Policies) -> None:
     """Raise for policies defined only on local read-outs."""
     if policies.missing == "renormalise":
@@ -399,7 +548,11 @@ class RBF(Scheme):
     field, so it scales to large gap-fill images. The neighbours come from a
     SciPy k-d tree on the host (the ``functax[scipy]`` extra) when the
     coordinates are concrete, and from a chunked brute force inside the trace
-    otherwise, as for `InverseDistance`.
+    otherwise, as for `InverseDistance`. The M solves run in a compiled
+    function, on blocks of targets, so there is no need to split the targets
+    by hand. A kernel of your own must therefore be traceable (no Python
+    ``if`` on an array) once the targets fill more than one block, about 1000
+    targets for Q = 32.
 
     Args:
         kernel: k, any `Kernel`: `Polyharmonic`, `Wendland`, or a callable
@@ -564,42 +717,16 @@ class RBF(Scheme):
         min_degree = getattr(self.kernel, "min_degree", -1)
         positive_definite = degree >= min_degree
 
-        def tap_weights(
-            point: Float[Array, " dim"], taps: Int[Array, " tap"]
-        ) -> Float[Array, " tap"]:
-            """wᵢ = 𝒮ᵢᵀ [k_{*,i}; p_{*,i}] on the neighbourhood 𝒩ᵢ of one target."""
-            neighbours = sources[taps]
-            point_row = einx.id("dim -> 1 dim", point)
-            # --- the system on 𝒩ᵢ: K̃ = K_𝒩ᵢ𝒩ᵢ + βI and P_𝒩ᵢ, scaled to its box ---
-            # K_𝒩ᵢ𝒩ᵢ
-            gram = kernel_matrix(self.kernel, neighbours, neighbours)
-            if self.smoothing:
-                identity = jnp.eye(gram.shape[0], dtype=gram.dtype)
-                # K̃ = K_𝒩ᵢ𝒩ᵢ + βI
-                gram = gram + self.smoothing * identity
-            # k_{*,i}ᵀ, one row
-            cross = kernel_matrix(self.kernel, point_row, neighbours)
-            terms = None
-            if degree >= 0:
-                tail = PolynomialTail.from_sources(neighbours, degree)
-                # P_𝒩ᵢ
-                terms = tail(neighbours)
-                # p_{*,i}ᵀ
-                point_terms = tail(point_row)
-                # [k_{*,i}ᵀ p_{*,i}ᵀ]
-                cross = einx.id("1 a, 1 b -> 1 (a + b)", cross, point_terms)
-            fit = KernelSolve(
-                gram,
-                terms,
-                solver=self.solver,
-                positive_definite=positive_definite,
-            )
-            read_row = einx.id("1 coefficient -> coefficient", cross)
-            # f̂(x_{*,i}) = [k_{*,i}ᵀ p_{*,i}ᵀ] 𝒮ᵢ(y_𝒩ᵢ), so wᵢ = 𝒮ᵢᵀ [k_{*,i}; p_{*,i}]
-            return fit.apply_adjoint(read_row)
-
-        all_tap_weights = jax.vmap(tap_weights)
-        weights = all_tap_weights(coordinates, indices)
+        weights = _local_weights(
+            self.kernel,
+            self.solver,
+            sources,
+            coordinates,
+            indices,
+            smoothing=self.smoothing,
+            degree=degree,
+            positive_definite=positive_definite,
+        )
         # a padding or non-finite target reads nothing
         all_found = einx.all("target [tap]", found)
         row_ok = valid & all_found

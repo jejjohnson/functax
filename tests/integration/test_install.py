@@ -48,6 +48,8 @@ BASE_MODULES = [
     "functax.basis",
     "functax.basis.eigen",
     "functax._src.basis._eof",
+    "functax.project",
+    "functax._src.project._fill_direct",
 ]
 
 
@@ -91,6 +93,10 @@ class TestBaseInstall:
             "ff.fft_filter(np.ones((6, 6)), np.ones((3, 3)) / 9)\n"
             "ff.median_filter(np.ones((6, 6)), 3, chunk=2)\n"
             "ff.bilateral_filter(np.ones((6, 6)), sigma_space=1.0, sigma_range=0.5)\n"
+            "import functax.project as fp\n"
+            "row = np.array([[0.0, 1.0, np.nan, np.nan, 0.0]])\n"
+            "for method in ('laplace', 'biharmonic'):\n"
+            "    fp.fill_gaps_direct(row, mask=np.isfinite(row), method=method)\n"
             "assert 'jax' not in sys.modules, 'jax was imported'\n"
         )
         result = subprocess.run(
@@ -118,6 +124,7 @@ class TestMissingExtra:
         [
             ("functax.transform", "SphericalHarmonicTransform"),
             ("functax.basis.eigen", "graph_laplacian_eigpairs"),
+            ("functax.project", "fill_gaps"),
         ],
     )
     def test_a_lazy_name_names_the_extra_when_jax_is_blocked(
@@ -140,7 +147,6 @@ class TestMissingExtra:
         "module",
         [
             "functax.interp",
-            "functax.project",
             "functax.basis.features",
             "functax.quad",
             "functax.diffops",
@@ -186,6 +192,22 @@ class TestAcrossProcesses:
 
 
 class TestMissingScipy:
+    def test_the_direct_fill_names_the_extra_when_scipy_is_blocked(self) -> None:
+        result = _run(
+            "import sys; sys.modules['scipy'] = None\n"
+            "import numpy as np\n"
+            "from functax import MissingExtraError\n"
+            "from functax.project import fill_gaps_direct\n"
+            "row = np.array([[0.0, np.nan, 2.0]])\n"
+            "try:\n"
+            "    fill_gaps_direct(row, mask=np.isfinite(row))\n"
+            "except MissingExtraError as err:\n"
+            "    assert 'functax[scipy]' in str(err), err\n"
+            "else:\n"
+            "    raise AssertionError('filled without SciPy')\n"
+        )
+        assert result.returncode == 0, result.stderr
+
     @pytest.mark.parametrize("scheme", ["InverseDistance()", "Delaunay()"])
     def test_a_scipy_plan_names_the_extra_when_scipy_is_blocked(
         self, scheme: str

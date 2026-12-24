@@ -7,12 +7,12 @@ field, and its adjoint 𝒮ᵀ Hᵀ sends residuals back. Building may use the h
 applying traces. Two plans compose into one (``outer @ inner``, a `ComposedPlan`), a
 plan on a grid target cuts to a window of it (``plan[window]``, a
 `WindowedPlan`), and a local plan exports its stencil for gaussx
-(`Plan.to_gaussx`).
+(`Plan.to_gaussx`) or as a SciPy sparse matrix (`Plan.to_scipy`).
 """
 
 from __future__ import annotations
 
-from functax._src._backend import is_tracer, require_jax
+from functax._src._backend import import_scipy, is_tracer, require_jax
 
 
 require_jax(__name__)
@@ -145,13 +145,7 @@ class Plan(eqx.Module):
             >>> indices.tolist(), weights.tolist()
             ([[0, 1], [0, 0]], [[0.5, 0.5], [0.0, 0.0]])
         """
-        stencil = self._local_stencil("to_gaussx()")
-        if self.policies.missing == "renormalise":
-            msg = (
-                "to_gaussx() needs fixed weights, but under missing='renormalise' "
-                "they depend on the data"
-            )
-            raise PolicyError(msg)
+        stencil = self._fixed_stencil("to_gaussx()")
         if stencil.n_target == 0:
             return stencil.indices, stencil.weights
         valid = self.valid
@@ -165,6 +159,87 @@ class Plan(eqx.Module):
             "target, target tap, -> target tap", valid, stencil.weights, zero_weight
         )
         return indices, weights
+
+    def to_scipy(self) -> tuple[Any, np.ndarray]:
+        """H as a SciPy sparse matrix, and which of its rows are real read-outs.
+
+        Build the weights once, then apply them to many NumPy fields without
+        JAX: ``H @ field.ravel()`` reads one field, ``H @ fields`` one field per
+        column, and ``H.T @ residual`` is `adjoint`. Row k has the weights wₖₛ
+        at the source indices iₖₛ, repeated indices summed. An invalid row is
+        empty, so H is the linear map of `operator` and reads 0 there, where
+        the plan writes ``fill_value``.
+
+        The policies stay behind: write your own fill value where ``valid`` is
+        false, and under ``missing="fill"`` replace the non-finite samples
+        before you apply H. A NaN sample spreads to the rows that read it, as
+        it does in the plan, also through a weight of 0.
+
+        Returns:
+            H, a ``scipy.sparse.csr_array`` of shape (M, N) in the dtype of the
+            weights, and ``valid``, M booleans.
+
+        Raises:
+            PolicyError: If the plan is not local (identity fit, stencil
+                read-out), so its weights are not sparse, or they depend on the
+                data (``missing="renormalise"``).
+            ValidationError: If the plan is traced (export it outside ``jit``),
+                or its weights are not float32 or float64.
+            MissingExtraError: If SciPy (the ``functax[scipy]`` extra) is
+                missing.
+
+        Examples:
+            >>> import jax.numpy as jnp
+            >>> import numpy as np
+            >>> from functax.geometry import Axis, Points
+            >>> from functax.interp import Linear
+            >>> plan = Linear().plan(
+            ...     Axis(jnp.arange(4.0)), Points(jnp.array([[0.5], [2.25], [9.0]]))
+            ... )
+            >>> H, valid = plan.to_scipy()
+            >>> H.shape, valid.tolist()
+            ((3, 4), [True, True, False])
+            >>> field = np.array([0.0, 10.0, 20.0, 30.0])
+            >>> np.where(valid, H @ field, np.nan).tolist()
+            [5.0, 22.5, nan]
+        """
+        stencil = self._fixed_stencil("to_scipy()")
+        leaves = (stencil.indices, stencil.weights, stencil.valid)
+        if any(is_tracer(leaf) for leaf in leaves):
+            msg = "to_scipy() needs a concrete plan; export it outside jit"
+            raise ValidationError(msg)
+        if stencil.weights.dtype not in (jnp.float32, jnp.float64):
+            msg = (
+                "to_scipy() needs float32 or float64 weights, which SciPy's sparse "
+                f"matrices support, got {stencil.weights.dtype}"
+            )
+            raise ValidationError(msg)
+        sparse = import_scipy("sparse", needed_by="Plan.to_scipy")
+        valid = np.array(stencil.valid)
+        # an invalid row holds no entry, so no sample reaches it, NaN or not
+        indices = np.asarray(stencil.indices)[valid]
+        weights = np.asarray(stencil.weights)[valid]
+        row_sizes = np.where(valid, stencil.n_taps, 0)
+        row_ends = np.cumsum(row_sizes)
+        row_starts = np.concatenate([[0], row_ends])
+        # flatten copies, so SciPy never writes into the plan's arrays
+        entries = (weights.flatten(), indices.flatten(), row_starts)
+        shape = (stencil.n_target, stencil.n_source)
+        matrix = sparse.csr_array(entries, shape=shape)
+        # repeated indices add; a weight of 0 stays, and still carries a NaN
+        matrix.sum_duplicates()
+        return matrix, valid
+
+    def _fixed_stencil(self, what: str) -> Stencil:
+        """The plan's stencil, for an export of weights that must not change."""
+        stencil = self._local_stencil(what)
+        if self.policies.missing == "renormalise":
+            msg = (
+                f"{what} needs fixed weights, but under missing='renormalise' "
+                "they depend on the data"
+            )
+            raise PolicyError(msg)
+        return stencil
 
     def _fill(
         self, data: Float[Array, "*batch source"]

@@ -15,7 +15,8 @@ from functax._src._backend import import_scipy, is_tracer, require_jax
 require_jax(__name__)
 
 import math
-from typing import Any
+import weakref
+from typing import Any, NamedTuple
 
 import einx
 import equinox as eqx
@@ -189,6 +190,57 @@ def _chord_radius(radius: float | None) -> float | None:
     return 2.0 * math.sin(0.5 * radius)
 
 
+class _TreeRecord(NamedTuple):
+    """A k-d tree and weak references to the arrays it was built from."""
+
+    sources: weakref.ref
+    source_valid: weakref.ref | None
+    tree: Any
+
+
+# The last tree built, so that plans on the same sources share one search
+# structure. It is dropped when its sources are.
+_last_tree: _TreeRecord | None = None
+
+
+def _forget_tree(reference: weakref.ref) -> None:
+    """Drop the last tree if it was built from the array that just died."""
+    global _last_tree
+    record = _last_tree
+    if record is not None and reference in (record.sources, record.source_valid):
+        _last_tree = None
+
+
+def _source_tree(
+    spatial: Any,
+    sources: Float[Array, "source space"],
+    source_valid: Bool[Array, " source"] | None,
+    real_sources: np.ndarray,
+) -> Any:
+    """The k-d tree of the real sources, reused while the same arrays come in.
+
+    A JAX array is immutable, so the same object means the same coordinates. A
+    caller that plans one block of targets at a time on one `Points` source
+    builds the tree once.
+    """
+    global _last_tree
+    # read once: another thread may replace it
+    record = _last_tree
+    if record is not None:
+        known_valid = None if record.source_valid is None else record.source_valid()
+        same_valid = known_valid is source_valid and (
+            (record.source_valid is None) == (source_valid is None)
+        )
+        if record.sources() is sources and same_valid:
+            return record.tree
+    tree = spatial.cKDTree(real_sources)
+    valid_reference = (
+        None if source_valid is None else weakref.ref(source_valid, _forget_tree)
+    )
+    _last_tree = _TreeRecord(weakref.ref(sources, _forget_tree), valid_reference, tree)
+    return tree
+
+
 def _tree_neighbours(
     sources: Float[Array, "source space"],
     targets: Float[Array, "target space"],
@@ -217,7 +269,7 @@ def _tree_neighbours(
         none_found = jnp.zeros((n_targets, n_taps), dtype=bool)
         return jnp.asarray(indices), none_found
     real_sources = source_array[real]
-    tree = spatial.cKDTree(real_sources)
+    tree = _source_tree(spatial, sources, source_valid, real_sources)
     # non-finite targets are searched at the origin and marked not found
     origin = np.zeros((), target_array.dtype)
     queries = einx.where(
