@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.21](https://github.com/jejjohnson/functax/compare/v0.0.20...v0.0.21) (2026-12-24)
+
+
+### Features
+
+* **basis:** add hat_features, the piecewise-linear windows on knots in time ([#249](https://github.com/jejjohnson/functax/issues/249)) ([10ce218](https://github.com/jejjohnson/functax/commit/10ce218dc83ef2980921e85868336fbb54d4d433)), refs [#179](https://github.com/jejjohnson/functax/issues/179)
+
+
+### Bug Fixes
+
+* **interp:** build sphere cells in float64 and read affine grids with wide bases ([#243](https://github.com/jejjohnson/functax/issues/243)) ([b5dba18](https://github.com/jejjohnson/functax/commit/b5dba1877944130b211ce9af1727ee1c6daf9921)), refs [#177](https://github.com/jejjohnson/functax/issues/177) [#178](https://github.com/jejjohnson/functax/issues/178)
+
 ## [0.0.20](https://github.com/jejjohnson/functax/compare/v0.0.19...v0.0.20) (2026-12-24)
 
 
