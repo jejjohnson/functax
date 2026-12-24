@@ -83,6 +83,7 @@ assert float(misfit(state)) < 1e-3
 | `scipy.interpolate.CubicSpline`, `PchipInterpolator` on the host | `CubicSpline()`, `Pchip()`: the same curves, traced |
 | `jax.vjp` of an interpolation to get its transpose | `plan.adjoint(residual)` |
 | A dense `(M, N)` weight matrix | `plan.operator()`, or `plan.to_gaussx()` for the stencil |
+| A `scipy.sparse` matrix of interpolation weights for NumPy fields | `H, valid = plan.to_scipy()` |
 | An `if` on the target's position inside `jit` | `Policies(outside=...)` and `plan.valid` |
 | An area-weighted loop over overlapping cells | `Conservative().plan(source, target)` |
 

@@ -12,7 +12,8 @@ H ∈ ℝ^{M×D_c} from the coefficients to the values f̂ ∈ ℝᴹ at the tar
 of H are indexed by the target k = 1, …, M. A residual r ∈ ℝᴹ goes back
 through the hand-written adjoint 𝒮ᵀ Hᵀ. Plans compose (``outer @ inner``), cut to
 windows of a grid target (``plan[window]``) and export their stencil for
-gaussx (``plan.to_gaussx()``). Schemes and policies round-trip
+gaussx (``plan.to_gaussx()``) or as a SciPy sparse matrix
+(``plan.to_scipy()``). Schemes and policies round-trip
 through strict JSON, plans through bytes, and `plan_key` names a plan by the
 content hash of its inputs. Needs the ``functax[jax]`` extra.
 """
