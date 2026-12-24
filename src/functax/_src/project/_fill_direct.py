@@ -67,10 +67,11 @@ def fill_gaps_direct(
     (biharmonic) in the holes with the observed pixels fixed, by one
     factorisation instead of an iteration to a tolerance. The biharmonic system
     is worse conditioned, so it loses digits in a very wide hole: 200 × 200
-    pixels filled from one corner come back to about 1e-8 relative. Use it for a fill that runs once per field: it
-    needs the ``functax[scipy]`` extra and not JAX. Use `fill_gaps` inside a
-    compiled function, or where a gradient must pass through the fill. Hole
-    values in ``image`` (NaN or not) are never read.
+    pixels of a constant, filled from one corner, are off by about 4e-8
+    relative. Use it for a fill that runs once per field: it needs the
+    ``functax[scipy]`` extra and not JAX. Use `fill_gaps` inside a compiled
+    function, or where a gradient must pass through the fill. Hole values in
+    ``image`` (NaN or not) are never read.
 
     Algorithm:
         1. ∇²Q, the Laplacian's columns at the hole pixels.
