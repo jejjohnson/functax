@@ -5,6 +5,8 @@ random-feature kernel estimate at 10⁴ features, and gradient, trace and dtype 
 
 from __future__ import annotations
 
+import inspect
+
 import hypothesis.strategies as st
 import jax
 import jax.numpy as jnp
@@ -13,9 +15,11 @@ import pytest
 from _harness import assert_grad_matches_fd, assert_matches_oracle, assert_traces
 from hypothesis import given, settings
 
+from functax import ValidationError
 from functax.basis.features import (
     fourier_features,
     gaussian_window_features,
+    hat_features,
     rff_cosine_forward,
     rff_forward,
     seasonal_features,
@@ -116,6 +120,45 @@ class TestGaussianWindowFeatures:
         assert float(windows[5, 0]) == 1.0
 
 
+class TestHatFeatures:
+    @pytest.mark.parametrize(
+        "knots", [[0.0, 1.0, 2.0, 3.0], [-2.0, 0.5, 0.7, 9.0]], ids=["even", "uneven"]
+    )
+    def test_expansion_is_the_linear_interpolant(self, knots: list[float]) -> None:
+        t = np.linspace(-4.0, 12.0, 41)
+        values = np.random.default_rng(0).normal(size=4)
+        hats = hat_features(jnp.asarray(t), jnp.asarray(knots))
+        assert_matches_oracle(
+            hats @ values, np.interp(t, knots, values), rtol=1e-12, atol=1e-14
+        )
+        # inside the knots and outside them
+        assert_matches_oracle(hats.sum(axis=1), np.ones(41), rtol=1e-12)
+
+    def test_each_hat_is_one_at_its_knot_and_zero_at_the_others(self) -> None:
+        knots = jnp.array([0.0, 1.0, 3.0])
+        np.testing.assert_array_equal(hat_features(knots, knots), np.eye(3))
+
+    def test_keeps_the_dtype_of_the_time_with_integer_knots(self) -> None:
+        # past the jaxtyping hook, as a caller without it would
+        hats = inspect.unwrap(hat_features)(
+            jnp.array([0.5], dtype=jnp.float32), jnp.array([0, 1, 3])
+        )
+        assert hats.dtype == jnp.float32
+
+    def test_one_knot_is_a_constant(self) -> None:
+        hats = hat_features(jnp.array([-1.0, 2.0, 5.0]), jnp.array([2.0]))
+        np.testing.assert_array_equal(hats, np.ones((3, 1)))
+
+    @pytest.mark.parametrize("knots", [[0.0, 0.0], [1.0, 0.0], [0.0, np.nan], []])
+    def test_rejects_knots_that_do_not_increase(self, knots: list[float]) -> None:
+        with pytest.raises(ValidationError, match="'knots' must be"):
+            hat_features(jnp.zeros(2), jnp.asarray(knots, dtype=float))
+
+    def test_traced_knots_are_checked_at_run_time(self) -> None:
+        with pytest.raises(Exception, match="'knots' must be strictly increasing"):
+            jax.jit(hat_features)(jnp.zeros(2), jnp.array([1.0, 0.0]))
+
+
 class TestKernelEstimate:
     def test_rff_inner_products_approach_the_squared_exponential(self) -> None:
         n_features = 10_000
@@ -163,6 +206,14 @@ class TestGradients:
         )
 
 
+class TestHatGradient:
+    def test_in_the_time_away_from_the_knots(self) -> None:
+        knots = jnp.array([0.0, 1.0, 3.0])
+        assert_grad_matches_fd(
+            lambda t: hat_features(t, knots), jnp.array([-0.5, 0.4, 2.2, 3.5])
+        )
+
+
 class TestTraces:
     @pytest.mark.parametrize(
         "fn",
@@ -184,8 +235,14 @@ class TestTraces:
             lambda x: gaussian_window_features(
                 x, jnp.array([2.0, 8.0]), jnp.array([1.0, 1.5])
             ),
+            lambda x: hat_features(x, jnp.array([1.0, 2.0, 8.0])),
         ],
-        ids=["fourier_features", "seasonal_features", "gaussian_window_features"],
+        ids=[
+            "fourier_features",
+            "seasonal_features",
+            "gaussian_window_features",
+            "hat_features",
+        ],
     )
     def test_coordinate_features_over_batches(self, fn: object) -> None:
         batches = jax.random.uniform(jax.random.key(3), (3, 5), maxval=10.0)

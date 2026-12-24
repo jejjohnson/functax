@@ -9,6 +9,7 @@ from __future__ import annotations
 from functax._src.basis._features import (
     fourier_features,
     gaussian_window_features,
+    hat_features,
     rff_cosine_forward,
     rff_forward,
     seasonal_features,
@@ -19,6 +20,7 @@ from functax._src.basis._features import (
 __all__ = [
     "fourier_features",
     "gaussian_window_features",
+    "hat_features",
     "rff_cosine_forward",
     "rff_forward",
     "seasonal_features",
