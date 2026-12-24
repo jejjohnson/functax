@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.19](https://github.com/jejjohnson/functax/compare/v0.0.18...v0.0.19) (2026-12-24)
+
+
+### Features
+
+* **basis:** add wave packets under a compact cosine taper ([#238](https://github.com/jejjohnson/functax/issues/238)) ([8dd5dd2](https://github.com/jejjohnson/functax/commit/8dd5dd2a1393a10f2564f14e68345776ded4c9ec))
+
 ## [0.0.18](https://github.com/jejjohnson/functax/compare/v0.0.17...v0.0.18) (2026-12-05)
 
 
