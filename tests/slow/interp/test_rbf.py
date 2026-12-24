@@ -358,7 +358,7 @@ class TestLocalBlocks:
         # the same maths, one operation at a time
         neighbours = jnp.asarray(sources)[plan.read.indices]
         expected = _rbf._block_weights(
-            kernel, None, jnp.asarray(targets), neighbours, 0.0, 1, True
+            kernel, None, jnp.asarray(targets), neighbours, None, 1, True
         )
         assert_matches_oracle(plan.read.weights, expected, rtol=1e-12, atol=1e-13)
 
@@ -375,38 +375,67 @@ class TestLocalBlocks:
         plan = RBF(Polyharmonic(3), neighbors=6).plan(source, target)
         assert_matches_oracle(plan(jnp.asarray(data)), expected, rtol=1e-9)
 
-    def test_plans_share_one_compiled_function(self) -> None:
+    def test_plans_share_one_compiled_function(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         traces = []
+        tap_weights = _rbf._tap_weights
 
-        class Counted(RadialKernel):
-            def profile(self, distance: jax.Array) -> jax.Array:
-                traces.append(distance.shape)
-                return jnp.exp(-(distance**2))
+        def counted(*args):  # type: ignore[no-untyped-def]
+            traces.append(len(args))
+            return tap_weights(*args)
 
-        for seed, n_source, n_target in [(43, 30, 20), (44, 40, 27)]:
-            sources, targets, _ = _scattered(seed, n_source, n_target)
-            RBF(Counted(), neighbors=6).plan(
+        monkeypatch.setattr(_rbf, "_tap_weights", counted)
+        # a tap count no other test uses, so nothing is compiled yet
+        for support, smoothing, n_source, n_target in [
+            (1.5, 0.1, 30, 20),
+            (2.5, np.float64(0.2), 40, 27),
+        ]:
+            sources, targets, _ = _scattered(43, n_source, n_target)
+            scheme = RBF(Wendland(2, support=support), smoothing=smoothing, neighbors=7)
+            plan = scheme.plan(
                 Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
             )
-            if seed == 43:
-                first = len(traces)
-        # another number of sources and targets, the same block shape
-        assert first > 0
-        assert len(traces) == first
+            # each plan holds its own settings, not those of the first
+            neighbours = jnp.asarray(sources)[plan.read.indices]
+            count = len(traces)
+            expected = _rbf._block_weights(
+                scheme.kernel,
+                None,
+                jnp.asarray(targets),
+                neighbours,
+                jnp.asarray(float(smoothing)),
+                -1,
+                True,
+            )
+            assert_matches_oracle(plan.read.weights, expected, rtol=1e-12, atol=1e-13)
+            del traces[count:]
+        # another number of sources and targets, another width, another β
+        assert len(traces) == 1
 
-    def test_a_plain_kernel_sees_a_changed_variable(self) -> None:
+    @pytest.mark.parametrize("entries", [2**20, 8 * 6**2], ids=["one", "many"])
+    @pytest.mark.parametrize("kind", ["function", "module"])
+    def test_a_callers_kernel_sees_a_changed_variable(
+        self, kind: str, entries: int, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(_rbf, "_BLOCK_ENTRIES", entries)
         sources, targets, _ = _scattered(seed=45)
-        settings_of_kernel = {"scale": 0.1}
+        width = {"value": 0.1}
 
-        def kernel(targets: jax.Array, sources: jax.Array) -> jax.Array:
+        class Module(RadialKernel):
+            def profile(self, distance: jax.Array) -> jax.Array:
+                return jnp.exp(-(distance**2) / width["value"])
+
+        def function(targets: jax.Array, sources: jax.Array) -> jax.Array:
             difference = targets[:, None, :] - sources[None, :, :]
             squared = jnp.sum(difference**2, axis=-1)
-            return jnp.exp(-squared / settings_of_kernel["scale"])
+            return jnp.exp(-squared / width["value"])
 
+        kernel = function if kind == "function" else Module()
         scheme = RBF(kernel, neighbors=6)
         source, target = Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
         narrow = scheme.plan(source, target)
-        settings_of_kernel["scale"] = 1.0
+        width["value"] = 1.0
         wide = scheme.plan(source, target)
         assert not np.allclose(narrow.read.weights, wide.read.weights)
 
