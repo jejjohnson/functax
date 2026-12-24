@@ -24,11 +24,13 @@ from _harness import (
 from hypothesis import given, settings
 
 from functax import ValidationError
+from functax._src.interp import _rbf
 from functax.geometry import Axis, Points, RectilinearGrid
 from functax.interp import (
     RBF,
     Policies,
     Polyharmonic,
+    RadialKernel,
     Wendland,
 )
 
@@ -337,3 +339,83 @@ class TestLocal:
         )
         assert plan.valid.tolist() == valid.tolist()
         assert bool(jnp.all(jnp.isnan(plan(jnp.asarray(data))[~valid])))
+
+
+class TestLocalBlocks:
+    """The local solves run in one compiled function, block by block (#241)."""
+
+    @pytest.mark.parametrize("n_target", [1, 7, 8, 20])
+    def test_the_blocks_give_the_weights_of_one_batch(
+        self, n_target: int, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # blocks of 8 targets, so that 7 and 20 pad the last block
+        monkeypatch.setattr(_rbf, "_BLOCK_ENTRIES", 8 * 8**2)
+        sources, targets, _ = _scattered(seed=40, n_target=n_target)
+        kernel = Polyharmonic(2)
+        plan = RBF(kernel, neighbors=8).plan(
+            Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
+        )
+        # the same maths, one operation at a time
+        neighbours = jnp.asarray(sources)[plan.read.indices]
+        expected = _rbf._block_weights(
+            kernel, None, jnp.asarray(targets), neighbours, 0.0, 1, True
+        )
+        assert_matches_oracle(plan.read.weights, expected, rtol=1e-12, atol=1e-13)
+
+    def test_more_neighbours_than_a_block_holds(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # one target per block at the least
+        monkeypatch.setattr(_rbf, "_BLOCK_ENTRIES", 4)
+        sources, targets, data = _scattered(seed=41, n_target=3)
+        source, target = Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
+        expected = scipy.interpolate.RBFInterpolator(
+            sources, data, kernel="cubic", neighbors=6
+        )(targets)
+        plan = RBF(Polyharmonic(3), neighbors=6).plan(source, target)
+        assert_matches_oracle(plan(jnp.asarray(data)), expected, rtol=1e-9)
+
+    def test_plans_share_one_compiled_function(self) -> None:
+        traces = []
+
+        class Counted(RadialKernel):
+            def profile(self, distance: jax.Array) -> jax.Array:
+                traces.append(distance.shape)
+                return jnp.exp(-(distance**2))
+
+        for seed, n_source, n_target in [(43, 30, 20), (44, 40, 27)]:
+            sources, targets, _ = _scattered(seed, n_source, n_target)
+            RBF(Counted(), neighbors=6).plan(
+                Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
+            )
+            if seed == 43:
+                first = len(traces)
+        # another number of sources and targets, the same block shape
+        assert first > 0
+        assert len(traces) == first
+
+    def test_a_plain_kernel_sees_a_changed_variable(self) -> None:
+        sources, targets, _ = _scattered(seed=45)
+        settings_of_kernel = {"scale": 0.1}
+
+        def kernel(targets: jax.Array, sources: jax.Array) -> jax.Array:
+            difference = targets[:, None, :] - sources[None, :, :]
+            squared = jnp.sum(difference**2, axis=-1)
+            return jnp.exp(-squared / settings_of_kernel["scale"])
+
+        scheme = RBF(kernel, neighbors=6)
+        source, target = Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
+        narrow = scheme.plan(source, target)
+        settings_of_kernel["scale"] = 1.0
+        wide = scheme.plan(source, target)
+        assert not np.allclose(narrow.read.weights, wide.read.weights)
+
+    def test_gradient_in_the_kernel_width_matches_finite_differences(self) -> None:
+        sources, targets, data = _scattered(seed=46, n_target=5)
+        source, target = Points(jnp.asarray(sources)), Points(jnp.asarray(targets))
+
+        def read(support: jax.Array) -> jax.Array:
+            plan = RBF(Wendland(2, support=support), neighbors=6).plan(source, target)
+            return plan(jnp.asarray(data)).sum()
+
+        assert_grad_matches_fd(read, jnp.asarray(1.5), rtol=1e-6)
