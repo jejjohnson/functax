@@ -58,7 +58,7 @@ None of it is a new framework. Building a plan or a rule may run on the host wit
 
 ## 🌟 Highlights
 
-- 🧮 **Interpolation plans with adjoints**: 17 schemes, from `Nearest` and `BSpline` to `Delaunay`, `Conservative`, `RBF` and `Kriging`, each frozen into a `Plan` that applies a read-out $`\mathbf{H}`$ and, for every scheme whose fit is linear in the data, its adjoint $`\mathbf{H}^\top`$. Plans compose (`outer @ inner`), cut to a window of a grid target (`plan[window]`) and export their stencil for gaussx (`plan.to_gaussx()`).
+- 🧮 **Interpolation plans with adjoints**: 17 schemes, from `Nearest` and `BSpline` to `Delaunay`, `Conservative`, `RBF` and `Kriging`, each frozen into a `Plan` that applies a read-out $`\mathbf{H}`$ and, for every scheme whose fit is linear in the data, its adjoint $`\mathbf{H}^\top`$. Plans compose (`outer @ inner`), cut to a window of a grid target (`plan[window]`) and export their stencil for gaussx (`plan.to_gaussx()`) or as a SciPy sparse matrix (`plan.to_scipy()`).
 - 🌍 **Bases on the sphere and the plane**: real and vector spherical harmonics, needlets, Slepian functions of caps, polar gaps and regions, Fourier, RBF, Wendland, Gabor and wavelet bases, EOFs and Laplacian eigenpairs, Legendre polynomials, divergence-free and curl-free atoms, and random Fourier and seasonal features.
 - 📏 **Quadrature rules as data**: Gauss–Legendre, Clenshaw–Curtis, trapezoid and Simpson rules, four rules on the sphere (Gauss–Legendre, lat-lon, HEALPix, Fibonacci), cell areas and polylines, which integrix sums.
 - 🔁 **Transforms**: spherical-harmonic and needlet-wavelet analysis and synthesis, the nonuniform real FFT and Chebyshev transforms in one and two dimensions.
