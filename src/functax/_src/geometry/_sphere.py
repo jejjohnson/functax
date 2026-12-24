@@ -335,12 +335,13 @@ def spherical_polygon_area(
 
         tan(Eₖ / 2) = u₀ · (uₖ × uₖ₊₁) / (1 + u₀ · uₖ + uₖ · uₖ₊₁ + uₖ₊₁ · u₀),
 
-    which is exact to rounding at every size. Eₖ carries the sign of the
-    triple product, so A is positive for vertices counter-clockwise seen from
-    outside the sphere, negative for clockwise ones, and exact for any simple
-    polygon in an open hemisphere. A repeated vertex adds a triangle of zero
-    area, so polygons with fewer vertices pad to a common count by repeating
-    their last vertex.
+    with the triple product taken of the edges, u₀ · ((uₖ − u₀) × (uₖ₊₁ − u₀)),
+    so that a triangle with sides of s radians keeps a relative error near ε/s,
+    ε the rounding of the dtype. Eₖ carries the sign of the triple product, so A
+    is positive for vertices counter-clockwise seen from outside the sphere,
+    negative for clockwise ones, and exact for any simple polygon in an open
+    hemisphere. A repeated vertex adds a triangle of zero area, so polygons with
+    fewer vertices pad to a common count by repeating their last vertex.
 
     Algorithm:
         1. Split the polygon into the fan of triangles (u₀, uₖ, uₖ₊₁),
@@ -392,9 +393,13 @@ def spherical_polygon_area(
     apex = vertices[..., 0, :]
     left = vertices[..., 1:-1, :]
     right = vertices[..., 2:, :]
-    # uₖ × uₖ₊₁
-    edge_normal = jnp.cross(left, right)
-    # u₀ · (uₖ × uₖ₊₁)
+    # uₖ − u₀ and uₖ₊₁ − u₀
+    to_left = einx.subtract("... fan dim, ... dim -> ... fan dim", left, apex)
+    to_right = einx.subtract("... fan dim, ... dim -> ... fan dim", right, apex)
+    # (uₖ − u₀) × (uₖ₊₁ − u₀)
+    edge_normal = jnp.cross(to_left, to_right)
+    # u₀ · (uₖ × uₖ₊₁) = u₀ · ((uₖ − u₀) × (uₖ₊₁ − u₀)): the terms of the first form
+    # are near 1 and cancel to the area of a small triangle, those of the second are not
     triple = einx.dot("... dim, ... fan dim -> ... fan", apex, edge_normal)
     # u₀ · uₖ, uₖ · uₖ₊₁ and uₖ₊₁ · u₀
     apex_left = einx.dot("... dim, ... fan dim -> ... fan", apex, left)

@@ -140,3 +140,21 @@ class TestSphericalPolygonArea:
     def test_rejects_bad_vertices(self, vertices: jax.Array, match: str) -> None:
         with pytest.raises(GeometryError, match=match):
             inspect.unwrap(spherical_polygon_area)(vertices)
+
+
+def test_the_area_of_a_small_cell_keeps_its_digits() -> None:
+    # cells 0.001° (110 m) wide, against Δλ (sin φ₁ − sin φ₀); their sides are great
+    # circles, not parallels, which matters below 1e-10 at this size
+    step = 1e-3
+    lon, lat = np.random.default_rng(0).uniform([-180, -60], [180, 60], (50, 2)).T
+    corners = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    lonlat = np.stack(
+        [np.stack([lon + a * step, lat + b * step], -1) for a, b in corners], 1
+    )
+    vertices = lonlat_to_unit(jnp.asarray(lonlat.reshape(-1, 2)), unit="degrees")
+    area = spherical_polygon_area(vertices.reshape(-1, 4, 3))
+    width = np.deg2rad(step)
+    # sin φ₁ − sin φ₀ = 2 cos((φ₀ + φ₁)/2) sin(Δφ/2)
+    middle = np.deg2rad(lat + step / 2)
+    expected = width * 2.0 * np.cos(middle) * np.sin(width / 2)
+    np.testing.assert_allclose(area, expected, rtol=1e-9)
