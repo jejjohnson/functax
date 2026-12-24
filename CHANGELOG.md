@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.20](https://github.com/jejjohnson/functax/compare/v0.0.19...v0.0.20) (2026-12-24)
+
+
+### Features
+
+* **interp:** export a plan's weights as a SciPy sparse matrix ([#246](https://github.com/jejjohnson/functax/issues/246)) ([6ecddf0](https://github.com/jejjohnson/functax/commit/6ecddf0398e406529c35aba9e0ac0bfaee452480)), refs [#242](https://github.com/jejjohnson/functax/issues/242)
+* **project:** add fill_gaps_direct, a gap fill on SciPy that runs without JAX ([#244](https://github.com/jejjohnson/functax/issues/244)) ([e100b96](https://github.com/jejjohnson/functax/commit/e100b9685f0822a77122700167e484b7183a9ba5)), refs [#240](https://github.com/jejjohnson/functax/issues/240)
+
+
+### Performance Improvements
+
+* **interp:** build the local RBF weights in one compiled function ([#245](https://github.com/jejjohnson/functax/issues/245)) ([d1b0016](https://github.com/jejjohnson/functax/commit/d1b00169898a4d2243638b08c46e293ade82afee)), refs [#241](https://github.com/jejjohnson/functax/issues/241)
+
 ## [0.0.19](https://github.com/jejjohnson/functax/compare/v0.0.18...v0.0.19) (2026-12-24)
 
 
