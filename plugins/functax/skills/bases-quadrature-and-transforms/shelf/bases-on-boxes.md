@@ -22,6 +22,7 @@ Each family lives in its own submodule of `functax.basis`.
 | `functax.basis.local` | `rbf_basis(x, centers, widths, *, kernel="gaussian")`, `spherical_rbf_basis(unit_xyz, centers, widths)` | Placeable radial bumps, in Euclidean and in geodesic distance. |
 | | `wendland_c2(r)`, `wendland_c4(r)` | The compact Wendland profiles. |
 | | `gabor_frame(x, centers, scales, wavenumbers)`, `gabor_frame_grid(x, bounds, *, n_scales, base_scale)` | Gabor atoms, and a dyadic frame over a box. |
+| | `wave_packets(x, centers, half_widths, wavevectors, *, phases=None)`, `raised_cosine(r)` | Plane waves under a compact cos² taper, and that taper alone. |
 | | `wavelet_basis_1d(n, *, wavelet="haar")`, `wavelet_basis_2d(ny, nx)` | Orthonormal discrete-wavelet synthesis matrices. |
 | `functax.basis.vector` | `divfree_basis(xy, num_basis_per_dim, L)`, `curlfree_basis(xy, num_basis_per_dim, L)` | Divergence-free and curl-free vector atoms on a box, `(N, D, 2)`, with eigenvalues. |
 

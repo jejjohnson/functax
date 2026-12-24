@@ -261,7 +261,7 @@ title = "Bases on lines and boxes"
 role = "primitive"
 unit = "basis"
 skill = "bases-quadrature-and-transforms"
-covers = "Laplacian eigenfunctions, Fourier and seasonal features, Legendre functions, radial bases, Gabor frames, wavelets and vector atoms"
+covers = "Laplacian eigenfunctions, Fourier and seasonal features, Legendre functions, radial bases, Gabor frames, wave packets, wavelets and vector atoms"
 names = [
     "functax.basis.features.fourier_features",
     "functax.basis.features.gaussian_window_features",
@@ -271,8 +271,9 @@ names = [
     "functax.basis.fourier.fourier_basis", "functax.basis.fourier.fourier_basis_1d",
     "functax.basis.fourier.fourier_eigenvalues",
     "functax.basis.fourier.fourier_eigenvalues_1d", "functax.basis.local.gabor_frame",
-    "functax.basis.local.gabor_frame_grid", "functax.basis.local.rbf_basis",
-    "functax.basis.local.spherical_rbf_basis", "functax.basis.local.wavelet_basis_1d",
+    "functax.basis.local.gabor_frame_grid", "functax.basis.local.raised_cosine",
+    "functax.basis.local.rbf_basis", "functax.basis.local.spherical_rbf_basis",
+    "functax.basis.local.wave_packets", "functax.basis.local.wavelet_basis_1d",
     "functax.basis.local.wavelet_basis_2d", "functax.basis.local.wendland_c2",
     "functax.basis.local.wendland_c4", "functax.basis.polynomial.associated_legendre",
     "functax.basis.polynomial.associated_legendre_indices",
