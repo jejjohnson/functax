@@ -187,6 +187,18 @@ $$
 
 so the read-out is a `Stencil` of $Q$ taps and the plan has the identity fit, an adjoint and every policy of a local plan (`missing="renormalise"` drops a NaN source from each row it is in). The distance is the source's `Points.metric`: `"euclidean"` on the coordinates as given, or, on $(\lambda, \phi)$ in the `unit` passed to `plan`, `"chord"`, the straight line $c$ between unit vectors, or `"geodesic"`, the great-circle angle $\theta = 2 \arcsin(c/2)$ (haversine IDW). Both sphere metrics search on unit vectors, so the search crosses the dateline and the poles. Since $c$ is monotone in $\theta$, they pick the same neighbours and differ only in the weights. Under `"geodesic"` the radius and the floor are angles in radians of arc. The search runs on the host with SciPy's `cKDTree` (the `functax[scipy]` extra) when the coordinates are concrete, and as a chunked brute force (`lax.map` over chunks of targets) when they are traced, so a plan built inside `jit` or `grad` traces; both searches give the same stencil, since the distances of the chosen neighbours are recomputed in JAX. A neighbour counts when $d < r$, and a target with none (beyond the radius, padding, or a non-finite coordinate) is invalid. The [gridding guide](../gridding/) grids stations onto a grid with it.
 
+`inverse_distance_direct(sources, y, targets)` gives the same values under the `"euclidean"` metric without JAX: the k-d tree, the weights and the product with $\vect{y}$ all run on NumPy and SciPy. It also returns the distance of each target to its nearest source.
+
+| | `inverse_distance_direct` | `InverseDistance` |
+| --- | --- | --- |
+| Use it for | data gridded or filled once | a compiled function, a gradient, an adjoint |
+| Runs on | SciPy, the `functax[scipy]` extra | JAX, with SciPy's tree for concrete coordinates |
+| Metrics | Euclidean | Euclidean, chord, geodesic |
+| New number of sources or targets | nothing to compile | compiles again |
+| 720 × 1440 field with 40% gaps, $k = 8$ | 1.1 s | 2.2 s |
+
+The times are from one run each on 4 CPU cores without a GPU, in float64, on a mask not seen before; the tree is searched on one core (`workers=-1` uses all of them).
+
 ## Triangulation
 
 `Delaunay()` triangulates scattered `Points` sources on the host with SciPy's Delaunay (the `functax[scipy]` extra), and `Delaunay(simplices=mesh)` takes a given mesh as it is, one row of $D + 1$ source indices per simplex. For a target $\vect{x}$ in simplex $\tau$ with inverse affine map $\mat{T}_\tau^{-1}$ and reference vertex $\vect{r}_\tau$ (the layout of `scipy.spatial.Delaunay.transform`), the barycentric weights are

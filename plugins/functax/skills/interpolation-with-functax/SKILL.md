@@ -32,6 +32,7 @@ The geometry a plan takes is in `functax:function-approximation-with-functax`.
 | Samples on Chebyshev nodes | `Chebyshev(n_coefficients)` |
 | Scattered points, piecewise linear | `Delaunay()` |
 | Scattered points, cheap and local | `InverseDistance(k=8)` |
+| Scattered points gridded once, no gradient | `functax.interp.inverse_distance_direct` (SciPy, no JAX) |
 | Scattered points, smooth | `RBF(Polyharmonic(2))` |
 | Scattered points, with a variance | `Kriging(Wendland(2, support=...))` |
 | Cells onto cells, keeping the integral | `Conservative()` |
@@ -95,7 +96,7 @@ Open the one the task needs; do not read them all.
 <!-- shelf:begin -->
 | Role | Entry | Covers | Names |
 |---|---|---|---|
-| ② strategy | [Schemes and policies](shelf/schemes.md) | which interpolation to use on a grid, an axis or scattered points, and what happens off the domain, at NaN and at the edges | 17 |
+| ② strategy | [Schemes and policies](shelf/schemes.md) | which interpolation to use on a grid, an axis or scattered points, and what happens off the domain, at NaN and at the edges | 18 |
 | setup | [Plans, adjoints and interpolants](shelf/plans-and-adjoints.md) | a scheme frozen for one source and one target, its adjoint, derivative, window and composition, and fields read at targets chosen in the trace | 10 |
 | ② strategy | [Gridding and conservative remapping](shelf/gridding-and-remapping.md) | binning scattered samples into cells and area-weighted remapping between grids | 7 |
 | ② strategy | [Grid transfer between nested grids](shelf/grid-transfer.md) | the nested coarse grid, a prolongation P with its mass-weighted restriction R = M_H⁻¹ Pᵀ M_h, conservative block means and Galerkin coarse operators | 6 |

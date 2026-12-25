@@ -31,6 +31,21 @@ The distance is the source's metric. On longitude and latitude, `Points(lonlat, 
 
 The neighbour search runs on the host with SciPy's k-d tree, which needs the `functax[scipy]` extra. Inside `jit` or `grad`, where the coordinates are traced, the same plan searches by brute force over chunks of targets instead, and gives the same stencil; the neighbour set is piecewise constant, so gradients with respect to the coordinates come through the weights.
 
+If you grid the stations once and need no gradient, [`inverse_distance_direct`](xref:api#functax.interp.inverse_distance_direct) gives the same values on NumPy and SciPy, without JAX. It takes the station and target coordinates as arrays, and also returns the distance to the nearest station:
+
+```python
+from functax.interp import inverse_distance_direct
+
+y_nodes, x_nodes = np.meshgrid(
+    np.linspace(0.0, 10.0, 21), np.linspace(0.0, 10.0, 31), indexing="ij"
+)
+cells = np.stack([y_nodes.ravel(), x_nodes.ravel()], axis=1)
+once, nearest = inverse_distance_direct(
+    np.asarray(stations.xy), np.asarray(values), cells, radius=1.5
+)
+once.shape  # (651,)
+```
+
 ## Triangulation
 
 [`Delaunay`](xref:api#functax.interp.Delaunay) triangulates the stations and reads each target as the barycentric average of its triangle's three corners. The weights are linear in the target position, so the plan reproduces any affine field inside the convex hull of the stations; outside it a target is not valid and reads NaN:

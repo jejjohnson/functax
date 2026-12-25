@@ -22,6 +22,7 @@ All of them live in `functax.interp`. A scheme is configuration only: it holds n
 | `Fourier()` | one periodic `Axis` | Band-limited resampling from N to M nodes by two FFTs. |
 | `Delaunay(simplices=None)` | `Points` | Linear interpolation on a triangulation of scattered sources. |
 | `InverseDistance(k=8, power=2.0, radius=None)` | `Points` | Inverse-distance weighting of the `k` nearest sources. |
+| `inverse_distance_direct(sources, y, targets, *, k=8, power=2.0, radius=None, valid=None, workers=1)` | coordinate arrays | The same values on NumPy and SciPy, and the distance to the nearest source: a function, not a scheme. |
 | `Policies(outside="nan", missing="propagate", boundary="mirror", extent="nodes", fill_value=nan, spacing="coordinates")` | | The named rules a plan follows; see the table below. |
 
 | Policy | Options |
@@ -87,6 +88,7 @@ assert Scheme.from_config(BSpline(3).get_config()) == BSpline(3)
 ## Rules
 
 - Pick the scheme from the source: a grid takes a `LocalScheme`, one axis takes a `SeriesScheme`, `Chebyshev` or `Fourier`, scattered points take `Delaunay`, `InverseDistance` or a kernel scheme.
+- Grid scattered data once, in preprocessing, with `inverse_distance_direct` (it needs `functax[scipy]`, not JAX); use `InverseDistance` inside a compiled function, for an adjoint, or under a gradient.
 - `Linear` is the default: two taps per axis, no overshoot, exact adjoint. Use `Cubic` or `BSpline(3)` on evenly spaced axes when the derivative of the read field must be continuous; on one uneven `Axis` use `CubicSpline` or `Pchip`.
 - `Pchip`, `Akima` and `Steffen` choose their slopes from the data, so their plans are nonlinear in the data: they have no fixed operator, and `NonlinearSchemeError` says so.
 - State the policies when a default would hide a problem. `outside="nan"` is the default, so always read `plan.valid` or expect NaN at targets off the domain.

@@ -165,6 +165,7 @@ names = [
     "functax.interp.LocalScheme", "functax.interp.Nearest", "functax.interp.Pchip",
     "functax.interp.Policies", "functax.interp.Scheme", "functax.interp.SeriesScheme",
     "functax.interp.Steffen", "functax.interp.Tensor",
+    "functax.interp.inverse_distance_direct",
 ]
 
 [[entries]]
