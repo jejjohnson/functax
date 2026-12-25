@@ -51,6 +51,7 @@ jobs:
           import functax.filter
           import functax.transform
           import functax.basis.eigen
+          import functax.interp
           import functax.project
 
           north_up = np.array([1.0, 0.0, 0.0, 0.0, -1.0, 0.0])

@@ -31,6 +31,7 @@ from functax._src.geometry._sphere import _safe_norm, lonlat_to_unit
 from functax._src.geometry._types import AffineGrid, Axis, Points, RectilinearGrid
 from functax._src.interp._fit import Identity
 from functax._src.interp._locate import check_outside
+from functax._src.interp._neighbourhood_direct import check_inverse_distance_options
 from functax._src.interp._plan import Plan
 from functax._src.interp._policies import Policies
 from functax._src.interp._schemes import Scheme
@@ -497,23 +498,7 @@ class InverseDistance(Scheme):
     floor: float | int = eqx.field(static=True, default=1e-12)
 
     def __check_init__(self) -> None:
-        if isinstance(self.k, bool) or not isinstance(self.k, int) or self.k < 1:
-            msg = f"'k' must be a positive integer, got {self.k!r}"
-            raise ValidationError(msg)
-        if not _is_number(self.power) or not math.isfinite(self.power):
-            msg = f"'power' must be a finite number of at least 0, got {self.power!r}"
-            raise ValidationError(msg)
-        if self.power < 0:
-            msg = f"'power' must be a finite number of at least 0, got {self.power!r}"
-            raise ValidationError(msg)
-        for name in ("radius", "floor"):
-            value = getattr(self, name)
-            if name == "radius" and value is None:
-                continue
-            positive = _is_number(value) and math.isfinite(value) and value > 0
-            if not positive:
-                msg = f"'{name}' must be a positive, finite number, got {value!r}"
-                raise ValidationError(msg)
+        check_inverse_distance_options(self.k, self.power, self.radius, self.floor)
 
     def plan(
         self,
@@ -599,8 +584,3 @@ class InverseDistance(Scheme):
         )
         check_outside(stencil.valid, policies)
         return Plan(Identity(), stencil, policies, None, target_shape)
-
-
-def _is_number(value: Any) -> bool:
-    """Whether ``value`` is an int or a float, and not a bool."""
-    return isinstance(value, int | float) and not isinstance(value, bool)

@@ -50,6 +50,8 @@ BASE_MODULES = [
     "functax._src.basis._eof",
     "functax.project",
     "functax._src.project._fill_direct",
+    "functax.interp",
+    "functax._src.interp._neighbourhood_direct",
 ]
 
 
@@ -97,6 +99,9 @@ class TestBaseInstall:
             "row = np.array([[0.0, 1.0, np.nan, np.nan, 0.0]])\n"
             "for method in ('laplace', 'biharmonic'):\n"
             "    fp.fill_gaps_direct(row, mask=np.isfinite(row), method=method)\n"
+            "import functax.interp as fi\n"
+            "square = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])\n"
+            "fi.inverse_distance_direct(square, np.arange(3.0), square + 0.1)\n"
             "assert 'jax' not in sys.modules, 'jax was imported'\n"
         )
         result = subprocess.run(
@@ -125,6 +130,7 @@ class TestMissingExtra:
             ("functax.transform", "SphericalHarmonicTransform"),
             ("functax.basis.eigen", "graph_laplacian_eigpairs"),
             ("functax.project", "fill_gaps"),
+            ("functax.interp", "Linear"),
         ],
     )
     def test_a_lazy_name_names_the_extra_when_jax_is_blocked(
@@ -146,7 +152,6 @@ class TestMissingExtra:
     @pytest.mark.parametrize(
         "module",
         [
-            "functax.interp",
             "functax.basis.features",
             "functax.quad",
             "functax.diffops",
@@ -164,6 +169,17 @@ class TestMissingExtra:
             "    assert 'functax[jax]' in str(err), err\n"
             "else:\n"
             f"    raise AssertionError('{module} imported without JAX')\n"
+        )
+        assert result.returncode == 0, result.stderr
+
+
+class TestLazyInterp:
+    def test_one_name_loads_every_scheme(self) -> None:
+        # `Scheme.from_config` looks a class up among the loaded ones
+        result = _run(
+            "from functax.interp import Scheme\n"
+            "names = {c.__name__ for c in Scheme.__subclasses__()}\n"
+            "assert {'Kriging', 'RBF', 'InverseDistance', 'Delaunay'} <= names, names\n"
         )
         assert result.returncode == 0, result.stderr
 
