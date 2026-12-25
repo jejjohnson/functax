@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.0.23](https://github.com/jejjohnson/functax/compare/v0.0.22...v0.0.23) (2026-12-25)
+
+
+### Features
+
+* **interp:** add inverse_distance_direct, IDW on SciPy that runs without JAX ([#253](https://github.com/jejjohnson/functax/issues/253)) ([4a1bec7](https://github.com/jejjohnson/functax/commit/4a1bec740fadd50ff3a32a839310c7ed81445023)), refs [#252](https://github.com/jejjohnson/functax/issues/252)
+
 ## [0.0.22](https://github.com/jejjohnson/functax/compare/v0.0.21...v0.0.22) (2026-12-24)
 
 
