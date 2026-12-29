@@ -97,7 +97,8 @@ class SphericalWaveletTransform(eqx.Module):
     maps back through the windows again, y = ∑ⱼ SHT⁻¹(hⱼ · SHT(bⱼ)). The
     squared windows partition unity, so synthesis after analysis is the
     identity on fields band-limited to ℓ_max, up to the SHT's own error. The
-    windows pass through ``lax.stop_gradient``, as the SHT tables do.
+    windows pass through ``lax.stop_gradient``, as the SHT tables do, and like
+    them must be left out of an optimiser with weight decay.
 
     Algorithm:
         1. Analysis: c = SHT(y), then each scale's windowed coefficients
