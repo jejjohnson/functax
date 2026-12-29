@@ -74,7 +74,9 @@ class SphericalHarmonicTransform(eqx.Module):
     with the coefficients in the layout of `real_spherical_harmonics`
     ((ℓ_max + 1)² real coefficients, degree ℓ outermost). The tables are
     construction-time constants and pass through ``lax.stop_gradient``, so
-    training a model that holds a transform never updates them.
+    their gradient is zero. An optimiser with weight decay would still shrink
+    them (θ ← θ − ηλθ needs no gradient): leave the transform out of what it
+    trains, for example with ``geonnax.layers.trainable_filter``.
 
     spectraldiffx's complex coefficients a_ℓm (an FFT in longitude, then
     orthonormal P̃_ℓ^{|m|} in latitude, rows north to south) hold the same
